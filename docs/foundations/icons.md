@@ -42,6 +42,7 @@ the companies they name and only link to them.
 - `code-xml.svg`: markup or source code.
 - `code.svg`: code in general.
 - `cog.svg`: the machinery that does the work, such as an engine.
+- `component.svg`: four diamonds, such as the parts a page is built from.
 - `compass.svg`: finding the way, such as a first step.
 - `computer.svg`: a computer, or the system setting of the theme switch.
 - `copy.svg`: copy to the clipboard.
@@ -98,6 +99,7 @@ the companies they name and only link to them.
 - `user-key.svg`: what an account lets an app reach, such as sign-in scopes.
 - `user.svg`: an account.
 - `users.svg`: several accounts, such as a team.
+- `venn.svg`: three shapes that overlap, such as classes several components share.
 - `wallet.svg`: a wallet or a saved way to pay.
 - `webhook.svg`: webhooks and events sent to another server.
 
