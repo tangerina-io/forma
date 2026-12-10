@@ -365,6 +365,8 @@ To add a product's brand:
 5. Then add the brand to the website's Brand page, with `coloredSymbol`. Release first, so the page never links to a
    file that is not there.
 
-## License
+## Copyright and license
 
-Copyright (c) 2026 Tangerina Inc. Released under the [MIT license](LICENSE.md).
+Copyright (c) 2026 Tangerina Inc. All rights reserved.
+
+This software is licensed under the [MIT license](LICENSE.md).
