@@ -63,7 +63,7 @@ component that shows it.
 
 The package ships its source (`.astro`, `.ts`, `.css` and `.svg` files) under `src/`, with no build step before
 publishing. `files` in `package.json` leaves out the tests, `docs/` and `scripts/`. It keeps `LUMOS.md`
-and `.agents/skills/`, so each site's `forma` skill can read them from `node_modules`, and `NOTICE.md`, which
+and `.agents/skills/`, so each site's `forma` skill can read them from `node_modules`, and `NOTICES.md`, which
 keeps the logos out of the MIT license.
 
 ## Documentation
