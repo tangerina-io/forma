@@ -35,7 +35,7 @@
     "src/fonts.mjs",
     "src/fonts.d.mts",
     "LUMOS.md",
-    "TRADEMARKS.md",
+    "NOTICE.md",
     ".agents/skills"
   ],
   "scripts": {

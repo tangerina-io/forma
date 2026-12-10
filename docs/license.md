@@ -10,6 +10,6 @@ share, sublicense and sell it, in your own sites and products too. Keep the copy
 every copy or substantial part of it. The package comes without any warranty.
 
 The license does not cover the Tangerina, Deformable and Forma names and logos, or the third-party logos. See
-[TRADEMARKS.md](https://github.com/tangerina-io/forma/blob/main/TRADEMARKS.md) on GitHub.
+[NOTICE.md](https://github.com/tangerina-io/forma/blob/main/NOTICE.md) on GitHub.
 
 The full text is in [LICENSE.md](https://github.com/tangerina-io/forma/blob/main/LICENSE.md) on GitHub.

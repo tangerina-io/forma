@@ -1,5 +1,3 @@
-# Trademarks
-
 The MIT license in [`LICENSE.md`](LICENSE.md) covers the code of Tangerina Forma, not the names and logos below.
 
 The Tangerina, Deformable and Forma names and logos, including `src/assets/icons/tangerina.svg`,
