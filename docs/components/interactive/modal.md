@@ -16,36 +16,28 @@ import Modal from "@tangerina-io/forma/components/interactive/Modal.astro";
 The default `small` modal asks one question, in `heading`, and says what the answer does, in `text`. Its buttons answer
 it. A button with `data-modal-open` set to the modal's `id` opens it; any element with `data-modal-close` closes it.
 
-<!-- render: _examples/modal/confirm.astro -->
-
-<!-- code: _examples/modal/confirm.astro -->
+<!-- render: ../../examples/modal/confirm.astro -->
 
 ### A hint with markup
 
 The `text` slot takes the place of `text` for a hint that holds markup, such as a word in bold, or runs to a second
 paragraph. Give it one or two `Paragraph`s; it fades them as it fades `text`.
 
-<!-- render: _examples/modal/text-slot.astro -->
-
-<!-- code: _examples/modal/text-slot.astro -->
+<!-- render: ../../examples/modal/text-slot.astro -->
 
 ### Side panel and full screen
 
 A `side-panel` slides in from the end of the window, for details beside the list they come from. A `full-screen` modal
 covers the whole window. A link to `#` and the modal's `id` opens it too.
 
-<!-- render: _examples/modal/panels.astro -->
-
-<!-- code: _examples/modal/panels.astro -->
+<!-- render: ../../examples/modal/panels.astro -->
 
 ### Near the top
 
 A `top` modal opens near the top of the window, and fills the screen on a phone, as a search box does. It has no heading
 and no close button of its own: its content brings them.
 
-<!-- render: _examples/modal/top.astro -->
-
-<!-- code: _examples/modal/top.astro -->
+<!-- render: ../../examples/modal/top.astro -->
 
 ## Guidelines
 

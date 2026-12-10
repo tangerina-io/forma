@@ -17,9 +17,7 @@ The `sidebar` slot holds a `SidebarNav`. The article opens with the `eyebrow`, t
 `PageHeader`, and the `aside` slot holds a `TableOfContents`. `notice` puts a `Notice` over the header, `actions` a
 link beside the eyebrow, and `links` a row of links under the text.
 
-<!-- render: _examples/sidebar-layout/guide.astro height=44 layoutWidth=80 -->
-
-<!-- code: _examples/sidebar-layout/guide.astro -->
+<!-- render: ../../examples/sidebar-layout/guide.astro height=44 layoutWidth=80 -->
 
 ## Accessibility and behavior
 

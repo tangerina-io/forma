@@ -16,18 +16,14 @@ import Select from "@tangerina-io/forma/components/form/Select.astro";
 The `list` variant shows `options`: a string is both the value and the label, or give each a `value` and a `label`. The
 `placeholder` shows until a value is picked.
 
-<!-- render: _examples/select/list.astro -->
-
-<!-- code: _examples/select/list.astro -->
+<!-- render: ../../examples/select/list.astro -->
 
 ### Dates and states
 
 The `month`, `day` and `year` variants fill their own options, as `state` does with the US states. A year list runs from
 `to` back to `from`.
 
-<!-- render: _examples/select/presets.astro -->
-
-<!-- code: _examples/select/presets.astro -->
+<!-- render: ../../examples/select/presets.astro -->
 
 ## Guidelines
 

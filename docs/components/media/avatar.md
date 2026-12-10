@@ -16,18 +16,14 @@ import Avatar from "@tangerina-io/forma/components/media/Avatar.astro";
 With no picture the avatar shows the initials of `name`, or the first letter of `email` when the name is empty.
 `variant` sets the size: `small`, as in a menu button, `large` and `huge`, as on an account page.
 
-<!-- render: _examples/avatar/initials.astro -->
-
-<!-- code: _examples/avatar/initials.astro -->
+<!-- render: ../../examples/avatar/initials.astro -->
 
 ### Picture and logo
 
 `image` shows the account's picture. `logo` shows the Tangerina mark in its place, for the company itself, such as the
 author of a reply.
 
-<!-- render: _examples/avatar/picture.astro -->
-
-<!-- code: _examples/avatar/picture.astro -->
+<!-- render: ../../examples/avatar/picture.astro -->
 
 ## Accessibility and behavior
 

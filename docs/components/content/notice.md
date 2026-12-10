@@ -17,27 +17,21 @@ The `tone` says what the reader must do. `note` is gray, for a state that stays,
 blue, for news of what just happened. `warning` is yellow, for a risk to act on before it goes wrong. `error` is red,
 for something that failed.
 
-<!-- render: _examples/notice/tones.astro -->
-
-<!-- code: _examples/notice/tones.astro -->
+<!-- render: ../../examples/notice/tones.astro -->
 
 ### Above a form
 
 The `main` variant sets the notice in the main text size, on an action page above its form. The `small` default fits the
 header of an overview page.
 
-<!-- render: _examples/notice/main.astro -->
-
-<!-- code: _examples/notice/main.astro -->
+<!-- render: ../../examples/notice/main.astro -->
 
 ### Filled by a script
 
 With `keepEmpty`, the box is drawn with no content, for a script that fills it later. Here it starts hidden and shows
 once the button is pressed.
 
-<!-- render: _examples/notice/script.astro -->
-
-<!-- code: _examples/notice/script.astro -->
+<!-- render: ../../examples/notice/script.astro -->
 
 ## Guidelines
 

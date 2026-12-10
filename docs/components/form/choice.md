@@ -16,41 +16,31 @@ import Choice from "@tangerina-io/forma/components/form/Choice.astro";
 A `description` adds a line under the label. Slot content takes the label's place, for a label with a link; `label`
 still names it.
 
-<!-- render: _examples/choice/checkbox.astro -->
-
-<!-- code: _examples/choice/checkbox.astro -->
+<!-- render: ../../examples/choice/checkbox.astro -->
 
 ### Radio buttons
 
 With `type="radio"`, the choices that share a `name` form one group, of which only one is picked.
 
-<!-- render: _examples/choice/radio.astro -->
-
-<!-- code: _examples/choice/radio.astro -->
+<!-- render: ../../examples/choice/radio.astro -->
 
 ### Switches
 
 The `toggle` variant draws a switch, for a setting that is on or off.
 
-<!-- render: _examples/choice/toggle.astro -->
-
-<!-- code: _examples/choice/toggle.astro -->
+<!-- render: ../../examples/choice/toggle.astro -->
 
 ### Chips
 
 The `chip` variant draws a round box that fills when picked, for a row of filters.
 
-<!-- render: _examples/choice/chip.astro -->
-
-<!-- code: _examples/choice/chip.astro -->
+<!-- render: ../../examples/choice/chip.astro -->
 
 ### Turned off
 
 A `disabled` choice fades, as a disabled field does, such as while a payment goes through.
 
-<!-- render: _examples/choice/disabled.astro -->
-
-<!-- code: _examples/choice/disabled.astro -->
+<!-- render: ../../examples/choice/disabled.astro -->
 
 ## Guidelines
 

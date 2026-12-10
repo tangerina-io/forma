@@ -1041,7 +1041,7 @@ const guideLink = (stylePage: StylePage, docs: string) => {
 
 /**
  * The tokens of each section of the Styles API Reference, by the same page names and anchors, which the token previews
- * of the Foundations pages draw (docs/_examples/TokenTable.astro, handed them by `examples-build.ts`).
+ * of the Foundations pages draw (docs/examples/_shared/components/TokenTable.astro, handed them by `examples-build.ts`).
  */
 export const tokenPreviews = (): TokenPreviews => {
   const base = read("base.css");

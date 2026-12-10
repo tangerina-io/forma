@@ -16,27 +16,21 @@ import AccordionItem from "@tangerina-io/forma/components/interactive/AccordionI
 `headingTag` sets the heading's level, `h3` by default. An `h2` item is a section of its page, so it takes the size of
 the section headings beside it.
 
-<!-- render: _examples/accordion-item/levels.astro -->
-
-<!-- code: _examples/accordion-item/levels.astro -->
+<!-- render: ../../examples/accordion-item/levels.astro -->
 
 ### Open on load
 
 With `open` the item is open when the page loads. In an `Accordion` that keeps one item open, use the set's `openFirst`
 instead.
 
-<!-- render: _examples/accordion-item/open.astro -->
-
-<!-- code: _examples/accordion-item/open.astro -->
+<!-- render: ../../examples/accordion-item/open.astro -->
 
 ### Blocks in a column
 
 With `stack` the body lays its blocks out as a column with space between them, for content other than flowing text,
 such as a list and a button. `text` puts a faded lead at the top of the body, as wide as a section's text.
 
-<!-- render: _examples/accordion-item/stack.astro -->
-
-<!-- code: _examples/accordion-item/stack.astro -->
+<!-- render: ../../examples/accordion-item/stack.astro -->
 
 ## Guidelines
 

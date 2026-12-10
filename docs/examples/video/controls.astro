@@ -1,0 +1,14 @@
+---
+import Video from "@tangerina-io/forma/components/media/Video.astro";
+import sampleVideo from "../_shared/assets/videos/sample.mp4";
+import sampleImage from "../_shared/assets/images/sample.jpg";
+---
+
+<Video
+  src={sampleVideo}
+  poster={sampleImage.src}
+  autoplay={false}
+  loop={false}
+  controls
+  aria-label="Red, orange and yellow light folds slowly"
+/>

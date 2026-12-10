@@ -15,9 +15,7 @@ import Pager from "@tangerina-io/forma/components/interactive/Pager.astro";
 
 The range says which items show and how many there are, beside the buttons that step back and on.
 
-<!-- render: _examples/pager/range.astro -->
-
-<!-- code: _examples/pager/range.astro -->
+<!-- render: ../../examples/pager/range.astro -->
 
 ### Paged by a script
 
@@ -25,9 +23,7 @@ The pager draws its buttons; the page's script pages the list. It finds the butt
 `data-pager="next"`, writes the range into `.pager_range`, and turns a button off at the end. With `live`, a screen
 reader reads the new range out.
 
-<!-- render: _examples/pager/script.astro -->
-
-<!-- code: _examples/pager/script.astro -->
+<!-- render: ../../examples/pager/script.astro -->
 
 ## Guidelines
 

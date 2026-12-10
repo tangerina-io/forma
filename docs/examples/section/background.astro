@@ -1,0 +1,22 @@
+---
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import Img from "@tangerina-io/forma/components/media/Img.astro";
+import Overlay from "@tangerina-io/forma/components/media/Overlay.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import sampleImage from "../_shared/assets/images/sample.jpg";
+---
+
+<Section theme="dark" align="center" gap="4">
+  <Img slot="background" src={sampleImage} />
+  <Overlay slot="background" strength={60} />
+  <Heading variant="h3" anchor={false}>Share a project</Heading>
+  <Paragraph maxWidth={40}>
+    Invite members and work on the same files together.
+  </Paragraph>
+  <ButtonWrapper marginTop="0">
+    <Button element="link" href="/get-started">Get started</Button>
+  </ButtonWrapper>
+</Section>

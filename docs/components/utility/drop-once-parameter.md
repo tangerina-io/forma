@@ -16,7 +16,7 @@ import DropOnceParameter from "@tangerina-io/forma/components/utility/DropOncePa
 After a form creates a project, the page it leads to carries `?made` and shows a notice. Once the page loads,
 `DropOnceParameter` takes `made` off the address, so a reload or a shared link does not show the notice again.
 
-<!-- code: _examples/drop-once-parameter/news.astro -->
+<!-- code: ../../examples/drop-once-parameter/news.astro -->
 
 ## Behavior
 

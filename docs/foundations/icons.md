@@ -22,7 +22,7 @@ import download from "@tangerina-io/forma/assets/icons/download.svg";
 The outlined icons draw their lines at the border's width at any size. Brand marks are Tangerina's own; logos belong to
 the companies they name and only link to them.
 
-<!-- render: _examples/icons/all-icons.astro -->
+<!-- render: ../examples/icons/all-icons.astro codeless -->
 
 ### Icons
 

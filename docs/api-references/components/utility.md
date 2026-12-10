@@ -91,7 +91,7 @@ The page around an example that a documentation page shows in a frame.
 
 **Slots**
 
-It takes the default slot.
+It takes the `head` slot and the default slot.
 
 **See also** [Guide: ExamplePage](/forma/components/utility/example-page/)
 

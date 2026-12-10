@@ -15,43 +15,33 @@ import Fieldset from "@tangerina-io/forma/components/form/Fieldset.astro";
 
 By default the fields stack, each the full width, under a legend in a heading's style.
 
-<!-- render: _examples/fieldset/stack.astro -->
-
-<!-- code: _examples/fieldset/stack.astro -->
+<!-- render: ../../examples/fieldset/stack.astro -->
 
 ### Columns
 
 The `columns` and `thirds` variants set the fields two or three to a row from `48rem`; on a phone they stack.
 
-<!-- render: _examples/fieldset/columns.astro -->
-
-<!-- code: _examples/fieldset/columns.astro -->
+<!-- render: ../../examples/fieldset/columns.astro -->
 
 ### In a row
 
 The `inline` variant sets short fields, such as checkboxes, side by side, and wraps them when the row is full.
 
-<!-- render: _examples/fieldset/inline.astro -->
-
-<!-- code: _examples/fieldset/inline.astro -->
+<!-- render: ../../examples/fieldset/inline.astro -->
 
 ### A hint for the group
 
 `help` puts a hint under the legend, on a row of its own over the fields in every layout, for what holds for the whole
 group.
 
-<!-- render: _examples/fieldset/help.astro -->
-
-<!-- code: _examples/fieldset/help.astro -->
+<!-- render: ../../examples/fieldset/help.astro -->
 
 ### Legend styles
 
 A `label` legend reads as a field's label, for a group that answers one question. A `hidden` legend is read only by a
 screen reader, for fields whose own labels say enough.
 
-<!-- render: _examples/fieldset/legend-styles.astro -->
-
-<!-- code: _examples/fieldset/legend-styles.astro -->
+<!-- render: ../../examples/fieldset/legend-styles.astro -->
 
 ## Guidelines
 

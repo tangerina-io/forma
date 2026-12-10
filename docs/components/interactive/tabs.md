@@ -16,27 +16,21 @@ import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
 Each `TabLink` in the `links` slot opens the panel in the same place among the default slot's children. A row too wide
 for the screen scrolls, and keeps the open tab in view.
 
-<!-- render: _examples/tabs/horizontal.astro -->
-
-<!-- code: _examples/tabs/horizontal.astro -->
+<!-- render: ../../examples/tabs/horizontal.astro -->
 
 ### Side
 
 The `side` variant stacks the tabs in a column beside the panels from 48rem up. `selected` on a `TabLink` opens its
 panel first.
 
-<!-- render: _examples/tabs/side.astro -->
-
-<!-- code: _examples/tabs/side.astro -->
+<!-- render: ../../examples/tabs/side.astro -->
 
 ### Automatic
 
 With `playback="auto"` the panels follow one another every few seconds, with arrow buttons and a pause button under
 them.
 
-<!-- render: _examples/tabs/auto.astro -->
-
-<!-- code: _examples/tabs/auto.astro -->
+<!-- render: ../../examples/tabs/auto.astro -->
 
 ## Guidelines
 

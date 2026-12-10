@@ -16,27 +16,21 @@ import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
 An underlined link in the link color, the theme's text color, even inside faded text. It does not change under the
 pointer: the underline already marks it. A link to another domain or an email address shows an arrow after its words.
 
-<!-- render: _examples/text-link/default.astro -->
-
-<!-- code: _examples/text-link/default.astro -->
+<!-- render: ../../examples/text-link/default.astro -->
 
 ### On its own
 
 A link set alone, words only, is a text link too, such as Forgot your password? under a form. It sits in a small
 `Paragraph`.
 
-<!-- render: _examples/text-link/alone.astro -->
-
-<!-- code: _examples/text-link/alone.astro -->
+<!-- render: ../../examples/text-link/alone.astro -->
 
 ### As a button
 
 With `element="button"`, a button looks like a link, for an action inside a sentence. Its `type` defaults to `submit`,
 so set `type="button"` outside a form's sending.
 
-<!-- render: _examples/text-link/button.astro -->
-
-<!-- code: _examples/text-link/button.astro -->
+<!-- render: ../../examples/text-link/button.astro -->
 
 ## Guidelines
 

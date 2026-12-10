@@ -16,9 +16,7 @@ import InputList from "@tangerina-io/forma/components/form/InputList.astro";
 Each value has its own field. `item` words the Add and Delete buttons and each field's accessible label; `maxFields`
 sets the most fields. A `required` list asks for one value and marks its label.
 
-<!-- render: _examples/input-list/urls.astro -->
-
-<!-- code: _examples/input-list/urls.astro -->
+<!-- render: ../../examples/input-list/urls.astro -->
 
 ## Guidelines
 

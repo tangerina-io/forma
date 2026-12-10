@@ -15,17 +15,13 @@ import PageSequence from "@tangerina-io/forma/components/content/PageSequence.as
 
 Each link is a box with a word over its title: the page before on the left, the page after on the right.
 
-<!-- render: _examples/page-sequence/both.astro -->
-
-<!-- code: _examples/page-sequence/both.astro -->
+<!-- render: ../../examples/page-sequence/both.astro -->
 
 ### One side only
 
 On the first page, leave out `previous`: the next page keeps its place on the right.
 
-<!-- render: _examples/page-sequence/first.astro -->
-
-<!-- code: _examples/page-sequence/first.astro -->
+<!-- render: ../../examples/page-sequence/first.astro -->
 
 ## Guidelines
 

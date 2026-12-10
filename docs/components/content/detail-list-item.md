@@ -15,18 +15,14 @@ import DetailListItem from "@tangerina-io/forma/components/content/DetailListIte
 
 With `multiline`, the line breaks typed into the value stay, as a device's notes need.
 
-<!-- render: _examples/detail-list-item/multiline.astro -->
-
-<!-- code: _examples/detail-list-item/multiline.astro -->
+<!-- render: ../../examples/detail-list-item/multiline.astro -->
 
 ### Optional values
 
 An item with no term or no value draws nothing. Here the company is empty, so its row is left out, with no condition
 around it.
 
-<!-- render: _examples/detail-list-item/optional.astro -->
-
-<!-- code: _examples/detail-list-item/optional.astro -->
+<!-- render: ../../examples/detail-list-item/optional.astro -->
 
 ## Guidelines
 

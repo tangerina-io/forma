@@ -16,26 +16,20 @@ import Dropdown from "@tangerina-io/forma/components/interactive/Dropdown.astro"
 A `menu-list` of `menu-item` links, each with a mark, a title and a line of text. With `stretch`, below 48rem the
 panel spans the nearest positioned ancestor, such as a sticky nav, so a wide menu fits a phone.
 
-<!-- render: _examples/dropdown/menu.astro -->
-
-<!-- code: _examples/dropdown/menu.astro -->
+<!-- render: ../../examples/dropdown/menu.astro -->
 
 ### A panel of text
 
 Any content fits the panel, such as a short note and a link. `toggleLabel` gives the trigger a fuller accessible name.
 
-<!-- render: _examples/dropdown/panel.astro -->
-
-<!-- code: _examples/dropdown/panel.astro -->
+<!-- render: ../../examples/dropdown/panel.astro -->
 
 ### In a nav bar
 
 The `nav` variant reads as a link of the bar beside it, and opens in the flow below 48rem, as inside a phone's menu.
 With `hover`, a mouse opens it from 48rem up.
 
-<!-- render: _examples/dropdown/nav.astro -->
-
-<!-- code: _examples/dropdown/nav.astro -->
+<!-- render: ../../examples/dropdown/nav.astro -->
 
 ## Guidelines
 

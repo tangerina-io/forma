@@ -17,18 +17,14 @@ The `default` variant signs each message as a card: the writer's avatar, name, a
 the text with its line breaks, and its attachments as a `FileList`. The viewer's own messages, marked `mine`, are
 filled. A message with neither text nor attachments shows `emptyText`.
 
-<!-- render: _examples/message-thread/cards.astro -->
-
-<!-- code: _examples/message-thread/cards.astro -->
+<!-- render: ../../examples/message-thread/cards.astro -->
 
 ### Chat
 
 With `variant="chat"`, the viewer's messages are bubbles at the end of the line, with their files as chips over them,
 and the other side's are plain text, as in an assistant's answers.
 
-<!-- render: _examples/message-thread/chat.astro -->
-
-<!-- code: _examples/message-thread/chat.astro -->
+<!-- render: ../../examples/message-thread/chat.astro -->
 
 ## Guidelines
 

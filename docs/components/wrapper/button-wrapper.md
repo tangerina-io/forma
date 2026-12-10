@@ -16,17 +16,13 @@ import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.
 A row of buttons that wraps on a narrow screen. Its default top margin sets it apart from the text above; `marginTop`
 changes it, and `"0"` drops it for a row that stands alone.
 
-<!-- render: _examples/button-wrapper/default.astro -->
-
-<!-- code: _examples/button-wrapper/default.astro -->
+<!-- render: ../../examples/button-wrapper/default.astro -->
 
 ### Centered
 
 The row follows the alignment of the `ContentWrapper` around it, so a `centered` block centers its buttons too.
 
-<!-- render: _examples/button-wrapper/centered.astro -->
-
-<!-- code: _examples/button-wrapper/centered.astro -->
+<!-- render: ../../examples/button-wrapper/centered.astro -->
 
 ## Behavior
 

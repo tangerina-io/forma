@@ -16,9 +16,7 @@ import ThemeSelect from "@tangerina-io/forma/components/global/ThemeSelect.astro
 Three options in one row. A choice changes the theme at once; System follows the computer's setting. The frame keeps
 the choice to itself until this page reloads.
 
-<!-- render: _examples/theme-select/default.astro height=16 -->
-
-<!-- code: _examples/theme-select/default.astro -->
+<!-- render: ../../examples/theme-select/default.astro height=16 -->
 
 ## Accessibility and behavior
 

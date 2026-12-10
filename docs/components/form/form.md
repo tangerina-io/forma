@@ -17,27 +17,21 @@ The form checks its fields, sends them to `action` and, once the server answers,
 A failed send shows `errorMessage` under the fields and turns the button back on. Without `action` it sends nothing and
 shows the success message, as here.
 
-<!-- render: _examples/form/in-place.astro -->
-
-<!-- code: _examples/form/in-place.astro -->
+<!-- render: ../../examples/form/in-place.astro -->
 
 ### A native submission
 
 A `native` form posts as a page request, and the server answers with a page. `submitWhenValid` keeps the button off
 until every required field is filled. This site has no server, so this form sends with `method="get"` back to this page.
 
-<!-- render: _examples/form/native.astro -->
-
-<!-- code: _examples/form/native.astro -->
+<!-- render: ../../examples/form/native.astro -->
 
 ### Problems
 
 A native form shows a problem above its fields: one the server found, in `problem`, or one a script found later. Press
 the button: a wait stands in for a passkey prompt that was closed.
 
-<!-- render: _examples/form/problem.astro -->
-
-<!-- code: _examples/form/problem.astro -->
+<!-- render: ../../examples/form/problem.astro -->
 
 ### A problem about one field
 
@@ -45,9 +39,7 @@ the button: a wait stands in for a passkey prompt that was closed.
 field invalid and points its `aria-describedby` at the form's problem notice, so a screen reader reads the problem with
 it. Pass the form's `name` and whether the problem is about this field.
 
-<!-- render: _examples/form/field-problem.astro -->
-
-<!-- code: _examples/form/field-problem.astro -->
+<!-- render: ../../examples/form/field-problem.astro -->
 
 ### A password for an account
 
@@ -55,18 +47,14 @@ A form with a password field for an account already known, such as Change passwo
 email in `username`. The form writes it as a hidden field before the fields, so a password manager saves or fills the
 password for that account.
 
-<!-- render: _examples/form/username.astro -->
-
-<!-- code: _examples/form/username.astro -->
+<!-- render: ../../examples/form/username.astro -->
 
 ### Fields shown on a choice
 
 A field with `showWhen` shows only while another control of the form has a value, written `name=value`. Pick "A
 company".
 
-<!-- render: _examples/form/show-when.astro -->
-
-<!-- code: _examples/form/show-when.astro -->
+<!-- render: ../../examples/form/show-when.astro -->
 
 ## Guidelines
 

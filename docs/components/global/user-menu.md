@@ -16,27 +16,21 @@ import UserMenu from "@tangerina-io/forma/components/global/UserMenu.astro";
 The account's picture or initials open a menu with its name and email, its `links`, each with an optional icon, and Sign
 out, which posts to `signOutHref`.
 
-<!-- render: _examples/user-menu/default.astro -->
-
-<!-- code: _examples/user-menu/default.astro -->
+<!-- render: ../../examples/user-menu/default.astro -->
 
 ### Picture and email only
 
 With `image` the button shows the account's picture. An account with no name shows its email, and its first letter
 stands in for the initials. Without `signOutHref` there is no Sign out.
 
-<!-- render: _examples/user-menu/picture.astro -->
-
-<!-- code: _examples/user-menu/picture.astro -->
+<!-- render: ../../examples/user-menu/picture.astro -->
 
 ### In the bar
 
 `variant="nav"` sits in a `Nav`'s `bar` slot. Below 48rem it opens across the screen under the bar, as the bar's own
 menu does.
 
-<!-- render: _examples/user-menu/in-the-bar.astro height=22 layoutWidth=64 -->
-
-<!-- code: _examples/user-menu/in-the-bar.astro -->
+<!-- render: ../../examples/user-menu/in-the-bar.astro height=22 layoutWidth=64 -->
 
 ## Accessibility and behavior
 

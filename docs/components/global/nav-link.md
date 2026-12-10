@@ -16,9 +16,7 @@ import NavLink from "@tangerina-io/forma/components/global/NavLink.astro";
 Each `NavLink` is one item of a `Nav`'s default slot. The first link leads to the page in the frame, so it is marked as
 the current page and drawn at full strength. Documentation and Status lead to other sites, so each shows an arrow.
 
-<!-- render: _examples/nav-link/default.astro height=16.5 layoutWidth=64 -->
-
-<!-- code: _examples/nav-link/default.astro -->
+<!-- render: ../../examples/nav-link/default.astro height=16.5 layoutWidth=64 -->
 
 ## Accessibility and behavior
 

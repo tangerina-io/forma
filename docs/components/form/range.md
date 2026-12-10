@@ -16,18 +16,14 @@ import Range from "@tangerina-io/forma/components/form/Range.astro";
 `min`, `max` and `step` set the numbers the slider takes; it starts at `value`, or at the midpoint. While it moves, the
 value shows under it, with its `unit`.
 
-<!-- render: _examples/range/default.astro -->
-
-<!-- code: _examples/range/default.astro -->
+<!-- render: ../../examples/range/default.astro -->
 
 ### Bare
 
 With `labelHidden` and `valueHidden` only the slider shows, for a control whose place says what it does, such as the
 zoom of `PictureField`.
 
-<!-- render: _examples/range/hidden.astro -->
-
-<!-- code: _examples/range/hidden.astro -->
+<!-- render: ../../examples/range/hidden.astro -->
 
 ## Guidelines
 

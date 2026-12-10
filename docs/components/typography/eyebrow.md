@@ -15,26 +15,20 @@ import Eyebrow from "@tangerina-io/forma/components/typography/Eyebrow.astro";
 
 A short line in the small text style, set over the heading it leads, in a `ContentWrapper`.
 
-<!-- render: _examples/eyebrow/default.astro -->
-
-<!-- code: _examples/eyebrow/default.astro -->
+<!-- render: ../../examples/eyebrow/default.astro -->
 
 ### Tags
 
 The `tag` variant draws the words on a round, filled box, for a label such as a state or a role. `tag="span"` keeps a
 row of them inline, and makes the whole eyebrow a `span`, so it may sit in a line of text, a label or a table cell.
 
-<!-- render: _examples/eyebrow/tag.astro -->
-
-<!-- code: _examples/eyebrow/tag.astro -->
+<!-- render: ../../examples/eyebrow/tag.astro -->
 
 ### Centered
 
 An eyebrow follows the alignment of the `ContentWrapper` it sits in.
 
-<!-- render: _examples/eyebrow/centered.astro -->
-
-<!-- code: _examples/eyebrow/centered.astro -->
+<!-- render: ../../examples/eyebrow/centered.astro -->
 
 ## Guidelines
 

@@ -17,9 +17,7 @@ The `default` variant is the column beside the article, shown from 80rem. Below 
 at the top of the article in its place, so a page draws both. What goes in the default slot sits under the column's
 list.
 
-<!-- render: _examples/table-of-contents/column-and-fold.astro -->
-
-<!-- code: _examples/table-of-contents/column-and-fold.astro -->
+<!-- render: ../../examples/table-of-contents/column-and-fold.astro -->
 
 ## Guidelines
 

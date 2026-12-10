@@ -17,18 +17,14 @@ A section is a band of the page across its whole width, its content held to the 
 and everything in it in `light`, `dark` or `brand`; keep `brand` for the one band a page sets apart. `paddingTop` and
 `paddingBottom` set the room above and below, here `small`.
 
-<!-- render: _examples/section/themes.astro variant=full -->
-
-<!-- code: _examples/section/themes.astro -->
+<!-- render: ../../examples/section/themes.astro variant=full -->
 
 ### With a background
 
 The `background` slot fills the band behind its content, such as a picture and an `Overlay`. `align` lines the content
 up at the start, center or end, and `gap` sets the space between its children.
 
-<!-- render: _examples/section/background.astro variant=full -->
-
-<!-- code: _examples/section/background.astro -->
+<!-- render: ../../examples/section/background.astro variant=full -->
 
 ## Behavior
 

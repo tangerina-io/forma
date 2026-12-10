@@ -16,18 +16,14 @@ import PricingPlan from "@tangerina-io/forma/components/item/PricingPlan.astro";
 Each plan shows its name, its price with a note on how often it is paid, a line of text, what it includes, and a button.
 The `featured` plan is outlined and its button is the primary one.
 
-<!-- render: _examples/pricing-plan/plans.astro -->
-
-<!-- code: _examples/pricing-plan/plans.astro -->
+<!-- render: ../../examples/pricing-plan/plans.astro -->
 
 ### Several buttons
 
 Buttons in the default slot take the place of `buttonLabel`, for a plan with more than one action; the plan lines
 them up at its foot.
 
-<!-- render: _examples/pricing-plan/actions.astro -->
-
-<!-- code: _examples/pricing-plan/actions.astro -->
+<!-- render: ../../examples/pricing-plan/actions.astro -->
 
 ## Guidelines
 

@@ -16,9 +16,7 @@ import HiddenForm from "@tangerina-io/forma/components/form/HiddenForm.astro";
 Approve posts the `Form` it sits in. Deny names the hidden form in its `form` attribute, so it posts that one, with its
 own fields, while it sits beside Approve. This site has no server, so both send with `method="get"` back to this page.
 
-<!-- render: _examples/hidden-form/approve-or-deny.astro -->
-
-<!-- code: _examples/hidden-form/approve-or-deny.astro -->
+<!-- render: ../../examples/hidden-form/approve-or-deny.astro -->
 
 ## Guidelines
 

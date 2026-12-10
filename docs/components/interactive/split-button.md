@@ -17,17 +17,13 @@ The main button does the common thing; the arrow beside it opens the others. The
 here with an icon and words that say when the link is copied. `buttonAttrs` gives it the `data-` hook its script finds
 it by.
 
-<!-- render: _examples/split-button/share.astro -->
-
-<!-- code: _examples/split-button/share.astro -->
+<!-- render: ../../examples/split-button/share.astro -->
 
 ### With a label
 
 `label` writes the main button's words when they never change. The menu offers the other choices of the same kind.
 
-<!-- render: _examples/split-button/label.astro -->
-
-<!-- code: _examples/split-button/label.astro -->
+<!-- render: ../../examples/split-button/label.astro -->
 
 ## Guidelines
 

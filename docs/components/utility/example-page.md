@@ -15,15 +15,15 @@ import ExamplePage from "@tangerina-io/forma/components/utility/ExamplePage.astr
 
 A sample has space around it and tells the page around it the height it needs, so its frame grows and shrinks with it,
 and with a menu, a list or a dialog that opens over it. With `?variant=full` in its address, it reaches the frame's
-edges instead.
+edges instead. Opened alone, outside a frame, a tall sample scrolls.
 
-<!-- code: _examples/example-page/sample.astro -->
+<!-- code: ../../examples/example-page/sample.astro -->
 
 ### A whole page
 
 Without `sample`, the page is drawn at the height the documentation gives its frame, as a whole page of a site.
 
-<!-- code: _examples/example-page/page.astro -->
+<!-- code: ../../examples/example-page/page.astro -->
 
 ## Behavior
 
@@ -31,6 +31,7 @@ Without `sample`, the page is drawn at the height the documentation gives its fr
   changes, and again when the page around sends `EXAMPLE_HEIGHT_REQUEST`. Both names come from
   `@tangerina-io/forma/utils/example-frame.ts`.
 - The page follows the theme of the page around it, when both come from the same site.
+- The `head` slot adds to the page's `<head>`, such as a meta tag that a page linking the example reads.
 - In a frame, a link does nothing unless a component takes it over, such as a tab: a sample's link would load another
   page in the example's place. A form that sends still leaves the page, so the page around should load the example
   again when its frame shows another page.

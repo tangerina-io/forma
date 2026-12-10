@@ -16,18 +16,14 @@ import Accordion from "@tangerina-io/forma/components/interactive/Accordion.astr
 By default an `Accordion` keeps one item open: opening an item closes the one before. Use it for questions and answers,
 where the reader looks for one answer.
 
-<!-- render: _examples/accordion/single.astro -->
-
-<!-- code: _examples/accordion/single.astro -->
+<!-- render: ../../examples/accordion/single.astro -->
 
 ### Several open
 
 With `single={false}` each item opens and closes on its own, for parts the reader compares. `openFirst` opens the first
 item on load, so the set shows what it holds.
 
-<!-- render: _examples/accordion/several.astro -->
-
-<!-- code: _examples/accordion/several.astro -->
+<!-- render: ../../examples/accordion/several.astro -->
 
 ## Guidelines
 

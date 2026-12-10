@@ -1,10 +1,12 @@
 /*
  * Builds the examples the Help site shows on the documentation pages, each at the path of its source inside docs/
  * (scripts/page-markers.ts), so the output lays over docs/ as it is. A `render` marker's file gets a static page
- * beside it, at its path without `.astro`: `components/interactive/_examples/button/emphasis/index.html` for
- * `components/interactive/_examples/button/emphasis.astro`. Their scripts, styles, font and media are in `_astro/`. The
- * route is in scripts/example-pages/; each page is drawn by the package's `ExamplePage`. The code a `code` marker
- * shows is its file's text, which Help reads beside the built page.
+ * beside it, at its path without `.astro`: `examples/button/emphasis/index.html` for `examples/button/emphasis.astro`.
+ * Their scripts, styles, font and media are in `examples/_astro/`, so everything built is under `examples/`, which Help
+ * serves at `/<product>/<version>/examples/`. The route is in scripts/example-pages/; each page is drawn by the
+ * package's `ExamplePage`, with the marker's options in its `example-frame` meta tag, so a page that finds the example
+ * by its address alone frames it as the documentation does. The code Help shows is its file's text, which Help reads
+ * beside the built page.
  *
  * The pages link their files under BASE, which whoever serves them replaces with the address the documentation version
  * is served at, such as `/forma/v1.2.0/`: each version of the documentation draws its examples with its own Forma. The
@@ -46,8 +48,8 @@ const examplesSource = (examples: Example[]) => {
     ({ file }, index) => `import example${index} from ${JSON.stringify(file)};`,
   );
   const entries = drawn.map(
-    ({ path, frame }, index) =>
-      `{ path: ${JSON.stringify(path)}, frame: ${frame}, Example: example${index} }`,
+    ({ path, frame, options }, index) =>
+      `{ path: ${JSON.stringify(path)}, frame: ${frame}, options: ${JSON.stringify(options)}, Example: example${index} }`,
   );
   return `${lines.join("\n")}\nexport default [${entries.join(", ")}];\n`;
 };
@@ -68,7 +70,8 @@ export const buildExamples = async (output: string) => {
     outDir,
     base: BASE,
     trailingSlash: "always",
-    build: { format: "directory" },
+    // The shared files sit inside the folder Help serves the examples from, so one address prefix holds all.
+    build: { format: "directory", assets: "examples/_astro" },
     fonts,
     devToolbar: { enabled: false },
     logLevel: "warn",

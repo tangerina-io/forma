@@ -12,11 +12,11 @@ The [Styles API Reference](/forma/api-references/styles/radius/) lists every rad
 
 ## Radius
 
-<!-- render: _examples/radius/radius.astro -->
+<!-- render: ../examples/radius/radius.astro codeless -->
 
 ## Borders and focus
 
 One hairline for every border and a thicker line for the item a set singles out. A control that takes keyboard focus
 shows a ring, drawn a little outside it.
 
-<!-- render: _examples/radius/borders-and-focus.astro -->
+<!-- render: ../examples/radius/borders-and-focus.astro codeless -->

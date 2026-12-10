@@ -16,18 +16,14 @@ import CallToAction from "@tangerina-io/forma/components/content/CallToAction.as
 By default the band is drawn in the `brand` theme, on the brand surface. Its buttons go in the default slot, the first
 one primary.
 
-<!-- render: _examples/call-to-action/brand.astro -->
-
-<!-- code: _examples/call-to-action/brand.astro -->
+<!-- render: ../../examples/call-to-action/brand.astro -->
 
 ### Other themes
 
 With `theme="inherit"` the band is filled like a card in the theme around it, for a quieter close. `light` and `dark`
 draw it in that theme on any page, and `invert` in the theme opposite the page's.
 
-<!-- render: _examples/call-to-action/themes.astro -->
-
-<!-- code: _examples/call-to-action/themes.astro -->
+<!-- render: ../../examples/call-to-action/themes.astro -->
 
 ## Guidelines
 

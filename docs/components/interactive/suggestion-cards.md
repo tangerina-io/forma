@@ -16,18 +16,14 @@ import SuggestionCards from "@tangerina-io/forma/components/interactive/Suggesti
 Each card holds its words under a short label, such as a question under its topic. `shown` cards show at a time, 3 by
 default, picked at random as the page opens.
 
-<!-- render: _examples/suggestion-cards/questions.astro -->
-
-<!-- code: _examples/suggestion-cards/questions.astro -->
+<!-- render: ../../examples/suggestion-cards/questions.astro -->
 
 ### Acting on a pick
 
 The cards do nothing on their own. Each one carries its words in `data-suggestion`, and the page's script acts on them,
 here by filling the field.
 
-<!-- render: _examples/suggestion-cards/pick.astro -->
-
-<!-- code: _examples/suggestion-cards/pick.astro -->
+<!-- render: ../../examples/suggestion-cards/pick.astro -->
 
 ## Guidelines
 

@@ -16,18 +16,14 @@ import Spinner from "@tangerina-io/forma/components/media/Spinner.astro";
 The default `inline` spinner turns beside text, at the text's size. A busy button draws one before its words, through
 its `spinner` property.
 
-<!-- render: _examples/spinner/inline.astro -->
-
-<!-- code: _examples/spinner/inline.astro -->
+<!-- render: ../../examples/spinner/inline.astro -->
 
 ### Region
 
 `variant="region"` holds the place of a part that is still loading, such as the payment provider's card fields, and
 turns in its middle.
 
-<!-- render: _examples/spinner/region.astro -->
-
-<!-- code: _examples/spinner/region.astro -->
+<!-- render: ../../examples/spinner/region.astro -->
 
 ## Accessibility and behavior
 

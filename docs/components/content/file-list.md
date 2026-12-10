@@ -16,9 +16,7 @@ import FileList from "@tangerina-io/forma/components/content/FileList.astro";
 Each row links to the file. A long name shrinks to an ellipsis and shows in full in its tooltip; the size stays beside
 it.
 
-<!-- render: _examples/file-list/files.astro -->
-
-<!-- code: _examples/file-list/files.astro -->
+<!-- render: ../../examples/file-list/files.astro -->
 
 ### Compact, with links
 
@@ -26,18 +24,14 @@ The `compact` variant sets rows close, for a short list under other text. `icon`
 icon for sources. With `newTab` a row opens in a new tab, so the page stays open. With `download` a row saves its file
 instead of opening it.
 
-<!-- render: _examples/file-list/compact.astro -->
-
-<!-- code: _examples/file-list/compact.astro -->
+<!-- render: ../../examples/file-list/compact.astro -->
 
 ### Filled by a script
 
 An empty list draws nothing until a script adds rows with `fileItem` from `utils/file-list.ts`, which builds the same
 row as the component.
 
-<!-- render: _examples/file-list/script.astro -->
-
-<!-- code: _examples/file-list/script.astro -->
+<!-- render: ../../examples/file-list/script.astro -->
 
 ## Guidelines
 

@@ -16,35 +16,27 @@ import SearchDialog from "@tangerina-io/forma/components/interactive/SearchDialo
 The default trigger fits a nav bar. `scope` shows what the search keeps to, such as a product's version, as a chip in
 the field that the reader can remove.
 
-<!-- render: _examples/search-dialog/compact.astro -->
-
-<!-- code: _examples/search-dialog/compact.astro -->
+<!-- render: ../../examples/search-dialog/compact.astro -->
 
 ### Large, with an action
 
 The `large` trigger leads a page. `action` adds a row above the results that takes the words elsewhere, such as Ask, to
 `actionHref` with the words as `q`.
 
-<!-- render: _examples/search-dialog/large.astro -->
-
-<!-- code: _examples/search-dialog/large.astro -->
+<!-- render: ../../examples/search-dialog/large.astro -->
 
 ### Icon only
 
 The `icon-only` trigger is a search button for a phone's top bar. Its `label` is its accessible name.
 
-<!-- render: _examples/search-dialog/icon-only.astro -->
-
-<!-- code: _examples/search-dialog/icon-only.astro -->
+<!-- render: ../../examples/search-dialog/icon-only.astro -->
 
 ### Answering a search
 
 The dialog has no search engine of its own. For each search it sends `SEARCH_EVENT` from `utils/search-dialog.ts` on its
 root; the page's script answers through `respond` with the results to list. Try "card" or "color".
 
-<!-- render: _examples/search-dialog/results.astro -->
-
-<!-- code: _examples/search-dialog/results.astro -->
+<!-- render: ../../examples/search-dialog/results.astro -->
 
 ## Guidelines
 

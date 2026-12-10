@@ -16,9 +16,7 @@ import Icon from "@tangerina-io/forma/components/media/Icon.astro";
 `small`, `medium`, the default, `large` and `huge`, for a product icon. Every icon has one 24 by 24 frame, so each
 sits the same at every size.
 
-<!-- render: _examples/icon/sizes.astro -->
-
-<!-- code: _examples/icon/sizes.astro -->
+<!-- render: ../../examples/icon/sizes.astro -->
 
 ### In text and bleeding
 
@@ -26,18 +24,14 @@ sits the same at every size.
 fifths across the whole size, for marks that reach the edges of their room, such as a check beside text. The second
 check is drawn larger in the same room.
 
-<!-- render: _examples/icon/in-text.astro -->
-
-<!-- code: _examples/icon/in-text.astro -->
+<!-- render: ../../examples/icon/in-text.astro -->
 
 ### Named and full width
 
 The shield has an `aria-label`, so screen readers read it. `full-width` fills the width of its box; utilities such as
 `color-accent` color it.
 
-<!-- render: _examples/icon/labelled.astro -->
-
-<!-- code: _examples/icon/labelled.astro -->
+<!-- render: ../../examples/icon/labelled.astro -->
 
 ## Accessibility and behavior
 

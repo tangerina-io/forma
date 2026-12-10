@@ -16,18 +16,14 @@ import ChatComposer from "@tangerina-io/forma/components/form/ChatComposer.astro
 The send button starts off: the site's script turns it on once there is something to send. While an answer comes,
 `markAnswering` from `utils/chat-composer.ts` turns it into a stop button. Write a line and press Enter.
 
-<!-- render: _examples/chat-composer/send.astro -->
-
-<!-- code: _examples/chat-composer/send.astro -->
+<!-- render: ../../examples/chat-composer/send.astro -->
 
 ### With attachments
 
 With `attach`, a button adds files, and files dropped on the field come in too. The composer hands them to the site's
 script in a `COMPOSER_FILES_EVENT`, and the script lists them as `fileChip`s from `utils/file-list.ts`.
 
-<!-- render: _examples/chat-composer/attach.astro -->
-
-<!-- code: _examples/chat-composer/attach.astro -->
+<!-- render: ../../examples/chat-composer/attach.astro -->
 
 ## Guidelines
 

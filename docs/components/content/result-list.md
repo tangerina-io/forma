@@ -16,26 +16,20 @@ import ResultList from "@tangerina-io/forma/components/content/ResultList.astro"
 A result shows where it lives, its title and the part of it that matched, then the text around the match with the
 matched words marked.
 
-<!-- render: _examples/result-list/page.astro -->
-
-<!-- code: _examples/result-list/page.astro -->
+<!-- render: ../../examples/result-list/page.astro -->
 
 ### In a search box
 
 The `compact` variant sets results closer, under a search field or in a search dialog.
 
-<!-- render: _examples/result-list/compact.astro -->
-
-<!-- code: _examples/result-list/compact.astro -->
+<!-- render: ../../examples/result-list/compact.astro -->
 
 ### With an icon
 
 A row that is not a page, such as one that asks the words, takes an `icon` before its title, as the action row of a
 `SearchDialog` does.
 
-<!-- render: _examples/result-list/icon.astro -->
-
-<!-- code: _examples/result-list/icon.astro -->
+<!-- render: ../../examples/result-list/icon.astro -->
 
 ## Guidelines
 

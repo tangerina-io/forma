@@ -13,6 +13,4 @@ source: src/styles/patterns.css
 `data-tooltip-overflow` to show all of it in a tooltip. `line-clamp-2` to `line-clamp-4` keep it to a few lines.
 `price-row` sets an amount and its terms on one baseline.
 
-<!-- render: _examples/text/text.astro -->
-
-<!-- code: _examples/text/text.astro -->
+<!-- render: ../examples/text/text.astro -->

@@ -15,17 +15,13 @@ import Textarea from "@tangerina-io/forma/components/form/Textarea.astro";
 
 It grows from three lines to twelve, then scrolls. A `required` field marks its label; `help` sits under it.
 
-<!-- render: _examples/textarea/default.astro -->
-
-<!-- code: _examples/textarea/default.astro -->
+<!-- render: ../../examples/textarea/default.astro -->
 
 ### Fewer or more lines
 
 `minLines` and `maxLines` set how far it grows. Drag its corner to make it taller.
 
-<!-- render: _examples/textarea/lines.astro -->
-
-<!-- code: _examples/textarea/lines.astro -->
+<!-- render: ../../examples/textarea/lines.astro -->
 
 ## Guidelines
 

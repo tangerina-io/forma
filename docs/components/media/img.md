@@ -16,18 +16,14 @@ import Img from "@tangerina-io/forma/components/media/Img.astro";
 The default `full-width` picture fills its box, and the browser picks from a set of widths up to the size of the source.
 Pass `alt` for a picture that says something.
 
-<!-- render: _examples/img/default.astro -->
-
-<!-- code: _examples/img/default.astro -->
+<!-- render: ../../examples/img/default.astro -->
 
 ### Constrained and densities
 
 `constrained` serves a picture shown at most `width` wide, with its `sizes`. `densities` serves a fixed size at one and
 two times, for a small picture such as a profile. Both `width` and `height` crop the picture to that ratio.
 
-<!-- render: _examples/img/sized.astro -->
-
-<!-- code: _examples/img/sized.astro -->
+<!-- render: ../../examples/img/sized.astro -->
 
 ## Accessibility and behavior
 

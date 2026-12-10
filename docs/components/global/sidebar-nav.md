@@ -18,9 +18,7 @@ guides, then folders that open and close. A `tag` adds a short note at the end o
 marked, and its folder opens. An `icon` leads a link, a link to another site ends in an arrow, and `newTab` opens it in
 a new tab. Below 64rem the sidebar folds into a bar that shows the `trail`.
 
-<!-- render: _examples/sidebar-nav/default.astro height=37 layoutWidth=64 -->
-
-<!-- code: _examples/sidebar-nav/default.astro -->
+<!-- render: ../../examples/sidebar-nav/default.astro height=37 layoutWidth=64 -->
 
 ## Accessibility and behavior
 

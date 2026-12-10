@@ -55,55 +55,56 @@ test("packs the examples' sources, and the built example pages beside them", (co
   const root = folder();
   context.after(() => rmSync(root, { recursive: true, force: true }));
   const docs = join(root, "docs");
-  const examples = join(root, "examples");
-  const built = join(examples, "components", "_examples", "button", "one");
-  mkdirSync(join(docs, "_examples"), { recursive: true });
-  mkdirSync(join(docs, "components", "_examples", "button"), {
+  const examples = join(root, "built");
+  const built = join(examples, "examples", "button", "one");
+  mkdirSync(join(docs, "examples", "button"), { recursive: true });
+  mkdirSync(join(docs, "examples", "_shared", "assets", "images"), {
     recursive: true,
   });
-  mkdirSync(join(examples, "_astro"), { recursive: true });
+  mkdirSync(join(docs, "components"), { recursive: true });
+  mkdirSync(join(examples, "examples", "_astro"), { recursive: true });
   mkdirSync(built, { recursive: true });
   writeFileSync(join(docs, "overview.md"), "# Overview\n");
-  writeFileSync(join(docs, "_examples", "sample.jpg"), "jpg");
+  writeFileSync(
+    join(docs, "examples", "_shared", "assets", "images", "sample.jpg"),
+    "jpg",
+  );
   writeFileSync(
     join(docs, "components", "button.md"),
-    "<!-- render: _examples/button/one.astro -->\n",
+    "<!-- render: ../examples/button/one.astro -->\n",
   );
-  writeFileSync(
-    join(docs, "components", "_examples", "button", "one.astro"),
-    "<p>One</p>\n",
-  );
-  writeFileSync(join(examples, "_astro", "page.css"), "body{}");
+  writeFileSync(join(docs, "examples", "button", "one.astro"), "<p>One</p>\n");
+  writeFileSync(join(examples, "examples", "_astro", "page.css"), "body{}");
   writeFileSync(join(built, "index.html"), "<p>");
 
   assert.deepEqual(bundle(docs, join(root, "docs.tar.gz"), examples), [
-    "_astro/page.css",
-    "_examples/sample.jpg",
-    "components/_examples/button/one.astro",
-    "components/_examples/button/one/index.html",
     "components/button.md",
+    "examples/_astro/page.css",
+    "examples/_shared/assets/images/sample.jpg",
+    "examples/button/one.astro",
+    "examples/button/one/index.html",
     "overview.md",
   ]);
   assert.deepEqual(bundle(docs, join(root, "docs.tar.gz")), [
-    "_examples/sample.jpg",
-    "components/_examples/button/one.astro",
     "components/button.md",
+    "examples/_shared/assets/images/sample.jpg",
+    "examples/button/one.astro",
     "overview.md",
   ]);
 });
 
-test("refuses example pages with no _astro folder, or a path docs/ holds too", (context) => {
+test("refuses example pages with no examples/_astro folder, or a path docs/ holds too", (context) => {
   const root = folder();
   context.after(() => rmSync(root, { recursive: true, force: true }));
   const docs = join(root, "docs");
-  const examples = join(root, "examples");
+  const examples = join(root, "built");
   mkdirSync(docs);
-  mkdirSync(join(examples, "_astro"), { recursive: true });
+  mkdirSync(join(examples, "examples", "_astro"), { recursive: true });
   writeFileSync(join(docs, "overview.md"), "# Overview\n");
   writeFileSync(join(examples, "overview.md"), "# Built\n");
   assert.throws(
     () => bundle(docs, join(root, "docs.tar.gz"), docs),
-    /no _astro folder, so it is not the built example pages/,
+    /no examples\/_astro folder, so it is not the built example pages/,
   );
   assert.throws(
     () => bundle(docs, join(root, "docs.tar.gz"), examples),
@@ -127,11 +128,11 @@ test("refuses a page whose markers are wrong", (context) => {
   writeFileSync(join(root, "overview.md"), "# Overview\n");
   writeFileSync(
     join(root, "page.md"),
-    "<!-- render: _examples/page/one.astro -->\n",
+    "<!-- render: examples/page/one.astro -->\n",
   );
   assert.throws(
     () => bundle(root, join(root, "docs.tar.gz")),
-    /docs\/page\.md:1: docs\/_examples\/page\/one\.astro is not there/,
+    /docs\/page\.md:1: docs\/examples\/page\/one\.astro is not there/,
   );
 });
 

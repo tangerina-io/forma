@@ -16,9 +16,7 @@ import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
 A panel with an `id` takes its tab's place in the address, so a link to it opens its tab and scrolls to the set. Use
 `selected` to open a tab other than the first on load.
 
-<!-- render: _examples/tab-link/linked.astro -->
-
-<!-- code: _examples/tab-link/linked.astro -->
+<!-- render: ../../examples/tab-link/linked.astro -->
 
 ## Guidelines
 

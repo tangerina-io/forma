@@ -16,9 +16,7 @@ import FormattedDate from "@tangerina-io/forma/components/utility/FormattedDate.
 By default a long date in US English, read in UTC, so a page shows the same date wherever it is built. `locale` and
 `timeZone` change it, and `format`, the options of `Intl.DateTimeFormat`, writes a date no variant writes.
 
-<!-- render: _examples/formatted-date/default.astro -->
-
-<!-- code: _examples/formatted-date/default.astro -->
+<!-- render: ../../examples/formatted-date/default.astro -->
 
 ### Variants
 
@@ -26,9 +24,7 @@ By default a long date in US English, read in UTC, so a page shows the same date
 adds the time and its zone. Their options are `DATE_FORMATS` in `utils/format.ts`, for code that formats a date
 without the component.
 
-<!-- render: _examples/formatted-date/variants.astro -->
-
-<!-- code: _examples/formatted-date/variants.astro -->
+<!-- render: ../../examples/formatted-date/variants.astro -->
 
 ## Accessibility and behavior
 

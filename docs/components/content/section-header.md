@@ -16,35 +16,27 @@ import SectionHeader from "@tangerina-io/forma/components/content/SectionHeader.
 The `heading` is an `h2` that links to itself on hover, and the `text` sits under it, faded, kept to 60 characters a
 line.
 
-<!-- render: _examples/section-header/text.astro -->
-
-<!-- code: _examples/section-header/text.astro -->
+<!-- render: ../../examples/section-header/text.astro -->
 
 ### Two paragraphs, or a link
 
 The default slot takes the place of `text` for one or two `Paragraph`s, or for a sentence that holds a link.
 
-<!-- render: _examples/section-header/paragraphs.astro -->
-
-<!-- code: _examples/section-header/paragraphs.astro -->
+<!-- render: ../../examples/section-header/paragraphs.astro -->
 
 ### Beside the section's buttons
 
 In a `ContentWrapper` with the `auto-width` variant, the buttons that act on the section sit at the end of the row,
 centered on the header.
 
-<!-- render: _examples/section-header/buttons.astro -->
-
-<!-- code: _examples/section-header/buttons.astro -->
+<!-- render: ../../examples/section-header/buttons.astro -->
 
 ### A section of a long page
 
 `variant="large"` sets a larger title and its text in full color, for a page that reads from top to bottom, such as a
 product's page. `anchor` links the title to its section's `id`.
 
-<!-- render: _examples/section-header/large.astro -->
-
-<!-- code: _examples/section-header/large.astro -->
+<!-- render: ../../examples/section-header/large.astro -->
 
 ## Guidelines
 

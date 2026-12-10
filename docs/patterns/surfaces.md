@@ -14,6 +14,4 @@ Use these for a box that cannot be a `Card`, such as a price card or a message.
 `filled-surface` is the card's fill, corners and room. `brand-surface` adds the brand's warm fill on top of it.
 `outlined-frame` draws a border with the card's corners and no fill.
 
-<!-- render: _examples/surfaces/surfaces.astro -->
-
-<!-- code: _examples/surfaces/surfaces.astro -->
+<!-- render: ../examples/surfaces/surfaces.astro -->

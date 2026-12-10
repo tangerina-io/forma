@@ -98,62 +98,70 @@ Help builds the changelog from the releases, so `docs/` has none.
 
 ### Examples
 
-Each example is an `.astro` file beside the page that shows it, in the `_examples/` folder of the page's folder, under
-the page's file name: `docs/components/interactive/_examples/button/emphasis.astro` for
-`docs/components/interactive/button.md`. It is a whole file as a site writes it, built only from this package's
-components and styles, and imports the package by its name, `@tangerina-io/forma/...`. The files the examples share
-are in `docs/_examples/` and imported by relative path: the sample media, `sample.jpg` and `sample.mp4`, and the
-token tables, `TokenTable.astro`, which the token previews of the Foundations pages import, with `TokenRows.astro` and
-`ThemeTokenTable.astro`. `make check` type-checks every example. Help shows its text byte for byte, so run
-`make format` after changing one.
+Each example is an `.astro` file in `docs/examples/`, in a folder named after the page's file:
+`docs/examples/button/emphasis.astro` for `docs/components/interactive/button.md`. It is a whole file as a site writes
+it, built only from this package's components and styles, and imports the package by its name,
+`@tangerina-io/forma/...`. The files the examples share are in `docs/examples/_shared/` and imported by relative
+path, such as `../_shared/assets/images/sample.jpg`: the sample video, `sample.mp4`, in `assets/videos/`, with its poster, `sample.jpg`,
+in `assets/images/`, and the token tables in `components/`, `TokenTable.astro`, which the token previews of the
+Foundations pages import, with `TokenRows.astro` and `ThemeTokenTable.astro`. No other file sits at the root of
+`docs/examples/`, and no page path has a part that starts with `_`, so no page takes `_shared` as its folder. `make check` type-checks every example. Help shows its text byte for
+byte, so run `make format` after changing one.
 
-A page shows each example as a heading, its explanation and its markers, HTML comments each alone in its paragraph that
-name the file by its path from the page's folder. At a `render` marker, the Help site draws the example in a frame
-a reader can use; at a `code` marker, it shows the file's code. An example with its code under it takes both, the
-`render` marker first. The markers below come from several pages, each on its own page:
+A page shows each example as a heading, its explanation and its marker, an HTML comment alone in its paragraph that
+names the file by its path from the page's folder, as a link to a picture does. At a `render` marker, the Help site
+draws the example in a frame a reader can use, with its code under it behind a "View code" button; at a `code` marker,
+it shows only the file's code. The markers below come from several pages, each on its own page:
 
 ```md
-<!-- render: _examples/button/emphasis.astro -->
+<!-- render: ../../examples/button/emphasis.astro -->
 
-<!-- code: _examples/button/emphasis.astro -->
+<!-- render: ../../examples/overlay/solid.astro variant=full -->
 
-<!-- render: _examples/overlay/solid.astro variant=full -->
+<!-- render: ../../examples/footer/default.astro height=41 layoutWidth=64 narrowHeight=54 -->
 
-<!-- render: _examples/footer/default.astro height=41 layoutWidth=64 narrowHeight=54 -->
+<!-- render: ../examples/color/swatches.astro codeless -->
 
-<!-- code: _examples/theme-restore/head.astro -->
+<!-- code: ../../examples/theme-restore/head.astro -->
 ```
 
 - `variant=full` lets a `render` example reach the frame's edges, as a wide section does. `height=41` makes it a whole
   page, drawn in a frame that many rem high; `layoutWidth=64` lays the page out that many rem wide and draws it smaller
-  to fit, and `narrowHeight=54` is its height below 48rem. These options tell how the frame shows the example, so a
-  `code` marker takes none.
-- A `code` marker alone names code that is not a page's content, such as a page's head.
-- A token preview on a Foundations page is an example with a `render` marker and no `code` marker, a file named by the
-  section's anchor (by the anchor and the kind when the page draws the section twice) that holds one `TokenTable`. It
-  draws a section of the Styles API Reference, named `<page>#<section>`, as one kind of preview:
-  `<TokenTable section="color#swatches" preview="color" />` in `docs/foundations/_examples/color/swatches.astro`.
+  to fit, and `narrowHeight=54` is its height below 48rem. `codeless` draws the frame without the code. These options
+  tell how the frame shows the example, so a `code` marker takes none.
+- A `code` marker names code that is not a page's content, such as a page's head.
+- A token preview on a Foundations page is a `codeless` example, a file named by the section's anchor (by the anchor
+  and the kind when the page draws the section twice) that holds one `TokenTable`. It draws a section of the Styles API
+  Reference, named `<page>#<section>`, as one kind of preview: `<TokenTable section="color#swatches" preview="color" />`
+  in `docs/examples/color/swatches.astro`.
+- A page's text may link an example as it links a picture,
+  `[the emphasis example](../../examples/button/emphasis.astro)`: Help points the link at the example's own page.
 
 `scripts/page-markers.ts` reads the markers for `make examples`, `make check`, `make test` and the docs bundle. It fails
 with the page and the line on a marker it does not know or that is not written as above, on an option a marker does not
-take, on a file that is not there or not in the page's own `_examples/<page file name>/` folder and on a file two
-markers of one kind name. It also fails on a file of an `_examples/` folder that no marker names, but those of
-`docs/_examples/` itself. A page that shows another page's example gets its own copy.
+take, on a file that is not there or not in the page's own `examples/<page file name>/` folder, on a file two markers
+name, on two pages with examples that share a file name and on a link to an example no `render` marker draws. It also
+fails on a file of a page's folder in `docs/examples/` that no marker names, on a marker that names a file of
+`docs/examples/_shared/`, on a file at the root of `docs/examples/`, on a page `docs/examples.md`, whose address the
+example pages take, and on a page path with a part that starts with `_`. A page that shows another page's example gets its own copy.
 
 `make examples` (`scripts/examples-build.ts`) builds every `render` example into a static page of its own, in
 `dist/examples/`, at the same path as its file inside `docs/`, without `.astro`: the page of
-`components/interactive/_examples/button/emphasis.astro` is `components/interactive/_examples/button/emphasis/index.html`,
-with the scripts, styles, font and media of every page in `_astro/`. A `TokenTable` draws the tokens of its section as
-the Styles API Reference groups them (`tokenPreviews` in `scripts/style-reference.ts`, which the build hands it as
-`virtual:token-previews`), with a swatch, a bar, a corner, a moving dot or a line of text per row; a section or a kind
-with nothing to draw stops the build, naming the example's file. The route is in `scripts/example-pages/`, and the
-package's `ExamplePage` draws each page, so another product's documentation can draw its examples the same way. Each
-follows the theme of the page that frames it, and a sample tells its frame the height it needs, more while a menu or a
-dialog over it is open. The pages link their files under `/__examples__/`, which Help replaces with the address of the
-documentation version it serves them under, such as `/forma/latest/`. Help runs the same script for its local pages, and
-the release workflow packs the pages with `docs/` into the docs bundle, so each version draws its examples with its own
-Forma. The code under an example is its file's text, which Help reads beside the built page: the bundle holds `docs/` as
-it is, sources included, and the built pages lay over it at the same paths.
+`examples/button/emphasis.astro` is `examples/button/emphasis/index.html`, with the scripts, styles, font and media of
+every page in `examples/_astro/`. Help serves them at `/<product>/<version>/examples/`, such as
+`/forma/latest/examples/button/emphasis/`. Each page holds its marker's options in a meta tag,
+`<meta name="example-frame" content="variant=full">`, so a page that links the example frames it as the documentation
+does. A `TokenTable` draws the tokens of its section as the Styles API Reference groups them (`tokenPreviews` in
+`scripts/style-reference.ts`, which the build hands it as `virtual:token-previews`), with a swatch, a bar, a corner, a
+moving dot or a line of text per row; a section or a kind with nothing to draw stops the build, naming the example's
+file. The route is in `scripts/example-pages/`, and the package's `ExamplePage` draws each page, so another product's
+documentation can draw its examples the same way. Each follows the theme of the page that frames it, and a sample tells
+its frame the height it needs, more while a menu or a dialog over it is open. The pages link their files under
+`/__examples__/`, which Help replaces with the address of the documentation version it serves them under, such as
+`/forma/latest/`. Help runs the same script for its local pages, and the release workflow packs the pages with `docs/`
+into the docs bundle, so each version draws its examples with its own Forma. The code under an example is its file's
+text, which Help reads beside the built page: the bundle holds `docs/` as it is, sources included, and the built pages
+lay over it at the same paths.
 
 ### API references
 

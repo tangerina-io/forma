@@ -16,9 +16,7 @@ import Nav from "@tangerina-io/forma/components/global/Nav.astro";
 The menu's items are `NavLink`s in the default slot, and the `actions` slot holds the buttons that close it. From 48rem
 the links sit in the bar and the buttons at its end; narrower, both fold into the menu button's panel.
 
-<!-- render: _examples/nav/links.astro height=22 layoutWidth=64 -->
-
-<!-- code: _examples/nav/links.astro -->
+<!-- render: ../../examples/nav/links.astro height=22 layoutWidth=64 -->
 
 ### With an account menu
 
@@ -26,18 +24,14 @@ The `bar` slot holds controls that stay in the bar on every screen, such as a `U
 names the site; on a phone the name hides and the mark and the word stay. A bar with no items and no actions has no menu
 button.
 
-<!-- render: _examples/nav/account.astro height=22 layoutWidth=64 -->
-
-<!-- code: _examples/nav/account.astro -->
+<!-- render: ../../examples/nav/account.astro height=22 layoutWidth=64 -->
 
 ### Over a hero
 
 With `overlap` the bar is fixed over the page, so a first section runs under it, with `paddingTop="navoverlap"`.
 `topTheme` draws the bar in that theme while the element marked `data-nav-top` is under it.
 
-<!-- render: _examples/nav/over-a-hero.astro height=30 layoutWidth=64 -->
-
-<!-- code: _examples/nav/over-a-hero.astro -->
+<!-- render: ../../examples/nav/over-a-hero.astro height=30 layoutWidth=64 -->
 
 ## Accessibility and behavior
 

@@ -16,9 +16,7 @@ import ShowcaseVideo from "@tangerina-io/forma/components/media/ShowcaseVideo.as
 The video plays in its frame, muted and looping, with `heading` and `text` over it and a button that pauses and plays
 it. Without `heading` the frame holds the video and its button only.
 
-<!-- render: _examples/showcase-video/default.astro -->
-
-<!-- code: _examples/showcase-video/default.astro -->
+<!-- render: ../../examples/showcase-video/default.astro -->
 
 ## Accessibility and behavior
 

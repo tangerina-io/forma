@@ -16,7 +16,7 @@ import ThemeRestore from "@tangerina-io/forma/components/utility/ThemeRestore.as
 A small inline script that reads the theme cookie, set by `ThemeSelect`, and puts `theme-light` or `theme-dark` on the
 page's root before the first paint.
 
-<!-- code: _examples/theme-restore/head.astro -->
+<!-- code: ../../examples/theme-restore/head.astro -->
 
 ## Behavior
 

@@ -41,9 +41,7 @@ The whole card, tile or row is the target.
 A card with a `buttonHref` is one link: its button covers the card, and a `stacked` card's link has no underline
 and ends in a chevron.
 
-<!-- render: _examples/links/link-card.astro -->
-
-<!-- code: _examples/links/link-card.astro -->
+<!-- render: ../examples/links/link-card.astro -->
 
 ## Button link
 
@@ -59,9 +57,7 @@ One of the place's actions, drawn as a box.
 
 ### A call to action
 
-<!-- render: _examples/links/link-button.astro -->
-
-<!-- code: _examples/links/link-button.astro -->
+<!-- render: ../examples/links/link-button.astro -->
 
 ## Faded link
 
@@ -83,9 +79,7 @@ For a navigation list no component fits, such as a workspace's sections, put `fa
 `nav` named by its `aria-label`. Mark the page shown with `aria-current="page"`. A link to another site ends in the
 `arrow-up-right` icon, as `NavLink` draws it.
 
-<!-- render: _examples/links/faded-link.astro -->
-
-<!-- code: _examples/links/faded-link.astro -->
+<!-- render: ../examples/links/faded-link.astro -->
 
 ## Underlined link
 
@@ -105,9 +99,7 @@ Every link an author writes.
 
 ### In a sentence, alone and led by an icon
 
-<!-- render: _examples/links/underlined-link.astro -->
-
-<!-- code: _examples/links/underlined-link.astro -->
+<!-- render: ../examples/links/underlined-link.astro -->
 
 ## Exceptions
 

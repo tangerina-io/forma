@@ -15,24 +15,20 @@ import Tooltip from "@tangerina-io/forma/components/global/Tooltip.astro";
 
 The layout writes one `Tooltip`, at the end of the `body`.
 
-<!-- code: _examples/tooltip/layout.astro -->
+<!-- code: ../../examples/tooltip/layout.astro -->
 
 ### A short hint
 
 `data-tooltip="…"` on an element shows its words on hover and on keyboard focus.
 
-<!-- render: _examples/tooltip/hint.astro -->
-
-<!-- code: _examples/tooltip/hint.astro -->
+<!-- render: ../../examples/tooltip/hint.astro -->
 
 ### Text cut off
 
 `data-tooltip-overflow` on an element that cuts its text off, such as one with `truncate`, shows the whole text, only
 while it is cut off.
 
-<!-- render: _examples/tooltip/overflow.astro -->
-
-<!-- code: _examples/tooltip/overflow.astro -->
+<!-- render: ../../examples/tooltip/overflow.astro -->
 
 ## Accessibility and behavior
 

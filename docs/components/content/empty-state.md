@@ -15,18 +15,14 @@ import EmptyState from "@tangerina-io/forma/components/content/EmptyState.astro"
 
 The icon shows the kind of thing the list holds.
 
-<!-- render: _examples/empty-state/icon.astro -->
-
-<!-- code: _examples/empty-state/icon.astro -->
+<!-- render: ../../examples/empty-state/icon.astro -->
 
 ### Without an icon
 
 Leave out `icon` for a list that is empty only for now, such as a filter that matches nothing. `headingTag` sets the
 title's level under the page's headings.
 
-<!-- render: _examples/empty-state/plain.astro -->
-
-<!-- code: _examples/empty-state/plain.astro -->
+<!-- render: ../../examples/empty-state/plain.astro -->
 
 ## Guidelines
 

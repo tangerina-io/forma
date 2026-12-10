@@ -16,17 +16,13 @@ import Button from "@tangerina-io/forma/components/interactive/Button.astro";
 One primary button per view, for the step most readers take next. The others are secondary. A danger button takes
 something away for good.
 
-<!-- render: _examples/button/emphasis.astro -->
-
-<!-- code: _examples/button/emphasis.astro -->
+<!-- render: ../../examples/button/emphasis.astro -->
 
 ### With an icon
 
 An icon before the words. With `compact`, a phone shows the icon alone and a screen reader still reads the words.
 
-<!-- render: _examples/button/icon.astro -->
-
-<!-- code: _examples/button/icon.astro -->
+<!-- render: ../../examples/button/icon.astro -->
 
 ### Links
 
@@ -34,36 +30,28 @@ With `element="link"` the button is a link drawn as a box, such as a call to act
 a `secondary` one. A link to another site shows an arrow. The `link` variant is an underlined link led by its `icon`,
 such as View source under a page's lead.
 
-<!-- render: _examples/button/link.astro -->
-
-<!-- code: _examples/button/link.astro -->
+<!-- render: ../../examples/button/link.astro -->
 
 ### Marks
 
 A round button with a mark in place of words, for media, steps and lists. Each has an accessible label of its own, which
 `label` changes.
 
-<!-- render: _examples/button/marks.astro -->
-
-<!-- code: _examples/button/marks.astro -->
+<!-- render: ../../examples/button/marks.astro -->
 
 ### Directions
 
 An `arrow` or a `chevron` points `forward` by default, or `back`, `up` or `down`. Up and down point along the page, such
 as a jump to the end of a conversation; give them a `label` that says where they go.
 
-<!-- render: _examples/button/directions.astro -->
-
-<!-- code: _examples/button/directions.astro -->
+<!-- render: ../../examples/button/directions.astro -->
 
 ### Busy and disabled
 
 With `spinner`, `markBusy` from `utils/busy.ts` shows the spinner before the words while the page waits, and the words
 never change. A disabled button fades whole.
 
-<!-- render: _examples/button/states.astro -->
-
-<!-- code: _examples/button/states.astro -->
+<!-- render: ../../examples/button/states.astro -->
 
 ## Guidelines
 

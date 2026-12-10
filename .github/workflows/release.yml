@@ -7,10 +7,10 @@
 #      components and the examples and builds the example pages, so a package that does not type-check or whose
 #      examples do not build is never published, and publishes it to npm, public, with the repository secret
 #      NPM_TOKEN and a provenance statement that ties the release to this workflow run;
-#   3. builds the example pages and packs them with docs/, each beside its source, into docs.tar.gz, uploads it to the
-#      assets bucket under forma/releases/vX.Y.Z/ with the notes of the GitHub Release as changelog.md, and adds the
-#      release to forma/releases/releases.json; before that, when this is the newest release, it builds the brand
-#      files (scripts/brand.ts) and uploads them to forma/brand/;
+#   3. builds the example pages and packs them with docs/, each beside its source in docs/examples/, into docs.tar.gz,
+#      uploads it to the assets bucket under forma/releases/vX.Y.Z/ with the notes of the GitHub Release as
+#      changelog.md, and adds the release to forma/releases/releases.json; before that, when this is the newest
+#      release, it builds the brand files (scripts/brand.ts) and uploads them to forma/brand/;
 #   4. calls the deploy hook of the Help site, which rebuilds the documentation from releases.json.
 #
 # Nothing is attached to the GitHub Release, and a pre-release releases nothing. A failed run can be re-run, and a

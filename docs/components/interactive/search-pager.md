@@ -16,9 +16,7 @@ import SearchPager from "@tangerina-io/forma/components/interactive/SearchPager.
 A field over a table that keeps the rows whose `data-search` holds the words, and a pager that shows `pageSize` of them
 at a time. When nothing matches, an empty state says so, from `emptyHeading` and `emptyText`.
 
-<!-- render: _examples/search-pager/search.astro -->
-
-<!-- code: _examples/search-pager/search.astro -->
+<!-- render: ../../examples/search-pager/search.astro -->
 
 ### With filters
 
@@ -26,9 +24,7 @@ at a time. When nothing matches, an empty state says so, from `emptyHeading` and
 each row's `data-filter-` attributes from one place with `choiceFilter`, `usefulFilters` and `filterAttributes` from
 `utils/table-filters.ts`.
 
-<!-- render: _examples/search-pager/filters.astro -->
-
-<!-- code: _examples/search-pager/filters.astro -->
+<!-- render: ../../examples/search-pager/filters.astro -->
 
 ## Guidelines
 

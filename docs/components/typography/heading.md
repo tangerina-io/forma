@@ -15,27 +15,21 @@ import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
 
 `tag` sets the level, from `h1` to `h6`, and the type style follows it.
 
-<!-- render: _examples/heading/levels.astro -->
-
-<!-- code: _examples/heading/levels.astro -->
+<!-- render: ../../examples/heading/levels.astro -->
 
 ### Styles apart from levels
 
 `variant` sets a type style apart from the level, such as `display` for a hero or `h6` for a small h3. `maxWidth` keeps
 lines to a number of characters.
 
-<!-- render: _examples/heading/styles.astro -->
-
-<!-- code: _examples/heading/styles.astro -->
+<!-- render: ../../examples/heading/styles.astro -->
 
 ### Links to a heading
 
 An h2 shows a link to itself on hover. A string in `anchor` links elsewhere, such as an h3 to its section's h2. Point at
 the heading to view the link.
 
-<!-- render: _examples/heading/anchor.astro -->
-
-<!-- code: _examples/heading/anchor.astro -->
+<!-- render: ../../examples/heading/anchor.astro -->
 
 ## Guidelines
 

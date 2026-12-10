@@ -5,19 +5,24 @@ import examples from "virtual:examples";
 
 /* One page per `render` marker of a documentation page, beside the file it names, at the file's path inside docs/
    without `.astro`, which the Help site shows in a frame where the page has the marker: a whole page for one with a
-   `height`, a sample otherwise. */
+   `height`, a sample otherwise. The `example-frame` meta tag holds the marker's options, so a page that links the
+   example, such as an answer of Help's assistant, sizes its frame as the documentation does. */
 
 export function getStaticPaths() {
-  return examples.map(({ path, frame, Example }) => ({
+  return examples.map(({ path, frame, options, Example }) => ({
     params: { example: path },
-    props: { Example, sample: !frame },
+    props: { Example, sample: !frame, options },
   }));
 }
 
-const { Example, sample } = Astro.props;
+const { Example, sample, options } = Astro.props;
 const { example } = Astro.params;
 ---
 
-<ExamplePage title={example} sample={sample}>
+<ExamplePage
+  title={`Example: ${example.replace(/^examples\//, "")}`}
+  sample={sample}
+>
+  <meta slot="head" name="example-frame" content={options} />
   <Example />
 </ExamplePage>

@@ -8,7 +8,7 @@ import { FULL_VARIANT } from "../../utils/example-frame.ts";
 /* A documentation page shows each example in a frame, from a page of its own. A sample sits in room of its own, or
    reaches the frame's edges with `?variant=full`, and tells the page around the height it needs
    (`utils/example-frame.ts`); a whole page is drawn at the height the documentation gives its frame. Either follows
-   the theme of the page around it. */
+   the theme of the page around it. The `head` slot adds to the document's `<head>`, such as a meta tag. */
 
 interface Props {
   /** The page's title: the example's name. */
@@ -36,9 +36,14 @@ const { title, sample = false } = Astro.props;
       // Set before the first paint, so a full-width sample never shows its room first.
       if (new URLSearchParams(location.search).get("variant") === full)
         document.documentElement.classList.add("example-full");
+      // A frame grows to the sample's height, so only a framed sample hides its scroll bar: opened alone, a tall one
+      // scrolls.
+      if (window.parent !== window)
+        document.documentElement.classList.add("example-framed");
     </script>
     <Font cssVariable="--font-inter" preload />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body>
     <slot />
@@ -237,7 +242,9 @@ const { title, sample = false } = Astro.props;
   @layer components {
     /* A sample is as tall as it needs, in the room the documentation's examples have always had. */
     .example-sample {
-      overflow-y: hidden;
+      &.example-framed {
+        overflow-y: hidden;
+      }
 
       & body {
         min-height: 0;

@@ -1,0 +1,14 @@
+---
+import PictureField from "@tangerina-io/forma/components/form/PictureField.astro";
+import sampleImage from "../_shared/assets/images/sample.jpg";
+---
+
+<PictureField
+  name="Ada Lovelace"
+  email="ada@example.com"
+  image={sampleImage.src}
+  help="A PNG, JPEG or WebP picture, up to 2 MB. It shows in a circle."
+  cancelHref="/components"
+  removeHref="/components/form/picture-field"
+  removeText="Your initials show in place of your picture."
+/>

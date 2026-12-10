@@ -17,9 +17,7 @@ Each step has an icon, its number, a title and a short text, and a line joins th
 side by side; on a narrow one they stack, the line running down. The last step's icon takes the headings' accent, as the
 goal.
 
-<!-- render: _examples/steps-timeline/steps.astro -->
-
-<!-- code: _examples/steps-timeline/steps.astro -->
+<!-- render: ../../examples/steps-timeline/steps.astro -->
 
 ## Guidelines
 

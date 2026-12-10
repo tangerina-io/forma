@@ -17,26 +17,20 @@ A `contained` slider keeps its slides inside its own box. Set how many slides sh
 `medium` and `large`; each width takes the one below it unless set, and a part of a slide, such as 2.5, hints at the
 next.
 
-<!-- render: _examples/slider/contained.astro -->
-
-<!-- code: _examples/slider/contained.astro -->
+<!-- render: ../../examples/slider/contained.astro -->
 
 ### Bleed
 
 By default the slides run past the page's margins to the window's edges, and line up with the page's content at rest.
 Scroll it: the slides pass the start edge too, here up to the frame's edge.
 
-<!-- render: _examples/slider/bleed.astro variant=full -->
-
-<!-- code: _examples/slider/bleed.astro -->
+<!-- render: ../../examples/slider/bleed.astro variant=full -->
 
 ### Crop start
 
 `crop-start` cuts the slides at the content's start edge as they scroll, and lets them run past the end.
 
-<!-- render: _examples/slider/crop-start.astro variant=full -->
-
-<!-- code: _examples/slider/crop-start.astro -->
+<!-- render: ../../examples/slider/crop-start.astro variant=full -->
 
 ## Guidelines
 

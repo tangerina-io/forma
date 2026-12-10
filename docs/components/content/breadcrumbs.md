@@ -16,18 +16,14 @@ import Breadcrumbs from "@tangerina-io/forma/components/content/Breadcrumbs.astr
 Each page above the one shown is a link. The last item is the current page: it takes no `href` and reads a little
 stronger.
 
-<!-- render: _examples/breadcrumbs/trail.astro -->
-
-<!-- code: _examples/breadcrumbs/trail.astro -->
+<!-- render: ../../examples/breadcrumbs/trail.astro -->
 
 ### A long trail
 
 The trail stays on one line and never scrolls the page sideways. When room runs out, the earlier crumbs shrink first,
 down to an arrow and a few letters, so the current page keeps its name the longest. Narrow the window to watch it.
 
-<!-- render: _examples/breadcrumbs/long.astro -->
-
-<!-- code: _examples/breadcrumbs/long.astro -->
+<!-- render: ../../examples/breadcrumbs/long.astro -->
 
 ## Guidelines
 

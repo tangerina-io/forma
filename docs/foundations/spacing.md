@@ -15,25 +15,25 @@ The [Styles API Reference](/forma/api-references/styles/spacing/) lists every sp
 
 Eight steps, from a label's gap to the space above a heading.
 
-<!-- render: _examples/spacing/space.astro -->
+<!-- render: ../examples/spacing/space.astro codeless -->
 
 ## Section space
 
 The room above and below a `Section`, picked with its `paddingTop` and `paddingBottom`. The nav overlap clears a bar
 fixed over the first section.
 
-<!-- render: _examples/spacing/section-space.astro -->
+<!-- render: ../examples/spacing/section-space.astro codeless -->
 
 ## Page layout
 
 The margin at the page's sides, the gutter between columns, and the widest a container, a form or a column of reading
 text grows.
 
-<!-- render: _examples/spacing/page-layout.astro -->
+<!-- render: ../examples/spacing/page-layout.astro codeless -->
 
 ## Control sizes
 
 The heights of the controls and bars, and the smallest target a finger can hit. A button and a one-line field share one
 height, set by their text size.
 
-<!-- render: _examples/spacing/control-sizes.astro -->
+<!-- render: ../examples/spacing/control-sizes.astro codeless -->

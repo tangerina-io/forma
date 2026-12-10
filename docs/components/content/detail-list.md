@@ -15,17 +15,13 @@ import DetailList from "@tangerina-io/forma/components/content/DetailList.astro"
 
 Each row is a `DetailListItem`: the term on the left and its value beside it. On a phone the term sits over its value.
 
-<!-- render: _examples/detail-list/subscription.astro -->
-
-<!-- code: _examples/detail-list/subscription.astro -->
+<!-- render: ../../examples/detail-list/subscription.astro -->
 
 ### Links and code
 
 A value holds any inline content, such as a key in `code` or a `TextLink` to the page that changes it.
 
-<!-- render: _examples/detail-list/rich.astro -->
-
-<!-- code: _examples/detail-list/rich.astro -->
+<!-- render: ../../examples/detail-list/rich.astro -->
 
 ## Guidelines
 

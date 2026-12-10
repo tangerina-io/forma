@@ -13,7 +13,7 @@ agree that your contribution is released under that license. Do not edit `LICENS
 2. **Set up.** Use Node 22.19 or newer (`engines` in `package.json`). Then run `make install`, which installs the exact
    dependencies of `package-lock.json`.
 3. **Document it.** A new component gets its entry in `scripts/catalog.ts`, its page in `docs/components/` and an
-   example of each variant in the `_examples/<slug>/` folder beside it; a new variant gets an example
+   example of each variant in `docs/examples/<slug>/`; a new variant gets an example
    ("Rules of this repository" and "Documentation pages" in `AGENTS.md`). After changing a component's properties, a
    token or a class, run `make api-references`.
 4. **Check each site.** A change here is a change to three sites. Install the local copy in each site that uses the

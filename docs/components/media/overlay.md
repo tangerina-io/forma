@@ -15,17 +15,13 @@ import Overlay from "@tangerina-io/forma/components/media/Overlay.astro";
 
 An even tint over the whole picture. `strength` sets how dark, from 0 to 100; the default is 50.
 
-<!-- render: _examples/overlay/solid.astro variant=full -->
-
-<!-- code: _examples/overlay/solid.astro -->
+<!-- render: ../../examples/overlay/solid.astro variant=full -->
 
 ### Gradient
 
 `variant="gradient"` is a lighter tint that darkens toward the bottom, so more of the picture shows above the words.
 
-<!-- render: _examples/overlay/gradient.astro variant=full -->
-
-<!-- code: _examples/overlay/gradient.astro -->
+<!-- render: ../../examples/overlay/gradient.astro variant=full -->
 
 ## Accessibility and behavior
 

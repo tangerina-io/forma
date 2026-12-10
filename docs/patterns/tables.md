@@ -21,9 +21,7 @@ stay free for actions and for text to select. When the row folds, the details go
 a detail apart from the one before it with a dot. A detail that starts a line hides its dot, so every detail may carry
 one.
 
-<!-- render: _examples/tables/data-table.astro -->
-
-<!-- code: _examples/tables/data-table.astro -->
+<!-- render: ../examples/tables/data-table.astro -->
 
 ### Medium lead and actions
 
@@ -32,6 +30,4 @@ end in `data-table-actions`, whose `data-table-action` links or buttons are
 [underlined links](/forma/foundations/links/#underlined-link). Several in one cell sit side by side in a
 `data-table-action-list`, a form round a button included. When the row folds, they take a line of their own.
 
-<!-- render: _examples/tables/data-table-medium-lead.astro -->
-
-<!-- code: _examples/tables/data-table-medium-lead.astro -->
+<!-- render: ../examples/tables/data-table-medium-lead.astro -->

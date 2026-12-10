@@ -16,18 +16,14 @@ import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro
 A paragraph takes the text style around it, or the one `variant` names: `large` for a lead, `main`, `small` for a note.
 `maxWidth` keeps lines to a number of characters.
 
-<!-- render: _examples/paragraph/styles.astro -->
-
-<!-- code: _examples/paragraph/styles.astro -->
+<!-- render: ../../examples/paragraph/styles.astro -->
 
 ### Other elements
 
 `tag` draws a `span` or a `div` in place of the `p`, for text in a heading's style that is not a heading, such as a
 figure, and the small line under it.
 
-<!-- render: _examples/paragraph/tags.astro -->
-
-<!-- code: _examples/paragraph/tags.astro -->
+<!-- render: ../../examples/paragraph/tags.astro -->
 
 ## Guidelines
 

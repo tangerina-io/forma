@@ -16,14 +16,14 @@ import BaseHead from "@tangerina-io/forma/components/utility/BaseHead.astro";
 The site's layout writes `BaseHead` first in the `head`, with the site's name and description, and passes on each page's
 own `title` and `description`. `noindexRoutes` lists the site's pages hidden from search.
 
-<!-- code: _examples/base-head/layout.astro -->
+<!-- code: ../../examples/base-head/layout.astro -->
 
 ### With a security policy
 
 `hashable` writes the inline layer style and theme script as the exact text of `utils/head.ts`, so a site with a Content
 Security Policy can hash the same text. `canonical` points search engines to the page to index instead.
 
-<!-- code: _examples/base-head/hashable.astro -->
+<!-- code: ../../examples/base-head/hashable.astro -->
 
 ## What it writes
 

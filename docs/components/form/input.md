@@ -16,26 +16,20 @@ import Input from "@tangerina-io/forma/components/form/Input.astro";
 The `variant` sets the field's type, its keyboard on a phone, its autofill and its default label. A password field has a
 button that shows the password. A required field marks its label.
 
-<!-- render: _examples/input/kinds.astro -->
-
-<!-- code: _examples/input/kinds.astro -->
+<!-- render: ../../examples/input/kinds.astro -->
 
 ### Search
 
 A search field has a button that clears it. A field that leads its page, such as a site's search, is `highlighted`: a
 gray box without a border.
 
-<!-- render: _examples/input/search.astro -->
-
-<!-- code: _examples/input/search.astro -->
+<!-- render: ../../examples/input/search.astro -->
 
 ### A link beside the label
 
 The `label-end` slot puts a link at the end of the label's line, outside the label itself.
 
-<!-- render: _examples/input/label-end.astro -->
-
-<!-- code: _examples/input/label-end.astro -->
+<!-- render: ../../examples/input/label-end.astro -->
 
 ### A slug that follows another field
 
@@ -43,9 +37,7 @@ The `label-end` slot puts a link at the end of the label's line, outside the lab
 digits in lowercase, accents dropped, with dashes between words and cut to the field's `maxlength`. Once someone types a
 value of their own it stops following; emptied, it follows again.
 
-<!-- render: _examples/input/follow-field.astro -->
-
-<!-- code: _examples/input/follow-field.astro -->
+<!-- render: ../../examples/input/follow-field.astro -->
 
 ## Guidelines
 

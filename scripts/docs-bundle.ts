@@ -4,8 +4,8 @@
  *
  * The archive holds every file of docs/ (the Markdown pages, the pictures beside them and the examples' sources) at
  * its path inside docs/, with no folder entries and no leading folder. With --examples, it also holds the built example
- * pages (scripts/examples-build.ts) at their own paths, which lay each beside its source, and their files in `_astro/`,
- * so each version draws its examples with its own Forma and shows each one's source under it. It refuses a path that
+ * pages (scripts/examples-build.ts) at their own paths, which lay each beside its source in `examples/`, and their files
+ * in `examples/_astro/`, so each version draws its examples with its own Forma and shows each one's source under it. It refuses a path that
  * both folders hold, as one would hide the other. It is a plain ustar archive, which the Help site unpacks with the
  * Node standard library, and the same documentation always gives the same bytes: sorted paths, no owners, a fixed
  * time. It refuses pages whose markers are wrong (scripts/page-markers.ts), as Help builds every version from its
@@ -73,9 +73,9 @@ export const bundle = (docs: string, output: string, examples?: string) => {
     throw new Error(
       `${docs} holds no overview.md, so it is not the documentation folder`,
     );
-  if (examples && !existsSync(join(examples, "_astro")))
+  if (examples && !existsSync(join(examples, "examples", "_astro")))
     throw new Error(
-      `${examples} holds no _astro folder, so it is not the built example pages`,
+      `${examples} holds no examples/_astro folder, so it is not the built example pages`,
     );
   readPages(docs);
   const documentation = filesUnder(docs);

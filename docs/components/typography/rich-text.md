@@ -16,9 +16,7 @@ import RichText from "@tangerina-io/forma/components/typography/RichText.astro";
 Headings, paragraphs, lists, links and inline code, spaced and styled as the rest of the page. Inline code takes the
 look of an inline `Code`.
 
-<!-- render: _examples/rich-text/default.astro -->
-
-<!-- code: _examples/rich-text/default.astro -->
+<!-- render: ../../examples/rich-text/default.astro -->
 
 ### A long document
 
@@ -27,18 +25,14 @@ between them. Its headings go from h2 to h4: an h1 looks like an h2, and an h5 o
 own look, and keys to press look like a [`Key`](/forma/components/typography/key/): a `kbd` is a key, and a `kbd` of
 keys joined by `+` is a combination.
 
-<!-- render: _examples/rich-text/document.astro -->
-
-<!-- code: _examples/rich-text/document.astro -->
+<!-- render: ../../examples/rich-text/document.astro -->
 
 ### Tables
 
 A table framed by `frameTables` from `utils/tables.ts` scrolls in its frame, with a shade on the edge that has more. On
 a phone each row reads as a card.
 
-<!-- render: _examples/rich-text/tables.astro -->
-
-<!-- code: _examples/rich-text/tables.astro -->
+<!-- render: ../../examples/rich-text/tables.astro -->
 
 ## Guidelines
 

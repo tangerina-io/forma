@@ -1,0 +1,19 @@
+---
+import UserMenu from "@tangerina-io/forma/components/global/UserMenu.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import user from "@tangerina-io/forma/assets/icons/user.svg";
+import sampleImage from "../_shared/assets/images/sample.jpg";
+---
+
+<ButtonWrapper marginTop="0" class="justify-content-end">
+  <UserMenu
+    name="Grace Hopper"
+    email="grace@example.com"
+    image={sampleImage.src}
+    links={[{ label: "Manage account", href: "/get-started", icon: user }]}
+  />
+  <UserMenu
+    email="linus@example.com"
+    links={[{ label: "Manage account", href: "/get-started", icon: user }]}
+  />
+</ButtonWrapper>

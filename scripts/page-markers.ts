@@ -1,19 +1,24 @@
 /*
  * Reads the markers of the documentation's Markdown pages, for the example build, the docs bundle, `npm run check` and
- * the tests. A page of docs/ shows its examples with HTML comments, each alone on its line and in its paragraph, that
- * name a file by its path from the page's folder:
+ * the tests. The examples are in docs/examples/, a folder per page by the page's file name. A page of docs/ shows its
+ * examples with HTML comments, each alone on its line and in its paragraph, that name a file by its path from the
+ * page's folder, as a link to a picture does:
  *
- * - `<!-- render: _examples/<page>/<name>.astro [options] -->`, an example drawn in a frame. The options, space
- *   separated, tell how the frame shows it: `variant=full` for a sample that reaches the frame's edges; `height=<rem>`
- *   for a whole page in a frame of that height, with `layoutWidth=<rem>` and `narrowHeight=<rem>` when it has them.
- * - `<!-- code: _examples/<page>/<name>.astro -->`, a file's code. Under its `render` marker, it shows the example's
- *   code; alone, it shows a file that is not a page's content, such as a `<head>`.
+ * - `<!-- render: ../../examples/notice/tones.astro [codeless] [options] -->`, an example drawn in a frame, with its
+ *   code under it, or without its code when it is `codeless`. The options, space separated, tell how the frame shows
+ *   it: `variant=full` for a sample that reaches the frame's edges; `height=<rem>` for a whole page in a frame of that
+ *   height, with `layoutWidth=<rem>` and `narrowHeight=<rem>` when it has them.
+ * - `<!-- code: ../../examples/theme-restore/head.astro -->`, a file's code alone, for a file that is not a page's
+ *   content, such as a `<head>`.
  *
- * A page names only files of its own folder `_examples/<page file name>/`. Every file of an `_examples/` folder is
- * named by one `render` marker, one `code` marker or one of each, but those of `docs/_examples/` itself, which the
- * examples share, such as the sample media and the token tables. An example's built page sits beside its file, at the
- * file's path without `.astro` (`components/content/_examples/notice/tones.astro` is drawn at
- * `components/content/_examples/notice/tones/index.html`). The Help site builds every version from its docs bundle, so
+ * A page names only files of its own folder, `examples/<page file name>/`, so two pages with examples never share a
+ * file name. Every file of that folder is named by one marker. The files the examples share, such as the sample media
+ * and the token tables, are in `examples/_shared/`, which no marker names; no page path has a part that starts with _,
+ * so no page takes it as its folder; no file sits at the root of docs/examples/. An example's built page sits beside its file, at the
+ * file's path without `.astro` (`examples/notice/tones.astro` is drawn at `examples/notice/tones/index.html`), and the
+ * Help site serves it at `/<product>/<version>/examples/notice/tones/`, so no page may be `examples.md`. A page's text
+ * may link an example as it links a picture, `[the tones](../../examples/notice/tones.astro)`, which Help points at the
+ * built page: the file must be one a `render` marker draws. The Help site builds every version from its docs bundle, so
  * `readPages` refuses any problem, with the page and the line, before a release. A fenced code block indented four
  * spaces or more, such as in a list item, is read as text, so a page shows a marker as an example in a fence at the
  * margin or in a code span.
@@ -23,25 +28,35 @@
  *     node scripts/page-markers.ts
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { basename, dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The folder beside a page that holds its examples, one sub-folder per page, and the shared files at docs/'s root. */
-const SOURCE_FOLDER = "_examples";
+/** The folder at docs/'s root that holds the examples, one sub-folder per page, and the files they share. */
+const SOURCE_FOLDER = "examples";
+
+/** The folder of docs/examples/ that holds the files the examples share; it starts with _, which no page path does. */
+const SHARED_FOLDER = "_shared";
 
 /** A `render` or a `code` marker of a page. */
 export interface Example {
   /**
-   * Its file's path inside docs/ without `.astro`, such as `components/content/_examples/notice/tones`: the folder
-   * that holds its built page, `index.html`, beside the file.
+   * Its file's path inside docs/ without `.astro`, such as `examples/notice/tones`: the folder that holds its built
+   * page, `index.html`, beside the file.
    */
   path: string;
   /** Its file, as an absolute path. */
   file: string;
-  /** Which marker names the file: `render` draws it in a frame, `code` shows its text. */
+  /** Which marker names the file: `render` draws it in a frame, `code` shows only its text. */
   kind: "render" | "code";
+  /** Whether Help shows the file's text as code: under its frame, unless the `render` marker is `codeless`. */
+  code: boolean;
   /** Whether it is a whole page, which Help shows in a frame of its `height`. */
   frame: boolean;
+  /**
+   * The options that tell how its frame shows it, as the marker writes them, `codeless` left out, such as
+   * `height=41 layoutWidth=64`: empty when there are none, and always for a `code` marker.
+   */
+  options: string;
 }
 
 /** One Markdown page of docs/: its path without `.md`, and what it shows. */
@@ -63,6 +78,8 @@ const RENDER_OPTIONS: Record<
     options: Map<string, string | undefined>,
   ) => boolean
 > = {
+  // A bare word: the frame alone, such as a token preview, whose file is no code a reader would copy.
+  codeless: (value) => value === undefined,
   // A whole page fills its frame, so only a sample takes the full variant.
   variant: (value, options) => value === "full" && !options.has("height"),
   height: isPositive,
@@ -70,8 +87,12 @@ const RENDER_OPTIONS: Record<
   narrowHeight: (value, options) => isPositive(value) && options.has("height"),
 };
 
-/** Whether `path`, a path inside docs/, is in an `_examples/` folder. */
-const isSource = (path: string) => path.split("/").includes(SOURCE_FOLDER);
+/** Whether `path`, a path inside docs/, is in docs/examples/. */
+const isSource = (path: string) => path.startsWith(`${SOURCE_FOLDER}/`);
+
+/** Whether `path`, a path inside docs/, is in docs/examples/_shared/. */
+const isShared = (path: string) =>
+  path.startsWith(`${SOURCE_FOLDER}/${SHARED_FOLDER}/`);
 
 /** The files under `folder`, as sorted paths relative to it, leaving out hidden ones such as .DS_Store. */
 export const filesUnder = (folder: string) =>
@@ -115,35 +136,59 @@ const textLines = (source: string) => {
   return { lines, text, start };
 };
 
-/**
- * Reads one page, `path` its path inside docs/ without `.md`, adding the kinds of marker that name each file to `named`
- * and what is wrong with it to `problems`.
- */
-const readPage = (
-  docs: string,
-  path: string,
-  named: Map<string, Set<Example["kind"]>>,
-  problems: string[],
-): Page => {
+/** A link of a page's text to a file of docs/examples/, by the file's path inside docs/ and the link's line. */
+interface ExampleLink {
+  page: string;
+  number: number;
+  target: string;
+  file: string;
+}
+
+/** What one page's reading adds to, and checks against, the others'. */
+interface Reading {
+  /** The page and line of the marker that names each file, by the file's path inside docs/. */
+  named: Map<string, string>;
+  /** The page that has examples in each folder of docs/examples/, by the folder's name. */
+  owners: Map<string, string>;
+  links: ExampleLink[];
+  problems: string[];
+}
+
+/** Reads one page, `path` its path inside docs/ without `.md`, adding what it names and what is wrong to `reading`. */
+const readPage = (docs: string, path: string, reading: Reading): Page => {
+  const { named, owners, links, problems } = reading;
   const page: Page = { path, examples: [] };
   const problem = (line: number | undefined, message: string) =>
     problems.push(`docs/${path}.md${line ? `:${line}` : ""}: ${message}`);
-  // The built example pages share their files in _astro/, beside the pages.
+  // Built files and the examples' shared files take names that start with _, such as examples/_astro/ and examples/_shared/.
   if (/(^|\/)_/.test(path))
     problem(
       undefined,
-      "a page path with a part that starts with _ collides with the example pages' _astro/ and _examples/ folders",
+      "a page path with a part that starts with _ collides with built files, such as examples/_astro/",
     );
-  const folder = dirname(path) === "." ? "" : `${dirname(path)}/`;
-  const own = `${SOURCE_FOLDER}/${basename(path)}/`;
+  if (path === SOURCE_FOLDER)
+    problem(
+      undefined,
+      "a page at examples/ would take the address of the example pages: choose another name",
+    );
+  const folder = dirname(path) === "." ? "" : dirname(path);
+  const own = `${"../".repeat(folder ? folder.split("/").length : 0)}${SOURCE_FOLDER}/${basename(path)}/`;
+  const ownFile = new RegExp(
+    `^${own.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[a-z0-9-]+\\.astro$`,
+  );
   const { lines, text, start } = textLines(
     readFileSync(join(docs, `${path}.md`), "utf8"),
   );
   for (const { line, number } of text) {
-    // A marker written in a code span, such as on a page that tells of them, is text.
-    const found = /<!--\s*([A-Za-z][\w-]*)\s*:/.exec(
-      line.replace(/(`+)(?:(?!\1)[\s\S])*?\1/g, ""),
-    );
+    // A marker or a link written in a code span, such as on a page that tells of them, is text.
+    const prose = line.replace(/(`+)(?:(?!\1)[\s\S])*?\1/g, "");
+    for (const link of prose.matchAll(/\]\(([^()\s]+)(?:\s+"[^"]*")?\)/g)) {
+      const target = link[1]!;
+      if (/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(target)) continue;
+      const file = posix.normalize(posix.join(folder, target));
+      if (isSource(file)) links.push({ page: path, number, target, file });
+    }
+    const found = /<!--\s*([A-Za-z][\w-]*)\s*:/.exec(prose);
     if (!found) continue;
     const kind = found[1]!;
     if (!KINDS.includes(kind)) {
@@ -184,9 +229,13 @@ const readPage = (
             number,
             `a render marker does not take ${value === undefined ? key : `${key}=${value}`}`,
           );
-    const ownFile = new RegExp(
-      `^${own.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[a-z0-9-]+\\.astro$`,
-    );
+    if (isShared(posix.normalize(posix.join(folder, target!)))) {
+      problem(
+        number,
+        `${target} is a file the examples share, in ${SOURCE_FOLDER}/${SHARED_FOLDER}/: a marker names only a file of the page's own folder`,
+      );
+      continue;
+    }
     if (!ownFile.test(target!)) {
       problem(
         number,
@@ -194,22 +243,36 @@ const readPage = (
       );
       continue;
     }
-    const file = `${folder}${target}`;
+    const file = posix.join(folder, target!);
     if (!existsSync(join(docs, file))) {
       problem(number, `docs/${file} is not there`);
       continue;
     }
-    const kinds = named.get(file) ?? new Set<Example["kind"]>();
-    if (kinds.has(kind as Example["kind"])) {
-      problem(number, `a second ${kind} marker names docs/${file}`);
+    const owner = owners.get(basename(path));
+    if (owner !== undefined && owner !== path) {
+      problem(
+        number,
+        `docs/${owner}.md has examples in ${SOURCE_FOLDER}/${basename(path)}/ too: rename one of the two pages`,
+      );
       continue;
     }
-    named.set(file, kinds.add(kind as Example["kind"]));
+    owners.set(basename(path), path);
+    const first = named.get(file);
+    if (first) {
+      problem(
+        number,
+        `${first} names docs/${file} already: one marker per file, a render marker shows the code too unless it is codeless`,
+      );
+      continue;
+    }
+    named.set(file, `docs/${path}.md:${number}`);
     page.examples.push({
       path: file.slice(0, -".astro".length),
       file: join(docs, file),
       kind: kind as Example["kind"],
+      code: kind === "code" || !options.has("codeless"),
       frame: options.has("height"),
+      options: rest.filter((option) => option !== "codeless").join(" "),
     });
   }
   return page;
@@ -217,27 +280,51 @@ const readPage = (
 
 /**
  * The Markdown pages of `docs`, in a fixed order, with their examples. Throws with every problem of every page, each
- * with its page and line, and with every file of an `_examples/` folder that no marker names.
+ * with its page and line, and with every file of docs/examples/ that no marker names.
  */
 export const readPages = (docs: string) => {
-  const problems: string[] = [];
-  const named = new Map<string, Set<Example["kind"]>>();
+  const reading: Reading = {
+    named: new Map(),
+    owners: new Map(),
+    links: [],
+    problems: [],
+  };
+  const { named, links, problems } = reading;
   const files = filesUnder(docs);
   for (const file of files.filter((path) => path.endsWith(".mdx")))
     problems.push(
       `docs/${file}: an MDX page: the Help site reads Markdown pages only, write .md`,
     );
+  for (const file of files.filter(
+    (path) => path.endsWith(".md") && isSource(path),
+  ))
+    problems.push(
+      `docs/${file}: a page in ${SOURCE_FOLDER}/, which holds only examples, so the Help site never shows it`,
+    );
   const pages = files
     .filter((file) => file.endsWith(".md") && !isSource(file))
-    .map((file) =>
-      readPage(docs, file.slice(0, -".md".length), named, problems),
-    );
+    .map((file) => readPage(docs, file.slice(0, -".md".length), reading));
   for (const file of files.filter(isSource))
-    // The files of docs/_examples/ itself are shared by every page's examples, such as the sample media and the token
-    // tables.
-    if (!named.has(file) && dirname(file) !== SOURCE_FOLDER)
+    if (dirname(file) === SOURCE_FOLDER)
+      problems.push(
+        `docs/${file}: a file at the root of ${SOURCE_FOLDER}/: an example goes in its page's folder, a file the examples share in ${SOURCE_FOLDER}/${SHARED_FOLDER}/`,
+      );
+    // The files of docs/examples/_shared/, such as the sample media and the token tables, are no example of their own.
+    else if (!named.has(file) && !isShared(file))
       problems.push(
         `docs/${file}: no marker names it, so it would never be built nor shown`,
+      );
+  const drawn = new Set(
+    pages.flatMap(({ examples }) =>
+      examples
+        .filter(({ kind }) => kind === "render")
+        .map(({ path }) => `${path}.astro`),
+    ),
+  );
+  for (const { page, number, target, file } of links)
+    if (!drawn.has(file))
+      problems.push(
+        `docs/${page}.md:${number}: ${target} links ${existsSync(join(docs, file)) ? `docs/${file}, which no render marker draws` : `docs/${file}, which is not there`}, so the link would lead to no example`,
       );
   if (problems.length > 0)
     throw new Error(
@@ -251,10 +338,9 @@ const main = () => {
   try {
     const pages = readPages(docs);
     const markers = pages.flatMap(({ examples }) => examples);
-    const count = (kind: Example["kind"]) =>
-      markers.filter((marker) => marker.kind === kind).length;
+    const render = markers.filter(({ kind }) => kind === "render");
     console.log(
-      `Checked the markers of ${pages.length} pages: ${count("render")} render and ${count("code")} code markers`,
+      `Checked the markers of ${pages.length} pages: ${render.length} render (${render.filter(({ code }) => !code).length} codeless) and ${markers.length - render.length} code markers`,
     );
     return 0;
   } catch (error) {

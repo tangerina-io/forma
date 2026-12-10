@@ -16,17 +16,13 @@ import Marquee from "@tangerina-io/forma/components/interactive/Marquee.astro";
 Short items, such as the file types an app opens, run in a strip with a pause button at its end. A short set spreads
 across the strip.
 
-<!-- render: _examples/marquee/tags.astro -->
-
-<!-- code: _examples/marquee/tags.astro -->
+<!-- render: ../../examples/marquee/tags.astro -->
 
 ### Backwards
 
 `direction="backwards"` runs the strip the other way, for a second row under the first.
 
-<!-- render: _examples/marquee/backwards.astro -->
-
-<!-- code: _examples/marquee/backwards.astro -->
+<!-- render: ../../examples/marquee/backwards.astro -->
 
 ## Guidelines
 

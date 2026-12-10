@@ -13,22 +13,22 @@ token with its value.
 A hover and an opening take the same short time and curve, so the site moves alike. When the reader asks the system for
 less motion, every transition ends at once.
 
-<!-- render: _examples/motion-and-elevation/motion-duration.astro -->
+<!-- render: ../examples/motion-and-elevation/motion-duration.astro codeless -->
 
-<!-- render: _examples/motion-and-elevation/motion-ease.astro -->
+<!-- render: ../examples/motion-and-elevation/motion-ease.astro codeless -->
 
 ## Elevation
 
 The page is flat: cards and boxes are set apart by their fill, not by shadows. Only a panel that floats over the page,
 such as a menu or a dialog, casts one.
 
-<!-- render: _examples/motion-and-elevation/elevation.astro -->
+<!-- render: ../examples/motion-and-elevation/elevation.astro codeless -->
 
 ## Disabled
 
 A disabled control's label and frame fade together.
 
-<!-- render: _examples/motion-and-elevation/disabled.astro -->
+<!-- render: ../examples/motion-and-elevation/disabled.astro codeless -->
 
 ## Faded icon
 
@@ -38,6 +38,4 @@ see-through faded text color would paint darker where its strokes cross. `faded-
 `aria-pressed="true"`) or under the pointer, unless it is turned off. For any other state, the control's own CSS sets
 `--_icon-opacity: 1`.
 
-<!-- render: _examples/motion-and-elevation/faded-icon.astro -->
-
-<!-- code: _examples/motion-and-elevation/faded-icon.astro -->
+<!-- render: ../examples/motion-and-elevation/faded-icon.astro -->

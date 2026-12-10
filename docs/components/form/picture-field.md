@@ -16,18 +16,14 @@ import PictureField from "@tangerina-io/forma/components/form/PictureField.astro
 The account's picture, with a pencil that opens the file chooser. A chosen picture opens in the frame, to move and zoom.
 `removeHref` adds a Remove button, which asks first in a dialog; `cancelHref` adds Cancel.
 
-<!-- render: _examples/picture-field/with-picture.astro -->
-
-<!-- code: _examples/picture-field/with-picture.astro -->
+<!-- render: ../../examples/picture-field/with-picture.astro -->
 
 ### Initials
 
 With no `image`, the frame shows the initials of the name, or the first letter of the email. `outputSide` sets the side
 of the square sent, in pixels.
 
-<!-- render: _examples/picture-field/initials.astro -->
-
-<!-- code: _examples/picture-field/initials.astro -->
+<!-- render: ../../examples/picture-field/initials.astro -->
 
 ## Guidelines
 

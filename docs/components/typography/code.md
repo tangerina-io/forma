@@ -16,9 +16,7 @@ import Code from "@tangerina-io/forma/components/typography/Code.astro";
 A block shows the code in its own box with a Copy button. With a `language`, a header over the code names it, with Copy
 at its end; without one, Copy sits beside the first line. A line longer than the box scrolls sideways.
 
-<!-- render: _examples/code/block.astro -->
-
-<!-- code: _examples/code/block.astro -->
+<!-- render: ../../examples/code/block.astro -->
 
 ### Highlighted markup
 
@@ -26,9 +24,7 @@ at its end; without one, Copy sits beside the first line. A line longer than the
 when the page builds, in the light and the dark theme, and the block shows the colors of its theme. A site needs `shiki`
 installed for it. Copy still copies the plain text.
 
-<!-- render: _examples/code/highlighted.astro -->
-
-<!-- code: _examples/code/highlighted.astro -->
+<!-- render: ../../examples/code/highlighted.astro -->
 
 ### Truncated lines
 
@@ -36,36 +32,28 @@ The `truncate` variant stops a long line at the edge of the box, with no scrollb
 as a key thousands of characters long. The edge fades while text is cut there, and a value that fits shows whole. Copy
 copies the whole value, a screen reader reads all of it, and a printed page wraps it.
 
-<!-- render: _examples/code/truncate.astro -->
-
-<!-- code: _examples/code/truncate.astro -->
+<!-- render: ../../examples/code/truncate.astro -->
 
 ### Wrapped lines
 
 The `wrap` variant takes a long line on to the next one, for a value people read or type, such as a command or an ID. A
 command breaks between its words, and a value with no space breaks at any character, so it fills every line.
 
-<!-- render: _examples/code/wrap.astro -->
-
-<!-- code: _examples/code/wrap.astro -->
+<!-- render: ../../examples/code/wrap.astro -->
 
 ### Lines
 
 The `lines` variant lists each line as an item, for values read one by one, such as backup codes. It shows two columns
 while two lines fit whole side by side, and one on a narrow screen. Copy copies them all, one per line.
 
-<!-- render: _examples/code/lines.astro -->
-
-<!-- code: _examples/code/lines.astro -->
+<!-- render: ../../examples/code/lines.astro -->
 
 ### Inline
 
 The `inline` variant sets a name or a short command inside a line of text, with a thin border on the page background and
 no Copy button.
 
-<!-- render: _examples/code/inline.astro -->
-
-<!-- code: _examples/code/inline.astro -->
+<!-- render: ../../examples/code/inline.astro -->
 
 ## Guidelines
 
