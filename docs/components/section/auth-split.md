@@ -17,7 +17,7 @@ The default slot holds the form and what goes with it, centered in its column, w
 under it. From 64rem a panel beside the form holds the `art` slot and the logo moves into its corner; narrower, the
 panel goes and the form fills the page.
 
-<!-- live-frame: frames/section/auth-split/sign-in height=46 layoutWidth=64 narrowHeight=48 -->
+<!-- live-frame: components/section/auth-split/sign-in height=46 layoutWidth=64 narrowHeight=48 -->
 
 ```astro
 ---

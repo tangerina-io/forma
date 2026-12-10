@@ -6,7 +6,7 @@ import Heading from "../../../../src/components/typography/Heading.astro";
 ---
 
 <Nav siteName="Tangerina">
-  <NavLink href="/frames/global/nav-link/default">Deformable</NavLink>
+  <NavLink href={Astro.url.pathname}>Deformable</NavLink>
   <NavLink href="/components">Components</NavLink>
   <NavLink href="https://help.tangerina.io">Help</NavLink>
   <NavLink href="https://account.tangerina.io">Account</NavLink>

@@ -14,7 +14,7 @@ source: src/styles/patterns.css
 `field` stacks a `field-label` over a `field-control`, a gray fill in a thin border. The fill lightens under the
 pointer, and the border takes the text's color on focus. `aria-invalid="true"` turns the border red.
 
-<!-- live-example: patterns/field-control -->
+<!-- live-example: patterns/fields/field-control -->
 
 ```astro
 <div class="flex-vertical-nowrap align-items-stretch gap-5">
@@ -53,7 +53,7 @@ pointer, and the border takes the text's color on focus. `aria-invalid="true"` t
 `field-box` holds a bare `field-box-input` and its icons in a gray box with no border, for a field that leads its
 page.
 
-<!-- live-example: patterns/field-box -->
+<!-- live-example: patterns/fields/field-box -->
 
 ```astro
 ---
@@ -77,7 +77,7 @@ import search from "@tangerina-io/forma/assets/icons/search.svg";
 
 `input-chip` is a value the reader put in, such as a file to send. A `field-icon-button` at its end removes it.
 
-<!-- live-example: patterns/input-chip -->
+<!-- live-example: patterns/fields/input-chip -->
 
 ```astro
 ---

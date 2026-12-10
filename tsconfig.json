@@ -5,10 +5,15 @@
   // package. The scripts' readers, such as scripts/props.ts, have no such import, so they are checked with the
   // components and the examples.
   "exclude": [
+    // The example pages make examples builds, which are no source.
+    "dist",
     "**/*.test.ts",
     "scripts/api-references.ts",
+    "scripts/brand.ts",
+    "scripts/brand-font.ts",
     "scripts/component-reference.ts",
     "scripts/docs-bundle.ts",
+    "scripts/examples-build.ts",
     "scripts/style-reference.ts",
     "scripts/update-releases.ts"
   ]

@@ -16,7 +16,7 @@ import Footer from "@tangerina-io/forma/components/global/Footer.astro";
 The logo leads to `homeUrl`, beside the icons of Tangerina's email and social pages and the site's `columns`. The bottom
 row holds the copyright, the `legal` links and the `ThemeSelect`. On a phone it all stacks.
 
-<!-- live-frame: frames/global/footer/default height=39 layoutWidth=64 narrowHeight=54 -->
+<!-- live-frame: components/global/footer/default height=41 layoutWidth=64 narrowHeight=54 -->
 
 ```astro
 ---
@@ -66,7 +66,7 @@ import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro
 `variant="legal"` is the bottom row alone, laid out by its own width, to close a narrow column, as `AuthSplit` does
 under its form.
 
-<!-- live-frame: frames/global/footer/legal height=24 narrowHeight=44 -->
+<!-- live-frame: components/global/footer/legal height=24 layoutWidth=64 narrowHeight=35 -->
 
 ```astro
 ---

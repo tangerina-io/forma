@@ -18,7 +18,7 @@ The `sidebar` slot holds a `SidebarNav`. The article opens with the `eyebrow`, t
 link beside the eyebrow, and `links` a row of links under the text. This page uses the same layout, with Copy page as
 its action and View source as its link.
 
-<!-- live-frame: frames/wrapper/sidebar-layout/guide height=44 layoutWidth=80 -->
+<!-- live-frame: components/wrapper/sidebar-layout/guide height=44 layoutWidth=80 -->
 
 ```astro
 ---

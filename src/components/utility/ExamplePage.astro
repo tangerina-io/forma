@@ -1,0 +1,252 @@
+---
+import { Font } from "astro:assets";
+import LayerOrder from "./LayerOrder.astro";
+import ThemeRestore from "./ThemeRestore.astro";
+import Tooltip from "../global/Tooltip.astro";
+import { FULL_VARIANT } from "../../utils/example-frame.ts";
+
+/* A documentation page shows each example in a frame, from a page of its own. A sample sits in room of its own, or
+   reaches the frame's edges with `?variant=full`, and tells the page around the height it needs
+   (`utils/example-frame.ts`); a whole page is drawn at the height the documentation gives its frame. Either follows
+   the theme of the page around it. */
+
+interface Props {
+  /** The page's title: the example's name. */
+  title: string;
+  /** Tells the frame the height the example needs: set for a sample, left off for a whole page. */
+  sample?: boolean;
+}
+
+const { title, sample = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class:list={[sample && "example-sample"]}>
+  <head>
+    <meta charset="utf-8" />
+    <LayerOrder />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <ThemeRestore />
+    <script is:inline define:vars={{ full: FULL_VARIANT }}>
+      // Set before the first paint, so a full-width sample never shows its room first.
+      if (new URLSearchParams(location.search).get("variant") === full)
+        document.documentElement.classList.add("example-full");
+    </script>
+    <Font cssVariable="--font-inter" preload />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+    <Tooltip />
+  </body>
+</html>
+
+<script>
+  import {
+    EXAMPLE_HEIGHT,
+    EXAMPLE_HEIGHT_REQUEST,
+  } from "../../utils/example-frame.ts";
+
+  /** The frame's page, or none when this page is open alone or in a frame of another site. */
+  const outer = (() => {
+    try {
+      return window.parent === window ? null : window.parent.document;
+    } catch {
+      return null;
+    }
+  })();
+
+  // The page follows the theme of the page around it, so an example never shows the other one.
+  if (outer) {
+    const follow = () => {
+      for (const theme of ["theme-light", "theme-dark"])
+        document.documentElement.classList.toggle(
+          theme,
+          outer.documentElement.classList.contains(theme),
+        );
+    };
+    follow();
+    new MutationObserver(follow).observe(outer.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  }
+
+  // An example's links are samples, which would load a page of the site around the frame, or one that refuses to be
+  // framed, in the example's place. A link a component handles itself, such as a tab, is left to it. A form that
+  // posts leaves the example too, which the page around answers by loading the example again.
+  if (window.parent !== window)
+    addEventListener("click", (event) => {
+      if (event.defaultPrevented) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      const href = link?.getAttribute("href");
+      if (href && !href.startsWith("#")) event.preventDefault();
+    });
+
+  const root = document.documentElement;
+  if (window.parent !== window && root.classList.contains("example-sample")) {
+    /** Room kept below a menu or a list that opens over the sample, so its shadow is not cut off. */
+    const margin = 24;
+    /** The most a dialog or a list may add to the sample's height: a taller one scrolls inside, as on a phone. */
+    const overlayLimit = 768;
+    /** The tallest list a select opens, as Select draws it. */
+    const listLimit = 288;
+    const tooltip = document.querySelector(".tooltip_wrap");
+
+    /** Whether `element` matches `selector`, false for a selector the browser does not know. */
+    const matches = (element: Element, selector: string) => {
+      try {
+        return element.matches(selector);
+      } catch {
+        return false;
+      }
+    };
+
+    /**
+     * The height a modal dialog needs: its content at the height it takes when nothing stretches or scrolls it, the
+     * dialog's padding, and a margin above and below. The dialog's own box, and a panel that stretches to it, such as
+     * a side panel or a modal on a phone, only say how tall the frame is now. The content is measured for a moment at
+     * its own height, before the next paint.
+     */
+    const dialogHeight = (dialog: HTMLElement) => {
+      const content = dialog.firstElementChild as HTMLElement | null;
+      if (!content) return 0;
+      const style = content.getAttribute("style");
+      content.style.setProperty("height", "auto", "important");
+      content.style.setProperty("min-height", "0", "important");
+      content.style.setProperty("max-height", "none", "important");
+      content.style.setProperty("align-self", "flex-start", "important");
+      content.style.setProperty("flex", "none", "important");
+      const height = content.getBoundingClientRect().height;
+      if (style === null) content.removeAttribute("style");
+      else content.setAttribute("style", style);
+      const outer = getComputedStyle(dialog);
+      const own = getComputedStyle(content);
+      return (
+        height +
+        parseFloat(outer.paddingTop) +
+        parseFloat(outer.paddingBottom) +
+        parseFloat(own.marginTop) +
+        parseFloat(own.marginBottom) +
+        2 * margin
+      );
+    };
+
+    /**
+     * The room a select keeps below it for its list, when the browser draws the list in the page (Select's
+     * `base-select`): kept at rest too, as the list places itself when it opens, before the frame could grow.
+     */
+    const listRoom = (select: HTMLSelectElement) => {
+      if (getComputedStyle(select).appearance !== "base-select") return 0;
+      const shown = [...select.options].filter(
+        (option) => !option.hidden && !option.disabled,
+      ).length;
+      return Math.min(shown * 40, listLimit) + margin;
+    };
+
+    /** The height the sample needs: its own, or more while a menu, a list or a dialog over it is open. */
+    const needed = () => {
+      const own = document.body.getBoundingClientRect().height;
+      let height = own;
+      const bottom = (box: DOMRect) => box.bottom + window.scrollY;
+      // A menu drawn inside the page, such as a dropdown's panel, overflows the body without changing its size.
+      for (const element of document.body.querySelectorAll<HTMLElement>("*")) {
+        const box = element.getBoundingClientRect();
+        if (box.height === 0 || bottom(box) <= own) continue;
+        if (element === tooltip || tooltip?.contains(element)) continue;
+        if (element.closest("dialog")) continue;
+        if (getComputedStyle(element).position === "fixed") continue;
+        if (
+          element.checkVisibility &&
+          !element.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+            contentVisibilityAuto: true,
+          })
+        )
+          continue;
+        height = Math.max(height, bottom(box) + margin);
+      }
+      for (const dialog of document.querySelectorAll<HTMLElement>(
+        "dialog[open]",
+      ))
+        height = Math.max(
+          height,
+          matches(dialog, ":modal")
+            ? Math.min(dialogHeight(dialog), own + overlayLimit)
+            : bottom(dialog.getBoundingClientRect()) + margin,
+        );
+      for (const select of document.querySelectorAll("select")) {
+        const room = listRoom(select);
+        if (room)
+          height = Math.max(
+            height,
+            bottom(select.getBoundingClientRect()) + room,
+          );
+      }
+      return Math.ceil(Math.min(height, own + overlayLimit));
+    };
+
+    let sent = 0;
+    const tell = () => {
+      const height = needed();
+      if (height === sent) return;
+      sent = height;
+      window.parent.postMessage({ type: EXAMPLE_HEIGHT, height }, "*");
+    };
+    /** Measures now and again once an opening or closing has run its course. */
+    const tellSoon = () => {
+      requestAnimationFrame(tell);
+      setTimeout(tell, 450);
+    };
+
+    new ResizeObserver(tell).observe(document.body);
+    // Menus and dialogs open over the body without changing its size: their opening and closing are watched instead.
+    for (const type of ["toggle", "transitionend", "animationend"])
+      document.addEventListener(type, tellSoon, { capture: true });
+    for (const type of ["click", "keydown", "change", "focusout"])
+      document.addEventListener(type, tellSoon, { capture: true });
+    new MutationObserver(tellSoon).observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open", "class", "hidden", "aria-expanded"],
+    });
+    // A frame grown for a dialog lays the dialog out again.
+    addEventListener("resize", tellSoon);
+    addEventListener("load", tell);
+    // The page around may start listening after this page told its height, so it asks again.
+    addEventListener("message", (event) => {
+      if (
+        event.source === window.parent &&
+        (event.data as { type?: unknown } | null)?.type ===
+          EXAMPLE_HEIGHT_REQUEST
+      ) {
+        sent = 0;
+        tell();
+      }
+    });
+    tell();
+  }
+</script>
+<style is:global>
+  @layer components {
+    /* A sample is as tall as it needs, in the room the documentation's examples have always had. */
+    .example-sample {
+      overflow-y: hidden;
+
+      & body {
+        min-height: 0;
+        padding: var(--space-6) var(--space-5);
+      }
+
+      &.example-full body {
+        padding: 0;
+      }
+    }
+  }
+</style>

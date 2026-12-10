@@ -19,7 +19,7 @@ marked, and its folder opens. An `icon` leads a link, a link to another site end
 a new tab, as View on GitHub does here. Below 64rem the sidebar folds into a bar that shows the `trail`, as this site's
 sidebar does.
 
-<!-- live-frame: frames/global/sidebar-nav/default height=37 layoutWidth=64 -->
+<!-- live-frame: components/global/sidebar-nav/default height=37 layoutWidth=64 -->
 
 ```astro
 ---

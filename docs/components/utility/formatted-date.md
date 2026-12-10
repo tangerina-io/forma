@@ -1,7 +1,7 @@
 ---
 title: FormattedDate
 description: A date written for the reader, in a time element.
-order: 3
+order: 4
 source: src/components/utility/FormattedDate.astro
 ---
 

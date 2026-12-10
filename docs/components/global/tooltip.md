@@ -15,6 +15,8 @@ import Tooltip from "@tangerina-io/forma/components/global/Tooltip.astro";
 
 The layout writes one `Tooltip`, at the end of the `body`.
 
+<!-- example-source: components/global/tooltip/layout -->
+
 ```astro
 ---
 import Tooltip from "@tangerina-io/forma/components/global/Tooltip.astro";

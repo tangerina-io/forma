@@ -3,11 +3,12 @@
 #
 #   1. checks that docs/api-references matches the components and the stylesheets (make check-api-references), so a
 #      release never carries a stale API reference;
-#   2. skips npm when it already has that version; otherwise type-checks the components and the examples, so a
-#      package that does not type-check is never published, and publishes it to npm, public, with the repository
+#   2. skips npm when it already has that version; otherwise type-checks the components and the examples and builds
+#      the example pages, so a package that does not type-check or whose examples do not build is never published, and publishes it to npm, public, with the repository
 #      secret NPM_TOKEN and a provenance statement that ties the release to this workflow run;
-#   3. packs docs/ into docs.tar.gz, uploads it to the assets bucket under forma/releases/vX.Y.Z/ with the notes of
-#      the GitHub Release as changelog.md, and adds the release to forma/releases/releases.json;
+#   3. builds the example pages and packs them with docs/ into docs.tar.gz, uploads it to the assets bucket under forma/releases/vX.Y.Z/ with the notes of
+#      the GitHub Release as changelog.md, and adds the release to forma/releases/releases.json; before that, when
+#      this is the newest release, it builds the brand files (scripts/brand.ts) and uploads them to forma/brand/;
 #   4. calls the deploy hook of the Help site, which rebuilds the documentation from releases.json.
 #
 # Nothing is attached to the GitHub Release, and a pre-release releases nothing. A failed run can be re-run, and a
@@ -95,6 +96,12 @@ jobs:
         if: steps.published.outputs.published == 'false'
         run: npm run check
 
+      # The bucket job builds them again to pack them; built here too, so a release whose examples do not build never
+      # reaches npm.
+      - name: Build the example pages
+        if: steps.published.outputs.published == 'false'
+        run: make examples
+
       - name: Write the version into package.json
         if: steps.published.outputs.published == 'false'
         env:
@@ -160,9 +167,55 @@ jobs:
             exit 1
           fi
 
+      # The example pages are built with this release's Forma, so its documentation always draws its own.
+      - name: Install the dependencies
+        if: steps.published.outputs.skip != 'true'
+        run: npm ci
+
+      - name: Build the example pages
+        if: steps.published.outputs.skip != 'true'
+        run: make examples
+
       - name: Build the docs bundle
         if: steps.published.outputs.skip != 'true'
-        run: node scripts/docs-bundle.ts "$RELEASE_FOLDER/docs.tar.gz"
+        run: node scripts/docs-bundle.ts "$RELEASE_FOLDER/docs.tar.gz" --examples dist/examples
+
+      # The files the website's Brand page offers for download. Their names never change, so a backport released after
+      # a newer version leaves them as they are. They go up before releases.json lists this version, so a failed
+      # upload leaves the version unlisted, and a re-run tries again. Content-Disposition makes each link download its
+      # file, since browsers ignore the download attribute on a link to another site. An hour of cache, because each
+      # release overwrites the same names.
+      - name: Build and upload the brand files
+        if: steps.published.outputs.skip != 'true'
+        run: |
+          newest=$(jq -r '.releases[0].version // empty' "$RUNNER_TEMP/releases.json" 2>/dev/null || true)
+          if [ -n "$newest" ] && [ "$(printf '%s\n' "$newest" "$VERSION" | sort -V | tail -n 1)" != "$VERSION" ]; then
+            echo "::notice::forma $newest is newer than $VERSION; leaving forma/brand/ as it is"
+            exit 0
+          fi
+          folder="$RUNNER_TEMP/brand"
+          node scripts/brand.ts "$folder" > /dev/null
+          cd "$folder"
+          zip -X -q tangerina-brand.zip *.svg *.png
+          # A broken build must never reach the removal below, which would empty the folder.
+          for svg in *.svg; do
+            [ -s "$svg" ] && [ -s "${svg%.svg}.png" ] || { echo "::error::$svg or its PNG is missing or empty"; exit 1; }
+          done
+          for file in *; do
+            case "$file" in
+              *.svg) type=image/svg+xml ;;
+              *.png) type=image/png ;;
+              *.zip) type=application/zip ;;
+              *) echo "::error::the brand build wrote $file, which has no content type here"; exit 1 ;;
+            esac
+            aws s3 cp --only-show-errors --content-type "$type" --cache-control "public, max-age=3600" \
+              --content-disposition attachment "$file" "s3://$BUCKET/forma/brand/$file"
+          done
+          # A brand that scripts/brand.ts no longer lists leaves the bucket too.
+          aws s3 ls "s3://$BUCKET/forma/brand/" | awk '{ print $4 }' | while read -r key; do
+            [ -z "$key" ] || [ -e "$key" ] || aws s3 rm --only-show-errors "s3://$BUCKET/forma/brand/$key"
+          done
+          echo "uploaded $(ls | wc -l | tr -d ' ') files to forma/brand/"
 
       # The notes come from the GitHub Release as it is now, not from the event, which a re-run repeats unchanged. The
       # docs bundle and the changelog go up before releases.json lists them, so a version that releases.json lists

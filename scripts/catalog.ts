@@ -416,6 +416,11 @@ export const COMPONENTS: ComponentEntry[] = [
   },
   {
     folder: "utility",
+    name: "ExamplePage",
+    lead: "The page around an example that a documentation page shows in a frame.",
+  },
+  {
+    folder: "utility",
     name: "FormattedDate",
     lead: "A date written for the reader, in a `time` element.",
   },

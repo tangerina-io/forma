@@ -42,6 +42,8 @@
     "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "api-references": "node scripts/api-references.ts",
     "check-api-references": "node scripts/api-references.ts --check",
+    "examples": "node scripts/examples-build.ts dist/examples",
+    "brand": "rm -rf build/brand && node scripts/brand.ts build/brand && cd build/brand && zip -X -q tangerina-brand.zip *.svg *.png",
     "format": "prettier --write ."
   },
   "peerDependencies": {
@@ -56,9 +58,12 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "astro": "^7.4.4",
+    "harfbuzzjs": "^1.6.4",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
+    "sharp": "^0.35.6",
     "shiki": "^4.6.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wawoff2": "^2.0.1"
   }
 }

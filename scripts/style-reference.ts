@@ -24,7 +24,10 @@ import {
   themeTokens,
   tokenGroups,
   utilityGroups,
+  type PreviewToken,
   type Token,
+  type TokenPreviews,
+  type TokenSection,
 } from "./tokens.ts";
 
 /** Where the reference's pages are served on the Help site. */
@@ -44,6 +47,8 @@ interface Group {
   groups?: Group[];
   /** The components that draw the group's classes, named in its text or the page's intro; each links back to it. */
   drawnBy?: string[];
+  /** For a type style, its class, such as `text-style-h1`, which its token preview draws a line in. */
+  className?: string;
 }
 
 /** One page of the reference. */
@@ -256,6 +261,7 @@ const pages = (): StylePage[] => {
           groups: typeStyles.map(([token, name]) => ({
             heading: name!,
             text: `The class ${code(styleClass(token!))}.`,
+            className: styleClass(token!),
             tokens: nonEmpty(
               styleTokens.filter(
                 (entry) =>
@@ -991,6 +997,68 @@ const guideLink = (stylePage: StylePage, docs: string) => {
       `The Styles page ${stylePage.title} has no guide: add ${GUIDE_FOLDERS.map((candidate) => `${docs}/${candidate}/${stylePage.name}.md`).join(" or ")}`,
     );
   return `${label("See also")} [Guide: ${stylePage.title}](/forma/${folder}/${stylePage.name}/)`;
+};
+
+/**
+ * The tokens of each section of the Styles API Reference, by the same page names and anchors, which the token previews
+ * of the Foundations pages draw (the `<!-- live-tokens: <page>#<section> preview=<kind> -->` placeholders, built into
+ * pages by `examples-build.ts`).
+ */
+export const tokenPreviews = (): TokenPreviews => {
+  const base = read("base.css");
+  const shown = (tokens: Token[] = []): PreviewToken[] =>
+    tokens
+      .filter((token) => !token.bounds)
+      .map((token) => ({
+        name: token.name,
+        value: displayValue(token),
+        ...(token.description ? { description: token.description } : {}),
+      }));
+  const sections: Record<string, TokenSection> = {};
+  for (const stylePage of pages())
+    for (const group of stylePage.groups) {
+      // A group of classes has no token to draw.
+      if (!group.tokens?.length && !group.groups?.length) continue;
+      const themes = group.groups?.filter((entry) => entry.themes);
+      const styles = group.groups?.filter((entry) => entry.className);
+      sections[`${stylePage.name}#${anchor(group.heading)}`] = {
+        tokens: shown(group.tokens),
+        ...(themes?.length
+          ? {
+              themes: themes.map((entry) => ({
+                heading: entry.heading,
+                names: entry.themes!,
+              })),
+            }
+          : {}),
+        ...(styles?.length
+          ? {
+              styles: styles.map((entry) => ({
+                heading: entry.heading,
+                className: entry.className!,
+                tokens: shown(entry.tokens),
+              })),
+            }
+          : {}),
+      };
+    }
+  const theme = (label: string, selector: RegExp) => ({
+    label,
+    className: `theme-${label.toLowerCase()}`,
+    values: Object.fromEntries(
+      themeTokens(base, selector)
+        .runs.flat()
+        .map(({ name, value }) => [name, value]),
+    ),
+  });
+  return {
+    sections,
+    themes: [
+      theme("Light", THEME_SELECTORS.light),
+      theme("Dark", THEME_SELECTORS.dark),
+      theme("Brand", THEME_SELECTORS.brand),
+    ],
+  };
 };
 
 /**

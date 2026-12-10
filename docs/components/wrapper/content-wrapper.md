@@ -209,7 +209,7 @@ import sampleImage from "../assets/sample.jpg";
 `breakout` runs the picture to the window's edge while the words keep to the page's column. It needs the whole window,
 so it is shown in a frame.
 
-<!-- live-frame: frames/wrapper/content-wrapper/breakout height=24 layoutWidth=80 -->
+<!-- live-frame: components/wrapper/content-wrapper/breakout height=27 layoutWidth=80 narrowHeight=31 -->
 
 ```astro
 ---

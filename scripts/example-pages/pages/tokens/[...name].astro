@@ -1,0 +1,125 @@
+---
+import "../../../../src/styles/global.css";
+import ExamplePage from "../../../../src/components/utility/ExamplePage.astro";
+import TokenTable, { type Preview } from "../../TokenTable.astro";
+import ThemeTokenTable from "../../ThemeTokenTable.astro";
+import Code from "../../../../src/components/typography/Code.astro";
+import type { PreviewToken } from "../../../tokens.ts";
+
+/* One page per token preview of the Foundations pages, `tokens/<page>/<section>/<kind>/`, for each placeholder
+   `<!-- live-tokens: <page>#<section> preview=<kind> -->`. The tokens come from the Styles API Reference's own
+   grouping (`tokenPreviews` in `scripts/style-reference.ts`), which `scripts/examples-build.ts` hands over. */
+
+export function getStaticPaths() {
+  const { sections, previews } = __TOKEN_PREVIEWS__;
+  return previews.map(({ section, preview }) => {
+    const found = sections[section];
+    if (!found)
+      throw new Error(
+        `A live-tokens placeholder names ${section}, which the Styles API Reference has no tokens for`,
+      );
+    return {
+      params: { name: `${section.replace("#", "/")}/${preview}` },
+      props: { section: found, preview },
+    };
+  });
+}
+
+const { section, preview } = Astro.props;
+const { name } = Astro.params;
+const { themes } = __TOKEN_PREVIEWS__;
+
+const isFamily = (token: PreviewToken) => token.name.endsWith("-family");
+const isDuration = (token: PreviewToken) => token.name.endsWith("-duration");
+const isWidth = (token: PreviewToken) => token.name.endsWith("-width");
+/** A length has a unit: a plain number among the lengths, such as an opacity, has no bar to draw. */
+const isLength = (token: PreviewToken) =>
+  !/^-?[\d.]+$/.test(token.value.trim());
+const drawn: Record<string, (token: PreviewToken) => boolean> = {
+  border: isWidth,
+  length: isLength,
+};
+
+// A section that holds two kinds, such as the families and the weights, has a placeholder for each, which keeps to its
+// own tokens.
+const rows: Record<string, (token: PreviewToken) => boolean> = {
+  family: isFamily,
+  weight: (token) => !isFamily(token),
+  duration: isDuration,
+  ease: (token) => !isDuration(token),
+};
+const tokens = section.tokens.filter(rows[preview] ?? (() => true));
+---
+
+<ExamplePage title={name} sample>
+  <div class="token-preview_wrap">
+    {
+      preview === "duration" && (
+        <p class="token-preview_hint text-style-small">
+          Point at a row to see its dot move.
+        </p>
+      )
+    }
+    {
+      preview === "theme" &&
+        section.themes?.map((run) => (
+          <section class="token-preview_group">
+            <p class="token-preview_heading">{run.heading}</p>
+            <ThemeTokenTable names={run.names} themes={themes} />
+          </section>
+        ))
+    }
+    {
+      preview === "specimen" &&
+        section.styles?.map((style) => (
+          <section class="token-preview_group">
+            <p class="token-preview_heading">
+              {style.heading} <Code variant="inline" code={style.className} />
+            </p>
+            <p class:list={[style.className, "margin-block-0"]}>
+              Rubber bounces, metal dents
+            </p>
+            <TokenTable tokens={style.tokens} />
+          </section>
+        ))
+    }
+    {
+      preview !== "theme" && preview !== "specimen" && (
+        <TokenTable
+          tokens={tokens}
+          preview={preview as Preview}
+          draws={drawn[preview]}
+        />
+      )
+    }
+  </div>
+</ExamplePage>
+
+<style is:global>
+  @layer components {
+    .token-preview_wrap,
+    .token-preview_group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .token-preview_wrap {
+      gap: var(--space-6);
+    }
+
+    .token-preview_heading,
+    .token-preview_hint {
+      margin: 0;
+    }
+
+    .token-preview_heading {
+      font-weight: var(--primary-medium);
+    }
+
+    .token-preview_hint {
+      margin-bottom: calc(var(--space-6) * -1 + var(--space-2));
+      color: var(--text-2);
+    }
+  }
+</style>

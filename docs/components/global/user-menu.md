@@ -72,7 +72,7 @@ import sampleImage from "../assets/sample.jpg";
 `variant="nav"` sits in a `Nav`'s `bar` slot. Below 48rem it opens across the screen under the bar, as the bar's own
 menu does.
 
-<!-- live-frame: frames/global/nav/account height=22 layoutWidth=64 -->
+<!-- live-frame: components/global/user-menu/in-the-bar height=22 layoutWidth=64 -->
 
 ```astro
 ---

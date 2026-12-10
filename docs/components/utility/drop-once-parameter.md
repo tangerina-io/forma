@@ -16,6 +16,8 @@ import DropOnceParameter from "@tangerina-io/forma/components/utility/DropOncePa
 After a form creates a license, the page it leads to carries `?made` and shows a notice. Once the page loads,
 `DropOnceParameter` takes `made` off the address, so a reload or a shared link does not show the notice again.
 
+<!-- example-source: components/utility/drop-once-parameter/news -->
+
 ```astro
 ---
 import BaseHead from "@tangerina-io/forma/components/utility/BaseHead.astro";

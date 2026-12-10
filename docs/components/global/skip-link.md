@@ -16,7 +16,7 @@ import SkipLink from "@tangerina-io/forma/components/global/SkipLink.astro";
 Click inside the frame and press Tab: the link shows at the top left. Press Enter and the next Tab goes to the page's
 content, past the bar.
 
-<!-- live-frame: frames/global/skip-link/default height=18 -->
+<!-- live-frame: components/global/skip-link/default height=19.5 -->
 
 ```astro
 ---

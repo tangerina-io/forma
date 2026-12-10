@@ -1,0 +1,13 @@
+---
+import "../../../../src/styles/global.css";
+import ExamplePage from "../../../../src/components/utility/ExamplePage.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+---
+
+<ExamplePage title="Button emphasis" sample>
+  <ButtonWrapper marginTop="0">
+    <Button>Subscribe</Button>
+    <Button emphasis="secondary">View pricing</Button>
+  </ButtonWrapper>
+</ExamplePage>

@@ -43,8 +43,10 @@ The order matters, so a mistake shows where it is cheapest to fix:
 - **One 24 × 24 frame for every icon.** An SVG in `src/assets/icons/` has `viewBox="0 0 24 24"`, brand marks included.
 - **A helper comes with its test.** A helper moves here together with its `.test.ts`, which `make test` runs. A site's
   server code keeps its own copy of a helper it needs, with a test that checks the copy matches this package's file.
-- **No new dependencies.** The peer dependencies are `astro` and the optional `shiki`, which a site installs only to
-  highlight code (`utils/highlight.ts`). The sites compile the package's source.
+- **No new dependencies of the package.** The peer dependencies are `astro` and the optional `shiki`, which a site
+  installs only to highlight code (`utils/highlight.ts`). The sites compile the package's source. A script of
+  `scripts/` may add a devDependency it needs, since no site installs those: the brand build uses `harfbuzzjs` to
+  place the letters, `wawoff2` to read the font and `sharp` to write the PNGs.
 - **The package's files are listed.** `files` in `package.json` lists what a release ships to npm. The documentation,
   the examples and their sample media, and the scripts (`docs/`, `examples/`, `scripts/`) stay out of it.
 - **No version commits.** `package.json` stays at `0.0.0`; a GitHub Release sets the version ("Releasing" in
@@ -63,17 +65,18 @@ The order matters, so a mistake shows where it is cheapest to fix:
 
 ## Gates
 
-Run these from the repository root. All three must pass:
+Run these from the repository root. All four must pass:
 
 ```sh
 make check                 # type-checks the components, the examples and the scripts' readers (astro check)
 make test                  # runs the tests, each a .test.ts beside the file it tests (node --test)
 make check-api-references  # fails when docs/api-references differs from the source
+make examples              # builds the example pages; the type check misses a wrong media import, the build does not
 ```
 
-The release workflow runs `make check-api-references` and `npm run check` before it publishes.
+The release workflow runs `make check-api-references`, `npm run check` and `make examples` before it publishes.
 
-`make clean` removes `.astro/`.
+`make clean` removes `.astro/`, `dist/` and `build/`, where `make brand` writes the brand files.
 
 ## Release
 

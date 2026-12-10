@@ -123,6 +123,7 @@ Parts with little or nothing to see, such as the page head and dates.
 
 - [BaseHead](/forma/components/utility/base-head/): The tags of a page's head: title, description, social cards, font, theme and layers.
 - [DropOnceParameter](/forma/components/utility/drop-once-parameter/): A script that takes a one-time parameter off the address once its news has shown.
+- [ExamplePage](/forma/components/utility/example-page/): The page around an example that a documentation page shows in a frame.
 - [FormattedDate](/forma/components/utility/formatted-date/): A date written for the reader, in a `time` element.
 - [LayerOrder](/forma/components/utility/layer-order/): The order of the cascade layers, set before any style loads.
 - [ThemeRestore](/forma/components/utility/theme-restore/): A script that puts the reader's theme back before the page draws.

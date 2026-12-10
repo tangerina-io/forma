@@ -15,9 +15,10 @@ width, not the screen's.
 
 Only the name is the link: `data-table-link` in the lead cell, an [underlined link](/forma/foundations/links/#underlined-link)
 in medium weight. The row does not light under the pointer and ends in no arrow, so its other cells stay free for
-actions and for text to select. `data-table-dot` sets a cell apart with a dot when the row folds.
+actions and for text to select. `data-table-dot` sets a cell apart from the detail before it with a dot when the row
+folds, so the first detail after the lead has none.
 
-<!-- live-example: patterns/data-table -->
+<!-- live-example: patterns/tables/data-table -->
 
 ```astro
 <div class="data-table text-style-small">
@@ -36,14 +37,14 @@ actions and for text to select. `data-table-dot` sets a cell apart with a dot wh
             >Studio workstation</a
           >
         </td>
-        <td class="data-table-dot">macOS on Apple silicon</td>
+        <td>macOS on Apple silicon</td>
         <td class="data-table-dot" data-label="Last refresh">Dec 2, 2026</td>
       </tr>
       <tr>
         <td class="data-table-lead">
           <a class="data-table-link" href="/patterns/tables">Render node 04</a>
         </td>
-        <td class="data-table-dot">Linux on x64</td>
+        <td>Linux on x64</td>
         <td class="data-table-dot" data-label="Last refresh">Nov 28, 2026</td>
       </tr>
     </tbody>
@@ -57,7 +58,7 @@ actions and for text to select. `data-table-dot` sets a cell apart with a dot wh
 end in `data-table-actions`, whose `data-table-action` links or buttons are
 [underlined links](/forma/foundations/links/#underlined-link). When the row folds, they take a line of their own.
 
-<!-- live-example: patterns/data-table-medium-lead -->
+<!-- live-example: patterns/tables/data-table-medium-lead -->
 
 ```astro
 <div class="data-table text-style-small">
@@ -72,14 +73,14 @@ end in `data-table-actions`, whose `data-table-action` links or buttons are
     <tbody>
       <tr>
         <td class="data-table-lead medium">Marina Costa</td>
-        <td class="data-table-dot" data-label="Open cases">3</td>
+        <td data-label="Open cases">3</td>
         <td class="data-table-actions">
           <a class="data-table-action" href="/patterns/tables">Remove</a>
         </td>
       </tr>
       <tr>
         <td class="data-table-lead medium">Lucas Almeida</td>
-        <td class="data-table-dot" data-label="Open cases">0</td>
+        <td data-label="Open cases">0</td>
         <td class="data-table-actions">
           <a class="data-table-action" href="/patterns/tables">Remove</a>
         </td>

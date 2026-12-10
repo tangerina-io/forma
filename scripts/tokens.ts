@@ -17,6 +17,38 @@ export interface Token {
   bounds?: string;
 }
 
+/** A token as its preview's row shows it. */
+export interface PreviewToken {
+  /** Its name, with the two dashes. */
+  name: string;
+  /** Its value as a reader takes it in: a fluid size as its range in pixels. */
+  value: string;
+  /** The comment over it, when it has one of its own. */
+  description?: string;
+}
+
+/** What the token preview of one section of a Foundations page draws. */
+export interface TokenSection {
+  /** The section's tokens, without a fluid size's `-min` and `-max`, which its value already names. */
+  tokens: PreviewToken[];
+  /** For the theme colors, each run of roles under its heading. */
+  themes?: { heading: string; names: string[] }[];
+  /** For the type styles, each style under its name, with its class and tokens. */
+  styles?: { heading: string; className: string; tokens: PreviewToken[] }[];
+}
+
+/** What every token preview draws: each section by `<page>#<section>` (`color#swatches`), and each theme's colors. */
+export interface TokenPreviews {
+  /** Each section by its page and anchor. */
+  sections: Record<string, TokenSection>;
+  /** The light, dark and brand themes: each its name, its class and its value of every color role. */
+  themes: {
+    label: string;
+    className: string;
+    values: Record<string, string>;
+  }[];
+}
+
 /** The tokens under one comment heading of the stylesheet, such as `Radius`. */
 export interface TokenGroup {
   /** The heading, as written. */

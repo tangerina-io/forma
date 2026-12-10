@@ -16,7 +16,7 @@ import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro"
 The `heading` is the page's `h1` and the `text` its lead, in full color. Breadcrumbs over it keep the title's space
 above; first in its column, the header has none.
 
-<!-- live-frame: frames/content/page-header/page height=22 -->
+<!-- live-frame: components/content/page-header/page height=22 -->
 
 ```astro
 ---
@@ -48,7 +48,7 @@ import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro"
 
 `variant="large"` sets a larger title, for the page a site opens on.
 
-<!-- live-frame: frames/content/page-header/large height=22 -->
+<!-- live-frame: components/content/page-header/large height=22 -->
 
 ```astro
 ---
@@ -75,7 +75,7 @@ import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro"
 `align="center"` centers the header and keeps its title to a short block. Around it, a centered `ContentWrapper` centers
 the buttons too.
 
-<!-- live-frame: frames/content/page-header/centered height=22 -->
+<!-- live-frame: components/content/page-header/centered height=22 narrowHeight=24 -->
 
 ```astro
 ---
@@ -107,7 +107,7 @@ import Button from "@tangerina-io/forma/components/interactive/Button.astro";
 The default slot takes the place of `heading` for a title that holds a `Spinner`, and the `text` slot the place of
 `text` for a sentence that holds a link.
 
-<!-- live-frame: frames/content/page-header/markup height=22 -->
+<!-- live-frame: components/content/page-header/markup height=22 -->
 
 ```astro
 ---

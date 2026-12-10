@@ -1,7 +1,7 @@
 ---
 title: LayerOrder
 description: The order of the cascade layers, set before any style loads.
-order: 4
+order: 5
 source: src/components/utility/LayerOrder.astro
 ---
 
@@ -15,6 +15,8 @@ import LayerOrder from "@tangerina-io/forma/components/utility/LayerOrder.astro"
 
 An inline style that names the layers in order: `base`, `patterns`, `components`, `utilities`. A later layer wins over
 an earlier one, so a utility always overrides a component's look.
+
+<!-- example-source: components/utility/layer-order/head -->
 
 ```astro
 ---

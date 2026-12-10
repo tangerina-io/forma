@@ -3,12 +3,13 @@
  * from. The release workflow uploads it under forma/releases/v<version>/docs.tar.gz of the assets bucket.
  *
  * The archive holds every file of docs/ (the Markdown and the pictures beside it) at its path inside docs/, with no
- * folder entries and no leading folder. It is a plain ustar archive, which the Help site unpacks with the Node standard
+ * folder entries and no leading folder. With --examples, it also holds the built example pages
+ * (scripts/examples-build.ts) under `_examples/`, so each version draws its examples with its own Forma. It is a plain ustar archive, which the Help site unpacks with the Node standard
  * library, and the same documentation always gives the same bytes: sorted paths, no owners, a fixed time.
  *
  * Run it from the repository's root:
  *
- *     node scripts/docs-bundle.ts OUTPUT [--docs FOLDER]
+ *     node scripts/docs-bundle.ts OUTPUT [--docs FOLDER] [--examples FOLDER]
  */
 import {
   existsSync,
@@ -77,16 +78,37 @@ const filesUnder = (folder: string) =>
     .filter((path) => !path.split("/").some((part) => part.startsWith(".")))
     .sort();
 
-/** Writes the gzipped ustar archive of every file under `docs` to `output`, and returns the paths it holds. */
-export const bundle = (docs: string, output: string) => {
+/** The folder inside the archive that holds the built example pages. */
+export const EXAMPLES_FOLDER = "_examples";
+
+/**
+ * Writes the gzipped ustar archive of every file under `docs`, and of the built example pages under `examples` when it
+ * is given, to `output`, and returns the paths it holds.
+ */
+export const bundle = (docs: string, output: string, examples?: string) => {
   if (!existsSync(join(docs, "overview.md")))
     throw new Error(
       `${docs} holds no overview.md, so it is not the documentation folder`,
     );
-  const paths = filesUnder(docs);
+  if (existsSync(join(docs, EXAMPLES_FOLDER)))
+    throw new Error(
+      `${docs}/${EXAMPLES_FOLDER} would be mistaken for the example pages`,
+    );
+  if (examples && !existsSync(join(examples, "_astro")))
+    throw new Error(
+      `${examples} holds no _astro folder, so it is not the built example pages`,
+    );
+  const files = [
+    ...filesUnder(docs).map((path) => ({ path, file: join(docs, path) })),
+    ...(examples ? filesUnder(examples) : []).map((path) => ({
+      path: `${EXAMPLES_FOLDER}/${path}`,
+      file: join(examples!, path),
+    })),
+  ];
+  const paths = files.map(({ path }) => path);
   const parts: Buffer[] = [];
-  for (const path of paths) {
-    const data = readFileSync(join(docs, path));
+  for (const { path, file } of files) {
+    const data = readFileSync(file);
     parts.push(header(path, data.length), data);
     const padding = (BLOCK - (data.length % BLOCK)) % BLOCK;
     if (padding > 0) parts.push(Buffer.alloc(padding));
@@ -98,20 +120,33 @@ export const bundle = (docs: string, output: string) => {
   return paths;
 };
 
+/** The value after `flag` in `args`, and `args` without both. A flag given without a value reads as an empty one. */
+const option = (args: string[], flag: string) => {
+  const index = args.indexOf(flag);
+  if (index < 0) return { rest: args };
+  return {
+    value: args[index + 1] ?? "",
+    rest: args.filter((_, at) => at !== index && at !== index + 1),
+  };
+};
+
 const main = (args: string[]) => {
-  const docsIndex = args.indexOf("--docs");
-  const docs = docsIndex >= 0 ? args[docsIndex + 1] : "docs";
-  const rest = args.filter(
-    (_, index) =>
-      docsIndex < 0 || (index !== docsIndex && index !== docsIndex + 1),
-  );
-  if (!docs || rest.length !== 1) {
-    console.error("usage: node scripts/docs-bundle.ts OUTPUT [--docs FOLDER]");
+  const docsOption = option(args, "--docs");
+  const examplesOption = option(docsOption.rest, "--examples");
+  const docs = docsOption.value ?? "docs";
+  const examples = examplesOption.value;
+  const rest = examplesOption.rest;
+  if (!docs || examples === "" || rest.length !== 1) {
+    console.error(
+      "usage: node scripts/docs-bundle.ts OUTPUT [--docs FOLDER] [--examples FOLDER]",
+    );
     return 2;
   }
   try {
-    const paths = bundle(docs, rest[0]!);
-    console.log(`Wrote ${rest[0]}: ${paths.length} files of ${docs}`);
+    const paths = bundle(docs, rest[0]!, examples);
+    console.log(
+      `Wrote ${rest[0]}: ${paths.length} files of ${[docs, examples].filter(Boolean).join(" and ")}`,
+    );
     return 0;
   } catch (error) {
     console.error(`error: ${(error as Error).message}`);

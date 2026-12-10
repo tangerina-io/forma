@@ -16,7 +16,7 @@ panel. A menu a site opens itself can use them too. A panel that a script opens,
 `menu-list` holds `menu-item` rows. Each has an optional `menu-item-mark`, a `menu-item-title` and a
 `menu-item-text`. The row for the current page carries `aria-current`.
 
-<!-- live-example: patterns/menu -->
+<!-- live-example: patterns/menus/menu -->
 
 ```astro
 ---

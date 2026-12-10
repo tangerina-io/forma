@@ -1,12 +1,15 @@
 ---
 import type { SvgComponent } from "astro/types";
-import Icon from "../../src/components/media/Icon.astro";
+import Icon from "../../../src/components/media/Icon.astro";
 
 // Every file of the folder, so a new icon shows here without a change.
 const icons = Object.entries(
-  import.meta.glob<{ default: SvgComponent }>("../../src/assets/icons/*.svg", {
-    eager: true,
-  }),
+  import.meta.glob<{ default: SvgComponent }>(
+    "../../../src/assets/icons/*.svg",
+    {
+      eager: true,
+    },
+  ),
 ).map(([path, module]) => ({
   name: path.replace(/^.*\//, ""),
   src: module.default,

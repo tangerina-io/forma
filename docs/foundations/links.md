@@ -50,7 +50,7 @@ The whole card, tile or row is the target.
 A card with a `buttonHref` is one link: its button covers the card, and a `stacked` card's link has no underline
 and ends in a chevron.
 
-<!-- live-example: patterns/link-card -->
+<!-- live-example: foundations/links/link-card -->
 
 ```astro
 ---
@@ -85,7 +85,7 @@ One of the place's actions, drawn as a box.
 
 ### A call to action
 
-<!-- live-example: patterns/link-button -->
+<!-- live-example: foundations/links/link-button -->
 
 ```astro
 ---
@@ -128,7 +128,7 @@ For a navigation list no component fits, such as a site's row of products, put `
 `nav` named by its `aria-label`. Mark the page shown with `aria-current="page"`. A link to another site ends in the
 `arrow-up-right` icon, as `NavLink` draws it.
 
-<!-- live-example: patterns/faded-link -->
+<!-- live-example: foundations/links/faded-link -->
 
 ```astro
 ---
@@ -171,7 +171,7 @@ Every link an author writes.
 
 ### In a sentence, alone and led by an icon
 
-<!-- live-example: patterns/underlined-link -->
+<!-- live-example: foundations/links/underlined-link -->
 
 ```astro
 ---

@@ -1,6 +1,12 @@
 # generated types of astro check
 .astro/
 
+# example pages that make examples builds
+dist/
+
+# brand files that make brand builds
+build/
+
 # dependencies
 node_modules/
 

@@ -1,0 +1,23 @@
+---
+import "../../../src/styles/global.css";
+import ExamplePage from "../../../src/components/utility/ExamplePage.astro";
+import examples from "virtual:examples";
+
+/* One page per example a documentation page draws, at its path in `examples/`, which the Help site shows in a frame
+   where the page has its placeholder: a whole page for a `live-frame` placeholder, a sample for a `live-example`
+   one. */
+
+export function getStaticPaths() {
+  return examples.map(({ name, frame, Example }) => ({
+    params: { name },
+    props: { Example, sample: !frame },
+  }));
+}
+
+const { Example, sample } = Astro.props;
+const { name } = Astro.params;
+---
+
+<ExamplePage title={name} sample={sample}>
+  <Example />
+</ExamplePage>

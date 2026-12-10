@@ -16,7 +16,7 @@ import HeroScroll from "@tangerina-io/forma/components/section/HeroScroll.astro"
 Scroll inside the frame. The section stays pinned for three screens while the video plays forward with the page and a
 ring in the corner fills; the words fade over the pinned part. The page then moves on as the video ends.
 
-<!-- live-frame: frames/section/hero-scroll/default height=32 -->
+<!-- live-frame: components/section/hero-scroll/default height=32 -->
 
 ```astro
 ---

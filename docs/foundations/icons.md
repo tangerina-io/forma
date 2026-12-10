@@ -25,7 +25,7 @@ the companies they name and only link to them.
 Every file is in `@tangerina-io/forma/assets/icons/`. Import one by its file name, such as
 `import arrowUpRight from "@tangerina-io/forma/assets/icons/arrow-up-right.svg";`.
 
-<!-- live-example: icons/all-icons -->
+<!-- live-example: foundations/icons/all-icons -->
 
 ### Icons
 

@@ -1,0 +1,21 @@
+---
+import "../../../../src/styles/global.css";
+import ExamplePage from "../../../../src/components/utility/ExamplePage.astro";
+import Section from "../../../../src/components/wrapper/Section.astro";
+import ContentWrapper from "../../../../src/components/wrapper/ContentWrapper.astro";
+import Heading from "../../../../src/components/typography/Heading.astro";
+import Paragraph from "../../../../src/components/typography/Paragraph.astro";
+---
+
+<ExamplePage title="Content wrapper">
+  <main id="main">
+    <Section>
+      <ContentWrapper>
+        <Heading variant="h3">Bake to disk</Heading>
+        <Paragraph maxWidth={36}>
+          Keep a long simulation and play it back at once.
+        </Paragraph>
+      </ContentWrapper>
+    </Section>
+  </main>
+</ExamplePage>

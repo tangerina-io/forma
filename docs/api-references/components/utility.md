@@ -69,6 +69,32 @@ A script that takes a one-time parameter off the address once its news has shown
 
 **See also** [Guide: DropOnceParameter](/forma/components/utility/drop-once-parameter/)
 
+## ExamplePage {#examplepage}
+
+**Component** · `src/components/utility/ExamplePage.astro`
+
+```ts
+import ExamplePage from "@tangerina-io/forma/components/utility/ExamplePage.astro";
+
+interface Props {
+  title: string;
+  sample?: boolean;
+}
+```
+
+The page around an example that a documentation page shows in a frame.
+
+**Properties**
+
+- `title` (`string`): The page's title: the example's name.
+- `sample` (`boolean`): Tells the frame the height the example needs: set for a sample, left off for a whole page. Default `false`.
+
+**Slots**
+
+It takes the default slot.
+
+**See also** [Guide: ExamplePage](/forma/components/utility/example-page/)
+
 ## FormattedDate {#formatteddate}
 
 **Component** · `src/components/utility/FormattedDate.astro`

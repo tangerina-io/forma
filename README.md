@@ -31,8 +31,10 @@ make check                 # type-checks the components, the examples and the sc
 make test                  # runs the tests, each a .test.ts beside the file it tests
 make api-references        # writes docs/api-references from the components' and the stylesheets' source
 make check-api-references  # fails when docs/api-references differs from what make api-references writes
+make examples              # builds the example pages Help shows into dist/examples/
+make brand                 # builds the brand files the website's Brand page offers into build/brand/
 make format                # formats every file with Prettier
-make clean                 # removes .astro/, the types make check writes
+make clean                 # removes .astro/, the types make check writes, dist/ and build/
 ```
 
 Each target except `install` (`npm ci`) and `clean` runs the matching npm script of `package.json`, which you can also
@@ -52,7 +54,7 @@ together", below).
 | `src/fonts.mjs`     | The `fonts` setting of a site's `astro.config.mjs`.                                                          |
 | `docs/`             | The documentation, Markdown that the Help site reads ("Documentation", below).                               |
 | `examples/`         | The examples the documentation shows, one `.astro` file each, and their sample media.                        |
-| `scripts/`          | The API reference generator and the release scripts, with their tests.                                       |
+| `scripts/`          | The API reference generator, the release scripts and the brand build, with their tests.                      |
 
 A component that only one site uses stays in that site, such as the Account site's tables or the Help site's
 documentation pages. A value that differs by site, such as its name or its footer links, is a property or a slot of the
@@ -96,22 +98,26 @@ Help builds the changelog from the releases, so `docs/` has none.
 
 ### Examples
 
-Each example is an `.astro` file in `examples/`, built only from this package's components and styles:
-`examples/components/<folder>/<component>/` for a component's examples, `examples/patterns/` and `examples/icons/` for
-the Styles pages, `examples/frames/` for whole-page examples, and `examples/sources/` for examples shown only as code,
-such as a page's head. They import the package by relative path, and `make check` type-checks them.
+Each example is an `.astro` file in `examples/`, built only from this package's components and styles, at the path
+of the page that shows it: `examples/components/interactive/button/emphasis.astro` for
+`docs/components/interactive/button.md`, `examples/foundations/links/link-card.astro` for `docs/foundations/links.md`.
+The sample media are in `examples/preview/`. They import the package by relative path, and `make check` type-checks
+them.
 
-The Help site does not draw them yet. Until it does, a page shows each example as a heading, its explanation, a
-placeholder comment that names the file under `examples/` without `.astro`, and the code a site writes, with imports
-from `@tangerina-io/forma/...` and the sample media from the site's own `../assets/`:
+A page shows each example as a heading, its explanation, a placeholder comment that names the file under `examples/`
+without `.astro`, and the code a site writes, with imports from `@tangerina-io/forma/...` and the sample media from
+the site's own `../assets/`. The Help site draws the live example in place of the placeholder, in a frame a reader can
+use:
 
 ```md
 <!-- live-example: components/interactive/button/emphasis -->
 <!-- live-example: components/media/overlay/solid variant=full -->
-<!-- live-frame: frames/global/footer/default height=39 layoutWidth=64 narrowHeight=54 -->
+<!-- live-frame: components/global/footer/default height=41 layoutWidth=64 narrowHeight=54 -->
+<!-- example-source: components/utility/theme-restore/head -->
 ```
 
-`variant=full` lets the example reach the frame's edges, as a wide section does. `live-frame` is a whole-page example,
+`variant=full` lets the example reach the frame's edges, as a wide section does. `example-source` names the file of code
+that is not a page's content, such as a page's head: Help draws nothing for it. `live-frame` is a whole-page example,
 drawn in a frame `height` rem high; `layoutWidth` lays the page out that many rem wide and draws it smaller to fit, and
 `narrowHeight` is its height below 48rem. The Foundations pages mark each token preview the same way, by the section of
 the Styles API Reference it draws and the kind of preview:
@@ -120,8 +126,21 @@ the Styles API Reference it draws and the kind of preview:
 <!-- live-tokens: color#swatches preview=color -->
 ```
 
-`make test` fails when a placeholder names a file or a section that is not there, or when the code under an example
-differs from its file.
+`make test` fails when a placeholder names a file or a section that is not there or a file outside its page's path,
+when a file of `examples/` has no placeholder, or when the code under an example differs from its file. A page that
+shows another page's example gets its own copy.
+
+`make examples` (`scripts/examples-build.ts`) builds every example a `live-example` or `live-frame` placeholder names
+into a static page of its own, in `dist/examples/`: `components/interactive/button/emphasis/index.html`, with the
+scripts, styles, font and media in `_astro/`. It also builds a page per token preview the documentation asks for,
+`tokens/<page>/<section>/<kind>/`, which draws the tokens of that section of the Styles API Reference (`tokenPreviews`
+in `scripts/style-reference.ts`) with a swatch, a bar, a corner, a moving dot or a line of text per row. The routes are
+in `scripts/example-pages/`, and the package's `ExamplePage` draws each page, so another product's documentation can
+draw its examples the same way. Each follows the theme of the page that frames it, and a sample tells its frame the
+height it needs, more while a menu or a dialog over it is open. The pages link their files under `/__examples__/`, which
+Help replaces with the address it serves them at, such as `/forma/latest/_examples/`. Help runs the same script for its
+local pages, and the release workflow packs the pages into the docs bundle, so each version draws its examples with its
+own Forma.
 
 ### API references
 
@@ -243,13 +262,15 @@ To release version `X.Y.Z`:
 The release workflow reads `X.Y.Z` from the tag and stops when it is not three numbers. It then:
 
 1. Runs `make check-api-references`, so a release never carries a stale API reference.
-2. Skips npm when npm already has that version. Otherwise it runs `npm run check`, so a package that does not
-   type-check is never published, writes `X.Y.Z` into `package.json` (inside CI only) and runs
-   `npm publish --provenance --access public`.
-3. Packs `docs/` into `docs.tar.gz` (`scripts/docs-bundle.ts`) and uploads it to the assets bucket under
+2. Skips npm when npm already has that version. Otherwise it runs `npm run check` and `make examples`, so a package
+   that does not type-check or whose examples do not build is never published, writes `X.Y.Z` into `package.json`
+   (inside CI only) and runs `npm publish --provenance --access public`.
+3. Builds the example pages (`make examples`), packs `docs/` and them, under `_examples/`, into `docs.tar.gz`
+   (`scripts/docs-bundle.ts --examples`) and uploads it to the assets bucket under
    `forma/releases/vX.Y.Z/`, with the notes of the GitHub Release as `changelog.md`. It then adds the version to
    `forma/releases/releases.json` (`scripts/update-releases.ts`), which it writes last, so a version it lists is fully
-   uploaded. It skips this when `releases.json` already lists the version.
+   uploaded. It skips this when `releases.json` already lists the version. Before `releases.json`, when no newer
+   version is listed, it also builds the brand files and uploads them to `forma/brand/` ("Brand files", below).
 4. Calls the deploy hook of the Help site, which rebuilds the documentation of every version from `releases.json`.
 
 A re-run, or a release published again, changes nothing that is already published.
@@ -279,6 +300,46 @@ npm install @tangerina-io/forma@^2  # a new major
 ```
 
 Build the site, check it, and commit `package.json` and `package-lock.json`. The push deploys it.
+
+## Brand files
+
+The website's Brand page offers a logo and a symbol of Tangerina and of each product, black and white, as SVG and PNG,
+and all of them in one zip. `scripts/brand.ts` builds them from the brand marks in `src/assets/icons/` and the Inter of
+`src/assets/fonts/`, with the geometry of `src/components/global/Logo.astro`, and draws each name as outlines, so the
+files need no font. The release workflow uploads them to the assets bucket:
+
+| Key in the bucket                                           | What it is                                           |
+| ----------------------------------------------------------- | ---------------------------------------------------- |
+| `forma/brand/<brand>-logo-black.svg`, `-logo-white.svg`     | The symbol and the name, cut to the drawing's edges. |
+| `forma/brand/<brand>-symbol-black.svg`, `-symbol-white.svg` | The symbol on its 24 × 24 frame.                     |
+| `forma/brand/<brand>-logo-black.png`, `-logo-white.png`     | The logos, 400 px tall.                              |
+| `forma/brand/<brand>-symbol-black.png`, `-symbol-white.png` | The symbols, 1024 px square.                         |
+| `forma/brand/tangerina-brand.zip`                           | Every SVG and PNG.                                   |
+
+They are served at `https://assets.tangerina.io/forma/brand/<file>` with `Content-Disposition: attachment`, so each
+link downloads its file, and an hour of cache, since each release overwrites the same names. Only the newest release
+uploads them, so a backport leaves them as they are. A brand that `BRANDS` no longer lists leaves the bucket at the
+next release.
+
+`make brand` builds the same files into `build/brand/`, to look at them before a release. To see them in the website,
+serve that folder and point the website at it:
+
+```sh
+python3 -m http.server 8001 --directory build/brand
+# in the website's folder:
+BRAND_FILES_URL=http://localhost:8001 npm run dev
+```
+
+The files stay the same byte for byte while the brand marks, the font and the geometry do not change. A change to
+`Logo.astro` changes `scripts/brand.ts` with it.
+
+To add a product's brand:
+
+1. Add its mark as `src/assets/icons/<slug>.svg` on the 24 × 24 frame.
+2. Add `["<slug>", "<Name>"]` to `BRANDS` in `scripts/brand.ts`, after Tangerina, in product order.
+3. Run `make brand` and look at the files.
+4. Release a minor version: the release uploads the product's 8 files and a new zip.
+5. Then add the brand to the website's Brand page. Release first, so the page never links to a file that is not there.
 
 ## License
 
