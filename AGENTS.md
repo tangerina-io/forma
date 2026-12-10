@@ -103,6 +103,14 @@ Read [LUMOS.md](LUMOS.md) before adding components or styles. Use the relevant
 - [Images and SVG components](https://docs.astro.build/en/guides/images/)
 - [Fonts](https://docs.astro.build/en/guides/fonts/)
 
+## Commits
+
+A commit message is one line that plainly describes the change: it starts with
+a verb such as Add, Update, Remove, Refactor or Fix, in sentence case, with no
+period, such as "Update page markers and example handling in documentation".
+No body and no trailer, such as `Co-Authored-By`: a commit carries only the
+user's name and signature.
+
 ## Skills
 
 Task-specific procedures live in `.agents/skills/<name>/SKILL.md`, alongside
