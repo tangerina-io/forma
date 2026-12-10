@@ -14,6 +14,7 @@
   --danger-500: #d93025;
   --danger-600: #b3261e;
   --danger-text: var(--light-100);
+  --indicator-500: #f10168;
 
   /* Typography primitives */
   --primary-family: var(--font-inter, system-ui, sans-serif);
@@ -297,6 +298,7 @@
   --info-background: color-mix(in srgb, var(--info-500) 16%, var(--background));
   --error-background: color-mix(in lab, var(--danger-500) 16%, var(--background));
   --error-text: color-mix(in lab, var(--danger-500) 75%, var(--text));
+  --indicator: var(--indicator-500);
 
   --selection-background: var(--text);
   --selection-text: var(--background);
@@ -316,9 +318,7 @@
   --button-2-text-hover: var(--background);
 
   --link-text: var(--text);
-  --link-border: var(--border);
-  --link-text-hover: var(--text);
-  --link-border-hover: var(--brand-500);
+  --link-faded: color-mix(in lab, var(--text) 60%, transparent);
 }
 
 .theme-dark,
@@ -339,6 +339,7 @@
   --info-background: color-mix(in srgb, var(--info-500) 16%, var(--background));
   --error-background: color-mix(in lab, var(--danger-500) 16%, var(--background));
   --error-text: color-mix(in lab, var(--danger-500) 75%, var(--text));
+  --indicator: var(--indicator-500);
 
   --selection-background: var(--text);
   --selection-text: var(--background);
@@ -358,9 +359,7 @@
   --button-2-text-hover: var(--background);
 
   --link-text: var(--text);
-  --link-border: var(--border);
-  --link-text-hover: var(--text);
-  --link-border-hover: var(--text);
+  --link-faded: color-mix(in lab, var(--text) 60%, transparent);
 }
 
 .theme-brand {
@@ -380,6 +379,7 @@
   --info-background: color-mix(in srgb, var(--info-500) 16%, var(--background));
   --error-background: color-mix(in lab, var(--danger-500) 16%, var(--background));
   --error-text: color-mix(in lab, var(--danger-500) 75%, var(--text));
+  --indicator: var(--indicator-500);
 
   --selection-background: var(--text);
   --selection-text: var(--background);
@@ -399,9 +399,7 @@
   --button-2-text-hover: var(--dark-900);
 
   --link-text: var(--text);
-  --link-border: var(--border);
-  --link-text-hover: var(--text);
-  --link-border-hover: var(--text);
+  --link-faded: color-mix(in lab, var(--text) 60%, transparent);
 }
 
 /* System theme: dark when the OS prefers it, unless the page sets a theme */
@@ -423,6 +421,7 @@
     --info-background: color-mix(in srgb, var(--info-500) 16%, var(--background));
     --error-background: color-mix(in lab, var(--danger-500) 16%, var(--background));
     --error-text: color-mix(in lab, var(--danger-500) 75%, var(--text));
+    --indicator: var(--indicator-500);
 
     --selection-background: var(--text);
     --selection-text: var(--background);
@@ -442,9 +441,7 @@
     --button-2-text-hover: var(--background);
 
     --link-text: var(--text);
-    --link-border: var(--border);
-    --link-text-hover: var(--text);
-    --link-border-hover: var(--text);
+    --link-faded: color-mix(in lab, var(--text) 60%, transparent);
   }
 
   :where(:root:not([class*="theme-"])) .theme-invert {
@@ -464,6 +461,7 @@
     --info-background: color-mix(in srgb, var(--info-500) 16%, var(--background));
     --error-background: color-mix(in lab, var(--danger-500) 16%, var(--background));
     --error-text: color-mix(in lab, var(--danger-500) 75%, var(--text));
+    --indicator: var(--indicator-500);
 
     --selection-background: var(--text);
     --selection-text: var(--background);
@@ -483,9 +481,7 @@
     --button-2-text-hover: var(--background);
 
     --link-text: var(--text);
-    --link-border: var(--border);
-    --link-text-hover: var(--text);
-    --link-border-hover: var(--brand-500);
+    --link-faded: color-mix(in lab, var(--text) 60%, transparent);
   }
 }
 

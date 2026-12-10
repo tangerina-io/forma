@@ -14,6 +14,8 @@ export interface FileItem {
   label?: string;
   /** Opens the address in a new tab, so the page the list is on stays open, such as a chat. */
   newTab?: boolean;
+  /** Saves the file instead of opening it. Works only for an address on the page's own site. */
+  download?: boolean;
 }
 
 const parsed = new Map<string, SVGElement>();
@@ -37,7 +39,7 @@ const icon = (markup: string) => {
  * before the name, imported with `?raw`; the file icon by default.
  */
 export function fileItem(
-  { name, href, size, label, newTab = false }: FileItem,
+  { name, href, size, label, newTab = false, download = false }: FileItem,
   iconMarkup: string = fileIcon,
 ) {
   const item = document.createElement("li");
@@ -46,7 +48,7 @@ export function fileItem(
   holder.className = "file-list_icon";
   holder.appendChild(icon(iconMarkup));
   const link = document.createElement("a");
-  link.className = "file-list_link truncate";
+  link.className = "file-list_link underlined-link truncate";
   link.href = href;
   link.textContent = name;
   link.dataset.tooltipOverflow = "";
@@ -55,6 +57,7 @@ export function fileItem(
     link.target = "_blank";
     link.rel = "noopener noreferrer";
   }
+  if (download) link.download = "";
   item.appendChild(holder);
   item.appendChild(link);
   if (size !== undefined) {

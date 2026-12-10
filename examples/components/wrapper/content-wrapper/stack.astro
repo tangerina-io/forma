@@ -1,0 +1,33 @@
+---
+import ContentWrapper from "../../../../src/components/wrapper/ContentWrapper.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+import Eyebrow from "../../../../src/components/typography/Eyebrow.astro";
+import Heading from "../../../../src/components/typography/Heading.astro";
+import Paragraph from "../../../../src/components/typography/Paragraph.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-8">
+  <ContentWrapper>
+    <Eyebrow>Simulation engine</Eyebrow>
+    <Heading variant="h3" anchor={false}>Objects that bend and break</Heading>
+    <Paragraph maxWidth={44}>
+      Rubber bounces, metal dents and stays dented, and glass breaks into
+      pieces.
+    </Paragraph>
+    <ButtonWrapper>
+      <Button element="link" href="/get-started">Get started</Button>
+    </ButtonWrapper>
+  </ContentWrapper>
+  <ContentWrapper centered>
+    <Eyebrow>Simulation engine</Eyebrow>
+    <Heading variant="h3" anchor={false}>Objects that bend and break</Heading>
+    <Paragraph maxWidth={44}>
+      Rubber bounces, metal dents and stays dented, and glass breaks into
+      pieces.
+    </Paragraph>
+    <ButtonWrapper>
+      <Button element="link" href="/get-started">Get started</Button>
+    </ButtonWrapper>
+  </ContentWrapper>
+</div>

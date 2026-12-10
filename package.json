@@ -1,13 +1,13 @@
 {
-  "name": "@tangerina-io/design",
+  "name": "@tangerina-io/forma",
   "type": "module",
   "version": "0.0.0",
-  "description": "Tangerina design system.",
+  "description": "Tangerina Forma, a design system.",
   "license": "MIT",
-  "homepage": "https://design.tangerina.io",
+  "homepage": "https://help.tangerina.io/forma/latest/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tangerina-io/design.git"
+    "url": "git+https://github.com/tangerina-io/forma.git"
   },
   "publishConfig": {
     "access": "public"
@@ -38,10 +38,10 @@
     ".agents/skills"
   ],
   "scripts": {
-    "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
+    "api-references": "node scripts/api-references.ts",
+    "check-api-references": "node scripts/api-references.ts --check",
     "format": "prettier --write ."
   },
   "peerDependencies": {

@@ -91,5 +91,5 @@ Every box has to be ticked before a component is done.
 - [ ] Puts variant-specific properties behind a discriminated union on `variant`, `never` on the variants that don't take them, so the wrong property fails to type-check rather than being ignored. Destructure through a widened `AllProps` alias, as `Card` and `Img` do.
 - [ ] Documents each property with the exact wording other components already use for it. A shared property only gets its own description where it behaves differently.
 - [ ] Adds no comments beyond those property tooltips, the banners dividing a stylesheet into sections, one line labelling each section of a page, and a short comment that says why where the code cannot show it (a browser quirk, a rule that looks wrong but is not). Never a comment that says what the code does.
-- [ ] Imports other design files by relative path only, and nothing from a site.
-- [ ] Has a page on the design website if it is in this package, with an example of each variant, and renders there in both themes without a warning.
+- [ ] Imports other Forma files by relative path only, and nothing from a site.
+- [ ] Has a documentation page if it is in this package (`docs/components/<folder>/<slug>.md`, with its entry in `scripts/catalog.ts`), with an example of each variant in `examples/components/`, and renders in a site, in both themes, without a warning.

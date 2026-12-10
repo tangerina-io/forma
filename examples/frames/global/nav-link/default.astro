@@ -1,0 +1,18 @@
+---
+import Nav from "../../../../src/components/global/Nav.astro";
+import NavLink from "../../../../src/components/global/NavLink.astro";
+import Section from "../../../../src/components/wrapper/Section.astro";
+import Heading from "../../../../src/components/typography/Heading.astro";
+---
+
+<Nav siteName="Tangerina">
+  <NavLink href="/frames/global/nav-link/default">Deformable</NavLink>
+  <NavLink href="/components">Components</NavLink>
+  <NavLink href="https://help.tangerina.io">Help</NavLink>
+  <NavLink href="https://account.tangerina.io">Account</NavLink>
+</Nav>
+<main id="main">
+  <Section paddingTop="small">
+    <Heading tag="h1" variant="h3">Deformable</Heading>
+  </Section>
+</main>

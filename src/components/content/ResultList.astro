@@ -32,7 +32,7 @@ const {
       ]}
       {...rest}
     >
-      {items.map(({ href, place = [], title, excerpt = "" }) => (
+      {items.map(({ href, place = [], icon, title, excerpt = "" }) => (
         <li>
           <a class="result-list_link" href={href}>
             {[place, title].map((parts, line) => (
@@ -43,6 +43,9 @@ const {
                     : "result-list_title"
                 }
               >
+                {line === 1 && icon && (
+                  <Icon class="result-list_icon" src={icon} variant="small" />
+                )}
                 {parts.map((part, index) => [
                   index > 0 && [
                     " ",
@@ -124,6 +127,19 @@ const {
       font-weight: var(--primary-medium);
     }
 
+    /* With the line's own gap, the search box's space between an action row's icon and its words */
+    .result-list_icon {
+      margin-right: 0.375em;
+    }
+
+    /* As in the search box, long words wrap beside the icon, not under it */
+    .result-list_title:has(> .result-list_icon) {
+      flex-wrap: nowrap;
+      & > span {
+        min-width: 0;
+      }
+    }
+
     /* Sized by its own font size, so the icon inside stays the library's small icon. Drawn in the text color, not
        the faded words' see-through gray, and faded whole. */
     .result-list_chevron {
@@ -136,6 +152,9 @@ const {
 
     .result-list_excerpt {
       color: var(--text-2);
+      &:empty {
+        display: none;
+      }
       & mark {
         color: var(--text);
         background-color: color-mix(in lab, var(--brand-500) 30%, transparent);

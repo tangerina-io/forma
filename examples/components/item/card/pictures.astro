@@ -1,0 +1,25 @@
+---
+import Card from "../../../../src/components/item/Card.astro";
+import Grid from "../../../../src/components/wrapper/Grid.astro";
+import sampleImage from "../../../preview/sample.jpg";
+---
+
+<Grid medium={2}>
+  <Card
+    variant="cover"
+    image={sampleImage}
+    eyebrow="Tutorial"
+    heading="Break a chair"
+    text="A steel ball, a wooden chair and one press of Play."
+    buttonLabel="Read the tutorial"
+    buttonHref="/components"
+  />
+  <Card
+    variant="stacked"
+    image={sampleImage}
+    heading="Bake to disk"
+    text="Keep a long simulation and play it back at once."
+    buttonLabel="Read more"
+    buttonHref="/components"
+  />
+</Grid>

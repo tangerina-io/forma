@@ -37,6 +37,7 @@ const {
   element = "link",
   href = "",
   type = "submit",
+  class: className,
   ...rest
 } = Astro.props as AllProps;
 
@@ -47,11 +48,19 @@ const label = render ? (await Astro.slots.render("default")).trim() : "";
 {
   render &&
     (element === "button" ? (
-      <button class="text-link_wrap" type={type} {...rest}>
+      <button
+        class:list={["text-link_wrap underlined-link", className]}
+        type={type}
+        {...rest}
+      >
         <Fragment set:html={label} />
       </button>
     ) : (
-      <a href={href} {...rest}>
+      <a
+        class:list={["text-link_wrap underlined-link", className]}
+        href={href}
+        {...rest}
+      >
         <Fragment set:html={label} />
         {isExternal(href, Astro.site) && (
           <Icon src={arrowUpRight} variant="inline" />
@@ -63,9 +72,7 @@ const label = render ? (await Astro.slots.render("default")).trim() : "";
 <style is:global>
   @layer components {
     .text-link_wrap {
-      color: inherit;
       letter-spacing: inherit;
-      text-decoration: underline;
     }
   }
 </style>

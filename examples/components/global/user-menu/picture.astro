@@ -1,0 +1,18 @@
+---
+import UserMenu from "../../../../src/components/global/UserMenu.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+import sampleImage from "../../../preview/sample.jpg";
+---
+
+<ButtonWrapper marginTop="0" class="justify-content-end">
+  <UserMenu
+    name="Grace Hopper"
+    email="grace@example.com"
+    image={sampleImage.src}
+    links={[{ label: "Manage account", href: "/get-started" }]}
+  />
+  <UserMenu
+    email="linus@example.com"
+    links={[{ label: "Manage account", href: "/get-started" }]}
+  />
+</ButtonWrapper>

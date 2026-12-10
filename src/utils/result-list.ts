@@ -1,3 +1,4 @@
+import type { SvgComponent } from "astro/types";
 import arrow from "../assets/icons/arrow.svg?raw";
 
 /** One row of a `ResultList`. */
@@ -6,6 +7,9 @@ export interface Result {
   href: string;
   /** Where the result lives, from the widest place in, such as a product then a guide. */
   place?: string[];
+  /** Imported SVG before the title, for a row that is not a page, such as one that asks the words. Drawn with the
+   *  page only: `resultItem` leaves it out. */
+  icon?: SvgComponent;
   /** The result's title, then the part of it that matched, when that is another. */
   title: string[];
   /** Text around the match, as HTML whose only tags are `<mark>` around the matched words. */

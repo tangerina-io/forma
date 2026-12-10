@@ -1,0 +1,24 @@
+---
+import Card from "../../../../src/components/item/Card.astro";
+import Grid from "../../../../src/components/wrapper/Grid.astro";
+import deformable from "../../../../src/assets/icons/deformable.svg";
+import puzzle from "../../../../src/assets/icons/puzzle.svg";
+---
+
+<Grid medium={2}>
+  <Card
+    icon={deformable}
+    iconColor="accent"
+    heading="Engine"
+    text="A simulation engine built on the finite element method. Objects bend, dent and break."
+    buttonLabel="View features"
+    buttonHref="/components"
+  />
+  <Card
+    icon={puzzle}
+    heading="Plugins"
+    text="The engine in Blender and Maya, with their own nodes, menus and tools."
+    buttonLabel="Download"
+    buttonHref="/components"
+  />
+</Grid>

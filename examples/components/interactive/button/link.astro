@@ -1,0 +1,24 @@
+---
+import Button from "../../../../src/components/interactive/Button.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+import codeXml from "../../../../src/assets/icons/code-xml.svg";
+---
+
+<ButtonWrapper marginTop="0">
+  <Button element="link" href="/get-started">Get started</Button>
+  <Button
+    element="link"
+    href="https://github.com/tangerina-io/forma"
+    emphasis="secondary"
+  >
+    View on GitHub
+  </Button>
+  <Button
+    element="link"
+    href="https://github.com/tangerina-io/forma"
+    variant="link"
+    icon={codeXml}
+  >
+    View source
+  </Button>
+</ButtonWrapper>

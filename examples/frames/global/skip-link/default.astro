@@ -1,0 +1,28 @@
+---
+import SkipLink from "../../../../src/components/global/SkipLink.astro";
+import Nav from "../../../../src/components/global/Nav.astro";
+import NavLink from "../../../../src/components/global/NavLink.astro";
+import Section from "../../../../src/components/wrapper/Section.astro";
+import ContentWrapper from "../../../../src/components/wrapper/ContentWrapper.astro";
+import Heading from "../../../../src/components/typography/Heading.astro";
+import Paragraph from "../../../../src/components/typography/Paragraph.astro";
+import TextLink from "../../../../src/components/typography/TextLink.astro";
+---
+
+<SkipLink />
+<Nav siteName="Tangerina">
+  <NavLink href="/components">Components</NavLink>
+  <NavLink href="/get-started">Get started</NavLink>
+</Nav>
+<main id="main">
+  <Section paddingTop="small">
+    <ContentWrapper>
+      <Heading tag="h1" variant="h3">Licenses</Heading>
+      <Paragraph maxWidth={44}>
+        After the skip link, the next Tab reaches this
+        <TextLink href="/get-started">first link of the page</TextLink>, not the
+        bar's.
+      </Paragraph>
+    </ContentWrapper>
+  </Section>
+</main>

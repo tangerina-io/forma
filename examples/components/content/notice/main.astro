@@ -1,0 +1,14 @@
+---
+import Notice from "../../../../src/components/content/Notice.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <Notice variant="main" tone="warning">
+    The device signs out at once, and a scene it is baking stops.
+  </Notice>
+  <ButtonWrapper marginTop="0">
+    <Button emphasis="danger">Remove device</Button>
+  </ButtonWrapper>
+</div>

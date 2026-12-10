@@ -1,15 +1,19 @@
-# Publishing a GitHub Release with the tag vX.Y.Z releases version X.Y.Z of @tangerina-io/design. package.json stays
+# Publishing a GitHub Release with the tag vX.Y.Z releases version X.Y.Z of @tangerina-io/forma. package.json stays
 # at 0.0.0 in the repository; this workflow writes X.Y.Z into it inside CI only, then:
 #
-#   1. skips the rest when npm already has that version;
-#   2. type-checks the package and builds the design website, which compiles every component its pages show, so a
-#      package that does not build is never published;
-#   3. publishes the package to npm, public, with the repository secret NPM_TOKEN and a provenance statement that ties
-#      the release to this workflow run.
+#   1. checks that docs/api-references matches the components and the stylesheets (make check-api-references), so a
+#      release never carries a stale API reference;
+#   2. skips npm when it already has that version; otherwise type-checks the components and the examples, so a
+#      package that does not type-check is never published, and publishes it to npm, public, with the repository
+#      secret NPM_TOKEN and a provenance statement that ties the release to this workflow run;
+#   3. packs docs/ into docs.tar.gz, uploads it to the assets bucket under forma/releases/vX.Y.Z/ with the notes of
+#      the GitHub Release as changelog.md, and adds the release to forma/releases/releases.json;
+#   4. calls the deploy hook of the Help site, which rebuilds the documentation from releases.json.
 #
-# Nothing is attached to the GitHub Release, and a pre-release publishes nothing. A failed run can be re-run, and a
-# release can be published again: a published version never changes, so a version that is already there is skipped.
-# README.md "Releasing" says how the sites then take the new version.
+# Nothing is attached to the GitHub Release, and a pre-release releases nothing. A failed run can be re-run, and a
+# release can be published again: a published version never changes, so a version that npm already has is skipped,
+# and so is the bucket when releases.json already lists the version, so its docs bundle, notes and date stay as they
+# are. README.md "Releasing" says how the sites then take the new version, and lists the secrets and variables.
 name: Release
 
 on:
@@ -18,8 +22,6 @@ on:
 
 permissions:
   contents: read
-  # Signs the provenance statement npm publishes with the package.
-  id-token: write
 
 concurrency:
   group: release
@@ -33,8 +35,15 @@ jobs:
   publish:
     name: publish
     # A pre-release would otherwise become the newest version, which every site's ^ range takes on its next update.
+    # Every later job needs this one, so they are skipped with it.
     if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Signs the provenance statement npm publishes with the package.
+      id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,6 +68,13 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Install the dependencies
+        run: npm ci
+
+      # The docs bundle the bucket job uploads is docs/ as committed, so its API reference must match the source.
+      - name: make check-api-references
+        run: make check-api-references
+
       # npm view fails for a package that was never published, the first release's case, and prints nothing for a
       # version that is not there; both go on to publish. Any other failure goes on too, and npm publish then refuses
       # a version that already exists, so nothing is published twice.
@@ -67,25 +83,17 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          found="$(npm view "@tangerina-io/design@$VERSION" version 2>/dev/null || true)"
+          found="$(npm view "@tangerina-io/forma@$VERSION" version 2>/dev/null || true)"
           if [ "$found" = "$VERSION" ]; then
-            echo "::notice::@tangerina-io/design $VERSION is already published; nothing to do"
+            echo "::notice::@tangerina-io/forma $VERSION is already on npm; skipping npm"
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install the dependencies
-        if: steps.published.outputs.published == 'false'
-        run: npm ci
-
       - name: Type-check
         if: steps.published.outputs.published == 'false'
         run: npm run check
-
-      - name: Build the design website
-        if: steps.published.outputs.published == 'false'
-        run: npm run build
 
       - name: Write the version into package.json
         if: steps.published.outputs.published == 'false'
@@ -98,3 +106,96 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public
+
+  bucket:
+    name: upload to the bucket
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+      BUCKET: ${{ vars.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_ENDPOINT_URL: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      # R2 does not take the checksum headers newer AWS CLIs send by default.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+
+      # The release scripts are TypeScript, which Node runs as it is from 22.18.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check the bucket settings
+        run: |
+          for name in BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!name}" ] || { echo "::error::$name is empty: set the R2 secrets and the R2_BUCKET variable"; exit 1; }
+          done
+          [ "$AWS_ENDPOINT_URL" != "https://.r2.cloudflarestorage.com" ] || { echo "::error::R2_ACCOUNT_ID is empty"; exit 1; }
+
+      # releases.json is written last, so a version it lists is fully uploaded. A read that fails for any reason but a
+      # missing file stops the job: it must never pass for a missing list, or this run would start releases.json over.
+      - name: Read releases.json from the bucket
+        id: published
+        run: |
+          # Where the later steps write the release's files before they upload them.
+          echo "RELEASE_FOLDER=$RUNNER_TEMP/release" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/release"
+          key=forma/releases/releases.json
+          if answer=$(aws s3api head-object --bucket "$BUCKET" --key "$key" 2>&1 > /dev/null); then
+            aws s3 cp --only-show-errors "s3://$BUCKET/$key" "$RUNNER_TEMP/releases.json"
+            listed=$(jq --arg version "$VERSION" 'any(.releases[]; .version == $version)' "$RUNNER_TEMP/releases.json")
+            if [ "$listed" = true ]; then
+              echo "::notice::forma $VERSION is already in the bucket; skipping"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          elif grep -q "(404)\|Not Found" <<< "$answer"; then
+            echo "::notice::the bucket has no releases.json yet; starting it"
+          else
+            echo "$answer" >&2
+            echo "::error::could not tell whether the bucket holds $key"
+            exit 1
+          fi
+
+      - name: Build the docs bundle
+        if: steps.published.outputs.skip != 'true'
+        run: node scripts/docs-bundle.ts "$RELEASE_FOLDER/docs.tar.gz"
+
+      # The notes come from the GitHub Release as it is now, not from the event, which a re-run repeats unchanged. The
+      # docs bundle and the changelog go up before releases.json lists them, so a version that releases.json lists
+      # always has both.
+      - name: Upload the release and add it to releases.json
+        if: steps.published.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          PUBLISHED_AT: ${{ github.event.release.published_at }}
+        run: |
+          prefix="s3://$BUCKET/forma/releases/v$VERSION"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          node scripts/update-releases.ts "$RUNNER_TEMP/releases.json" --version "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" --release-folder "$RELEASE_FOLDER" --date "${PUBLISHED_AT%%T*}"
+          aws s3 cp --only-show-errors --content-type application/gzip \
+            "$RELEASE_FOLDER/docs.tar.gz" "$prefix/docs.tar.gz"
+          aws s3 cp --only-show-errors --content-type "text/markdown; charset=utf-8" --cache-control no-cache \
+            "$RELEASE_FOLDER/changelog.md" "$prefix/changelog.md"
+          # no-cache, so the Help build the deploy hook starts reads this version, not a cached copy.
+          aws s3 cp --only-show-errors --content-type "application/json; charset=utf-8" --cache-control no-cache \
+            "$RUNNER_TEMP/releases.json" "s3://$BUCKET/forma/releases/releases.json"
+          echo "uploaded forma/releases/v$VERSION/docs.tar.gz, changelog.md and forma/releases/releases.json"
+
+  help:
+    name: rebuild the Help site
+    needs: bucket
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the deploy hook
+        env:
+          HELP_DEPLOY_HOOK: ${{ secrets.HELP_DEPLOY_HOOK }}
+        run: |
+          [ -n "$HELP_DEPLOY_HOOK" ] || { echo "::error::HELP_DEPLOY_HOOK is empty: add the Cloudflare Workers Builds deploy hook as a secret"; exit 1; }
+          curl --fail --silent --show-error --request POST "$HELP_DEPLOY_HOOK" > /dev/null
+          echo "called HELP_DEPLOY_HOOK"

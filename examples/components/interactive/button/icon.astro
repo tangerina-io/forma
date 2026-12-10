@@ -1,0 +1,11 @@
+---
+import Button from "../../../../src/components/interactive/Button.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+import download from "../../../../src/assets/icons/download.svg";
+import copy from "../../../../src/assets/icons/copy.svg";
+---
+
+<ButtonWrapper marginTop="0">
+  <Button icon={download}>Download</Button>
+  <Button icon={copy} emphasis="secondary" compact>Copy the key</Button>
+</ButtonWrapper>

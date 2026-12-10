@@ -1,0 +1,21 @@
+---
+import Section from "../../../../src/components/wrapper/Section.astro";
+import ContentWrapper from "../../../../src/components/wrapper/ContentWrapper.astro";
+import PageHeader from "../../../../src/components/content/PageHeader.astro";
+import Spinner from "../../../../src/components/media/Spinner.astro";
+import TextLink from "../../../../src/components/typography/TextLink.astro";
+---
+
+<main id="main">
+  <Section>
+    <ContentWrapper>
+      <PageHeader>
+        <Spinner /> Payment received
+        <Fragment slot="text">
+          Your license opens here in a few seconds. Nothing after an hour?
+          <TextLink href="/components">Create a support case</TextLink>.
+        </Fragment>
+      </PageHeader>
+    </ContentWrapper>
+  </Section>
+</main>

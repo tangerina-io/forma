@@ -221,10 +221,13 @@
   width: 100%;
   overflow-x: auto;
 
+  /* Separate, not collapsed: Safari paints a collapsed see-through --border once for each cell that shares it, so
+     the lines inside drew darker than the frame. Each cell draws only its own bottom line, so none is doubled. */
   & table {
     width: 100%;
     margin: 0;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
   }
 
   & :is(th, td) {
@@ -371,11 +374,8 @@
   }
 }
 
-/* A row's link or button, plain: the Button link variant's sweeping underline is too busy in a row. */
+/* A row's link or button, underlined like any link an author writes (.underlined-link, under Links). */
 .data-table-action {
-  color: inherit;
-  text-decoration: underline;
-
   /* Room kept before the label at all times for its busy spinner, its width and the gap of a busy Button, so a busy
      row widens no column and shifts no other cell, and no underlined space opens between the spinner and the label. */
   &:has(> .data-table-action_busy) {
@@ -409,34 +409,11 @@
   visibility: hidden;
 }
 
-.data-table-row {
-  position: relative;
-  transition: background-color var(--hover-duration) var(--hover-ease);
-
-  @media (hover: hover) {
-    &:hover {
-      background-color: var(--background-2);
-    }
-  }
-}
-
-/* Stretched over its row, which is positioned, so the whole row is the target and the focus ring circles it. */
+/* The link that names its row, such as a product or a case, in medium weight and underlined like any link an author
+   writes (.underlined-link, under Links). Only the name is the link, not the row: the row's other cells stay free for
+   actions and for text to select. */
 .data-table-link {
   font-weight: var(--primary-medium);
-  text-decoration: underline;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  &:focus-visible {
-    outline: 0;
-    &::after {
-      outline: var(--focus-width) solid var(--text);
-      outline-offset: var(--focus-offset-inner);
-      border-radius: inherit;
-    }
-  }
 }
 
 .field {
@@ -654,7 +631,7 @@
     cursor: not-allowed;
     opacity: var(--disabled-opacity);
   }
-  &[aria-current] .menu-item-title {
+  &[aria-current] :is(.menu-item-mark, .menu-item-title) {
     color: var(--heading-accent);
   }
 }
@@ -713,6 +690,49 @@
     opacity var(--open-duration) var(--open-ease),
     translate var(--open-duration) var(--open-ease),
     scale var(--open-duration) var(--open-ease);
+}
+
+/* Links */
+/* Every link an author writes, in a sentence or alone, with or without an icon: in the link color and underlined. It
+   does not change on hover, since the underline already marks it, and a phone has no hover. A table's row action
+   (.data-table-action) and the link that names a row (.data-table-link) are ones too. */
+:is(.underlined-link, .data-table-action, .data-table-link) {
+  color: var(--link-text);
+  text-decoration: underline;
+}
+
+/* A link of a navigation part: faded, with no underline, and in full color for the page shown, on focus and on hover.
+   It works only inside one, a nav, the footer, the table of contents (whose inline variant is a details, not a nav)
+   or the search box (a dialog of results), since only there does the place say it holds links: anywhere else faded
+   words read as plain gray text. */
+:where(nav, .footer_wrap, .table-of-contents_wrap, .search-dialog_box) .faded-link {
+  color: var(--link-faded);
+  text-decoration: none;
+  transition: color var(--hover-duration) var(--hover-ease);
+
+  /* An icon, such as another site's arrow, in the text color rather than the words' see-through gray, faded whole */
+  & .icon {
+    color: var(--text);
+    opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+    transition: opacity var(--hover-duration) var(--hover-ease);
+  }
+
+  &[aria-current],
+  &:focus-visible {
+    --_icon-opacity: 1;
+    color: var(--text);
+  }
+
+  &[aria-current] {
+    font-weight: var(--primary-medium);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      --_icon-opacity: 1;
+      color: var(--text);
+    }
+  }
 }
 
 /* The gap before the icon is the link's own padding, so the pointer never leaves the link on the way to it, and a negative margin of the same width keeps it out of the line's width, so a centered heading stays centered */

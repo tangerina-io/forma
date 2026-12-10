@@ -1,0 +1,23 @@
+---
+import Section from "../../../../src/components/wrapper/Section.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+import Heading from "../../../../src/components/typography/Heading.astro";
+import Paragraph from "../../../../src/components/typography/Paragraph.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+import Img from "../../../../src/components/media/Img.astro";
+import Overlay from "../../../../src/components/media/Overlay.astro";
+import sampleImage from "../../../preview/sample.jpg";
+---
+
+<Section theme="dark" align="center" gap="4">
+  <Img slot="background" src={sampleImage} />
+  <Overlay slot="background" strength={60} />
+  <Heading variant="h3" anchor={false}>Text over a picture</Heading>
+  <Paragraph maxWidth={40}>
+    The background slot holds a picture and the tint that keeps the text
+    readable.
+  </Paragraph>
+  <ButtonWrapper marginTop="0">
+    <Button element="link" href="/get-started">Get started</Button>
+  </ButtonWrapper>
+</Section>

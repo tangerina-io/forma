@@ -1,8 +1,0 @@
----
-import Code from "../../../../components/typography/Code.astro";
-import { highlight } from "../../../../utils/highlight.ts";
-
-const code = "let scene = Scene::new();";
----
-
-<Code language="rust" code={code} html={await highlight(code, "rust")} />

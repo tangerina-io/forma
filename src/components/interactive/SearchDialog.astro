@@ -150,7 +150,11 @@ const inputId = uid("search-dialog-input");
             </div>
           </div>
           {/* Outside the scrolling panel, so a result focused with the arrow keys is never under it */}
-          <a class="search-dialog_all text-style-small" href={href} hidden>
+          <a
+            class="search-dialog_all faded-link text-style-small"
+            href={href}
+            hidden
+          >
             View all results
           </a>
         </div>
@@ -581,19 +585,10 @@ const inputId = uid("search-dialog-input");
       flex: none;
       padding: var(--space-3);
       padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
-      color: var(--text-2);
       text-align: center;
-      text-decoration: none;
       border-top: var(--border-width) solid var(--border);
-      transition: color var(--hover-duration) var(--hover-ease);
       &:focus-visible {
         outline-offset: var(--focus-offset-inner);
-        color: var(--text);
-      }
-      @media (hover: hover) {
-        &:hover {
-          color: var(--text);
-        }
       }
     }
 

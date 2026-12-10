@@ -1,0 +1,22 @@
+---
+import Section from "../../../../src/components/wrapper/Section.astro";
+import ContentWrapper from "../../../../src/components/wrapper/ContentWrapper.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+import PageHeader from "../../../../src/components/content/PageHeader.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+---
+
+<main id="main">
+  <Section>
+    <ContentWrapper centered={true}>
+      <PageHeader
+        align="center"
+        heading="This page doesn't exist"
+        text="The page you're looking for may have moved, or the link that brought you here might be out of date."
+      />
+      <ButtonWrapper>
+        <Button element="link" href="/components">Back to Account</Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+</main>

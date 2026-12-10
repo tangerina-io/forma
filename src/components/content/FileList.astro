@@ -36,26 +36,29 @@ const {
       ]}
       {...rest}
     >
-      {items.map(({ name, href, size, label, newTab = false }) => (
-        <li class="file-list_item">
-          <span class="file-list_icon">
-            <Icon src={icon} variant="small" />
-          </span>
-          <a
-            class="file-list_link truncate"
-            href={href}
-            aria-label={label}
-            target={newTab ? "_blank" : undefined}
-            rel={newTab ? "noopener noreferrer" : undefined}
-            data-tooltip-overflow
-          >
-            {name}
-          </a>
-          {size !== undefined && (
-            <span class="file-list_size color-faded">{fileSize(size)}</span>
-          )}
-        </li>
-      ))}
+      {items.map(
+        ({ name, href, size, label, newTab = false, download = false }) => (
+          <li class="file-list_item">
+            <span class="file-list_icon">
+              <Icon src={icon} variant="small" />
+            </span>
+            <a
+              class="file-list_link underlined-link truncate"
+              href={href}
+              aria-label={label}
+              target={newTab ? "_blank" : undefined}
+              rel={newTab ? "noopener noreferrer" : undefined}
+              download={download}
+              data-tooltip-overflow
+            >
+              {name}
+            </a>
+            {size !== undefined && (
+              <span class="file-list_size color-faded">{fileSize(size)}</span>
+            )}
+          </li>
+        ),
+      )}
     </ul>
   )
 }
@@ -87,11 +90,6 @@ const {
       flex: none;
       color: var(--text);
       opacity: var(--icon-faded-opacity);
-    }
-
-    .file-list_link {
-      color: inherit;
-      text-decoration: underline;
     }
 
     .file-list_size {

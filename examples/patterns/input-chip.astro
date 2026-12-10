@@ -1,0 +1,20 @@
+---
+import Icon from "../../src/components/media/Icon.astro";
+import close from "../../src/assets/icons/close.svg";
+import file from "../../src/assets/icons/file.svg";
+---
+
+<div class="flex-horizontal-wrap gap-2">
+  <span class="input-chip text-style-small">Deformable 0.9</span>
+  <span class="input-chip text-style-small">
+    <Icon src={file} variant="small" />
+    scene.blend
+    <button
+      class="field-icon-button"
+      type="button"
+      aria-label="Remove scene.blend"
+    >
+      <Icon src={close} variant="small" />
+    </button>
+  </span>
+</div>

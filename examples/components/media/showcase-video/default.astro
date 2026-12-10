@@ -1,0 +1,13 @@
+---
+import ShowcaseVideo from "../../../../src/components/media/ShowcaseVideo.astro";
+import sampleVideo from "../../../preview/sample.mp4";
+import sampleImage from "../../../preview/sample.jpg";
+---
+
+<ShowcaseVideo
+  src={sampleVideo}
+  poster={sampleImage.src}
+  label="Red, orange and yellow light folds slowly"
+  heading="One light. Every surface."
+  text="The colors fold into each other and drift apart."
+/>

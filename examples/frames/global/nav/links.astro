@@ -1,0 +1,31 @@
+---
+import Nav from "../../../../src/components/global/Nav.astro";
+import NavLink from "../../../../src/components/global/NavLink.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+import Section from "../../../../src/components/wrapper/Section.astro";
+import ContentWrapper from "../../../../src/components/wrapper/ContentWrapper.astro";
+import Heading from "../../../../src/components/typography/Heading.astro";
+import Paragraph from "../../../../src/components/typography/Paragraph.astro";
+---
+
+<Nav siteName="Tangerina">
+  <NavLink href="/components">Components</NavLink>
+  <NavLink href="/get-started">Get started</NavLink>
+  <NavLink href="https://help.tangerina.io">Help</NavLink>
+  <Fragment slot="actions">
+    <Button element="link" href="/get-started" emphasis="secondary">
+      Sign in
+    </Button>
+    <Button element="link" href="/components">Get Deformable</Button>
+  </Fragment>
+</Nav>
+<main id="main">
+  <Section paddingTop="small">
+    <ContentWrapper>
+      <Heading tag="h1" variant="h3">Deformable</Heading>
+      <Paragraph maxWidth={44}>
+        Rubber bounces, metal dents and glass breaks, in Blender and Maya.
+      </Paragraph>
+    </ContentWrapper>
+  </Section>
+</main>

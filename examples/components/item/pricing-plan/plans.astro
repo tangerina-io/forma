@@ -1,0 +1,36 @@
+---
+import PricingPlan from "../../../../src/components/item/PricingPlan.astro";
+import Grid from "../../../../src/components/wrapper/Grid.astro";
+---
+
+<Grid medium={2}>
+  <PricingPlan
+    headingTag="h4"
+    heading="Free"
+    price="$0"
+    priceNote="forever"
+    text="Every feature of the engine, for your own work."
+    features={[
+      "Blender and Maya plugins",
+      "Up to 2,500 tetrahedrons per scene",
+      "Every future version included",
+    ]}
+    buttonLabel="Download"
+    buttonHref="/get-started"
+  />
+  <PricingPlan
+    headingTag="h4"
+    heading="Subscription"
+    price="$14"
+    priceNote="per month, or $79 per year"
+    text="The whole engine, for as long as you subscribe."
+    features={[
+      "Blender and Maya plugins",
+      "No tetrahedron limit",
+      "Email support",
+    ]}
+    buttonLabel="Subscribe"
+    buttonHref="/get-started"
+    variant="featured"
+  />
+</Grid>

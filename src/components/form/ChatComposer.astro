@@ -316,23 +316,25 @@ const inputId = id ?? uid("chat-composer-input");
       rotate: -90deg;
     }
 
+    /* Monotone: the text color, never the brand's, so the chat stays quiet; hover softens it a little */
     .chat-composer_send {
       margin-right: -0.5em;
-      color: var(--button-text);
-      background-color: var(--button-background);
+      color: var(--background);
+      background-color: var(--text);
       transition:
         opacity var(--hover-duration) var(--hover-ease),
-        color var(--hover-duration) var(--hover-ease),
         background-color var(--hover-duration) var(--hover-ease);
       &:disabled {
         cursor: not-allowed;
         opacity: var(--disabled-opacity);
       }
-      /* The main button's colors, so it hovers the way they do */
       @media (hover: hover) {
         &:hover:not(:disabled) {
-          color: var(--button-text-hover);
-          background-color: var(--button-background-hover);
+          background-color: color-mix(
+            in lab,
+            var(--text) 80%,
+            var(--background)
+          );
         }
       }
     }

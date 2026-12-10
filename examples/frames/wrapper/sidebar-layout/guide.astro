@@ -1,0 +1,72 @@
+---
+import Nav from "../../../../src/components/global/Nav.astro";
+import SidebarNav from "../../../../src/components/global/SidebarNav.astro";
+import SidebarLayout from "../../../../src/components/wrapper/SidebarLayout.astro";
+import TableOfContents from "../../../../src/components/content/TableOfContents.astro";
+import PageSequence from "../../../../src/components/content/PageSequence.astro";
+import Notice from "../../../../src/components/content/Notice.astro";
+import TextLink from "../../../../src/components/typography/TextLink.astro";
+import RichText from "../../../../src/components/typography/RichText.astro";
+
+const headings = [
+  { depth: 2, slug: "install", text: "Install" },
+  { depth: 3, slug: "requirements", text: "Requirements" },
+  { depth: 2, slug: "first-scene", text: "Your first scene" },
+];
+---
+
+<Nav siteName="Tangerina Help" suffix="Help" />
+<main id="main">
+  <SidebarLayout
+    eyebrow="Getting started"
+    heading="Install Deformable"
+    text="Install the plugin and run your first scene."
+  >
+    <SidebarNav
+      slot="sidebar"
+      label="Documentation"
+      current="/get-started"
+      trail={["Getting started", "Install Deformable"]}
+      items={[
+        { kind: "link", label: "Overview", href: "/" },
+        {
+          kind: "group",
+          label: "Guides",
+          sections: [
+            {
+              label: "Getting started",
+              links: [
+                { label: "Install Deformable", href: "/get-started" },
+                { label: "Your first scene", href: "/components" },
+              ],
+            },
+          ],
+        },
+      ]}
+    />
+    <Notice slot="notice" tone="note">
+      This is the documentation of version 1.1.
+    </Notice>
+    <TextLink slot="actions" href="/get-started">View as Markdown</TextLink>
+    <TableOfContents headings={headings} variant="inline" />
+    <RichText document>
+      <h2 id="install">Install</h2>
+      <p>
+        In Blender, open Edit, Preferences, Add-ons, and install the zip file.
+      </p>
+      <h3 id="requirements">Requirements</h3>
+      <p>Blender 4.2 or later, on macOS, Linux or Windows.</p>
+      <h2 id="first-scene">Your first scene</h2>
+      <ol>
+        <li>Create a new scene.</li>
+        <li>Add a ground and one dynamic body.</li>
+        <li>Press Play.</li>
+      </ol>
+    </RichText>
+    <PageSequence
+      previous={{ href: "/", title: "Overview" }}
+      next={{ href: "/components", title: "Your first scene" }}
+    />
+    <TableOfContents slot="aside" headings={headings} />
+  </SidebarLayout>
+</main>

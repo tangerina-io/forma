@@ -28,7 +28,7 @@ const content = render ? await slotContent(Astro.slots) : "";
   render && content && (
     <li>
       <a
-        class:list={["nav_link", className]}
+        class:list={["nav_link faded-link", className]}
         href={href}
         aria-current={current}
         {...rest}

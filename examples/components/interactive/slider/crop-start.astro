@@ -1,0 +1,25 @@
+---
+import Slider from "../../../../src/components/interactive/Slider.astro";
+import Card from "../../../../src/components/item/Card.astro";
+---
+
+<div class="padding-6">
+  <Slider label="Tutorials" variant="crop-start" medium={2} large={2.5}>
+    <Card
+      heading="Drop a cube"
+      text="One body, one ground, one press of Play."
+    />
+    <Card
+      heading="Dent a can"
+      text="A metal preset that keeps its new shape."
+    />
+    <Card
+      heading="Break a window"
+      text="Glass that cracks where the ball hits."
+    />
+    <Card
+      heading="Bake to disk"
+      text="Keep a long simulation and play it back at once."
+    />
+  </Slider>
+</div>

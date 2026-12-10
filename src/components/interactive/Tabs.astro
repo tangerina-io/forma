@@ -8,6 +8,8 @@ type Props = HTMLAttributes<"div"> & {
   render?: boolean;
   /** Tab layout. */
   variant?: "horizontal" | "side";
+  /** Center the row of tabs, under a centered heading. Horizontal tabs only. */
+  centered?: boolean;
   /** Panel playback. */
   playback?: "manual" | "auto";
   /** Show all panels in design mode. */
@@ -17,6 +19,7 @@ type Props = HTMLAttributes<"div"> & {
 const {
   render = true,
   variant = "horizontal",
+  centered = false,
   playback = "manual",
   preview = false,
   class: className,
@@ -35,6 +38,7 @@ const panels = render ? await slotContent(Astro.slots) : "";
       class:list={[
         "tabs_wrap",
         variant !== "horizontal" && variant,
+        centered && variant === "horizontal" && "centered",
         auto && "auto",
         preview && "preview",
         className,
@@ -315,11 +319,38 @@ const panels = render ? await slotContent(Astro.slots) : "";
       min-width: 0;
     }
 
+    /* A scrolling row clips on both axes, so it reaches out by the focus ring on every side and pads back in: the
+       ring of a focused link draws inside it, and the links stay where they were. */
     .tabs_links {
+      --_ring: calc(var(--focus-offset) + var(--focus-width));
       display: flex;
       min-width: 0;
+      margin: calc(var(--_ring) * -1);
+      padding: var(--_ring);
       overflow-x: auto;
       scrollbar-width: none;
+
+      /* From 48rem each link is as wide as its label and the row starts at the left, so a few tabs do not read as a
+         split screen. The baseline then runs under the whole row, drawn inside the ring padding, on the line where
+         each link draws its own border. */
+      @media (width >= 48rem) {
+        .tabs_wrap:not(.side) > .tabs_bar > & {
+          gap: var(--space-8);
+          background: linear-gradient(var(--border), var(--border)) no-repeat
+            left var(--_ring) bottom var(--_ring) /
+            calc(100% - var(--_ring) * 2) var(--border-width);
+        }
+
+        /* Auto margins, not centered content: a row too long for the screen still scrolls from its first tab. */
+        .tabs_wrap.centered > .tabs_bar > & > .tabs_link {
+          &:first-child {
+            margin-inline-start: auto;
+          }
+          &:last-child {
+            margin-inline-end: auto;
+          }
+        }
+      }
       .tabs_wrap.side & {
         flex-direction: column;
         gap: var(--space-2);
@@ -335,6 +366,16 @@ const panels = render ? await slotContent(Astro.slots) : "";
       border-bottom: var(--border-width) solid var(--border);
       color: color-mix(in lab, currentcolor 60%, transparent);
       text-align: center;
+
+      @media (width >= 48rem) {
+        .tabs_wrap:not(.side) & {
+          flex: none;
+          min-width: 0;
+          &:not(.is-active) {
+            border-bottom-color: transparent;
+          }
+        }
+      }
       transition:
         color var(--hover-duration) var(--hover-ease),
         border-color var(--hover-duration) var(--hover-ease);

@@ -1,0 +1,35 @@
+---
+import Dropdown from "../../../../src/components/interactive/Dropdown.astro";
+import Icon from "../../../../src/components/media/Icon.astro";
+import deformable from "../../../../src/assets/icons/deformable.svg";
+import download from "../../../../src/assets/icons/download.svg";
+import bookOpen from "../../../../src/assets/icons/book-open.svg";
+---
+
+<div class="position-relative">
+  <Dropdown label="Resources" variant="stretch">
+    <div class="menu-list">
+      <a class="menu-item" href="/components">
+        <span class="menu-item-mark"><Icon src={deformable} /></span>
+        <span class="menu-item-title">Deformable</span>
+        <span class="menu-item-text text-style-small">
+          Deformation and fracture for Blender and Maya.
+        </span>
+      </a>
+      <a class="menu-item" href="/get-started">
+        <span class="menu-item-mark"><Icon src={download} /></span>
+        <span class="menu-item-title">Downloads</span>
+        <span class="menu-item-text text-style-small">
+          The plugins and the SDKs for every platform.
+        </span>
+      </a>
+      <a class="menu-item" href="/patterns/fields">
+        <span class="menu-item-mark"><Icon src={bookOpen} /></span>
+        <span class="menu-item-title">Documentation</span>
+        <span class="menu-item-text text-style-small">
+          Guides and references for every product.
+        </span>
+      </a>
+    </div>
+  </Dropdown>
+</div>

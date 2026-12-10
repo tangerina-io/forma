@@ -1,6 +1,15 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  // The tests run under `node --test`, whose own types are no dependency of the package.
-  "exclude": ["dist", "src/**/*.test.ts"]
+  // The tests and the scripts that use Node's own modules run under Node, whose types are no dependency of the
+  // package. The scripts' readers, such as scripts/props.ts, have no such import, so they are checked with the
+  // components and the examples.
+  "exclude": [
+    "**/*.test.ts",
+    "scripts/api-references.ts",
+    "scripts/component-reference.ts",
+    "scripts/docs-bundle.ts",
+    "scripts/style-reference.ts",
+    "scripts/update-releases.ts"
+  ]
 }

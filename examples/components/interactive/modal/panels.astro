@@ -1,0 +1,39 @@
+---
+import Modal from "../../../../src/components/interactive/Modal.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+import DetailList from "../../../../src/components/content/DetailList.astro";
+import DetailListItem from "../../../../src/components/content/DetailListItem.astro";
+import TextLink from "../../../../src/components/typography/TextLink.astro";
+---
+
+<ButtonWrapper marginTop="0">
+  <Button emphasis="secondary" data-modal-open="device-details">
+    View device
+  </Button>
+  <TextLink href="#license-details">View license</TextLink>
+</ButtonWrapper>
+<Modal
+  id="device-details"
+  label="Device details"
+  heading="Studio workstation"
+  variant="side-panel"
+>
+  <DetailList class="margin-top-6">
+    <DetailListItem term="System">macOS on Arm</DetailListItem>
+    <DetailListItem term="Signed in">Nov 28, 2026</DetailListItem>
+    <DetailListItem term="License">Standalone, yearly</DetailListItem>
+  </DetailList>
+</Modal>
+<Modal
+  id="license-details"
+  label="License details"
+  heading="Standalone, yearly"
+  text="One person, up to two devices at a time."
+  variant="full-screen"
+>
+  <DetailList class="margin-top-6">
+    <DetailListItem term="Renews">Nov 28, 2027</DetailListItem>
+    <DetailListItem term="Devices">1 of 2</DetailListItem>
+  </DetailList>
+</Modal>

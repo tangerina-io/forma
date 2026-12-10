@@ -334,25 +334,6 @@ const hasItems = Astro.slots.has("default") || hasActions;
     .nav_link {
       display: block;
       padding-block: var(--space-3);
-      color: color-mix(in lab, currentcolor 60%, transparent);
-      text-decoration: none;
-      transition: color var(--hover-duration) var(--hover-ease);
-      /* Another site's arrow, in the text color rather than the words' see-through gray, faded whole */
-      & > .icon {
-        color: var(--text);
-        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
-        transition: opacity var(--hover-duration) var(--hover-ease);
-      }
-      &[aria-current="page"] {
-        --_icon-opacity: 1;
-        color: var(--text);
-      }
-      @media (hover: hover) {
-        &:hover {
-          --_icon-opacity: 1;
-          color: var(--text);
-        }
-      }
     }
 
     @media (width >= 48rem) {

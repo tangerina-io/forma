@@ -113,7 +113,7 @@ const labelId = uid(`table-of-contents-${variant}-label`);
             <li>
               <a
                 class:list={[
-                  "table-of-contents_link",
+                  "table-of-contents_link faded-link",
                   heading.depth === 3 && "nested",
                 ]}
                 href={`#${heading.slug}`}
@@ -127,7 +127,7 @@ const labelId = uid(`table-of-contents-${variant}-label`);
                   {members.map((member) => (
                     <li>
                       <a
-                        class="table-of-contents_link nested"
+                        class="table-of-contents_link faded-link nested"
                         href={`#${member.heading.slug}`}
                       >
                         {member.parts.map((part, index) =>
@@ -304,26 +304,15 @@ const labelId = uid(`table-of-contents-${variant}-label`);
       --_hang: 0.5em;
       display: block;
       padding: 0.3em 0 0.3em var(--_hang);
-      color: var(--text-2);
       line-height: var(--line-height-large);
       text-indent: calc(var(--_hang) * -1);
       overflow-wrap: break-word;
-      transition: color var(--hover-duration) var(--hover-ease);
 
       &.nested {
         padding-inline-start: calc(var(--space-3) + var(--_hang));
       }
       &:focus-visible {
         outline-offset: var(--focus-offset-inner);
-      }
-      &[aria-current="location"] {
-        color: var(--text);
-        font-weight: var(--primary-medium);
-      }
-      @media (hover: hover) {
-        &:hover {
-          color: var(--text);
-        }
       }
     }
   }

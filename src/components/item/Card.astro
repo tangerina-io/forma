@@ -6,6 +6,7 @@ import Paragraph from "../typography/Paragraph.astro";
 import Button from "../interactive/Button.astro";
 import ButtonWrapper from "../wrapper/ButtonWrapper.astro";
 import Icon from "../media/Icon.astro";
+import chevron from "../../assets/icons/arrow.svg";
 import Img from "../media/Img.astro";
 import Overlay from "../media/Overlay.astro";
 
@@ -183,6 +184,9 @@ if (import.meta.env.DEV && render) {
                 {...buttonKind}
               >
                 {buttonLabel}
+                {variant === "stacked" && (
+                  <Icon class="card_chevron" src={chevron} variant="inline" />
+                )}
               </Button>
             ) : (
               <Button aria-label={buttonAriaLabel} {...buttonKind}>
@@ -329,6 +333,18 @@ if (import.meta.env.DEV && render) {
         content: "";
         position: absolute;
         inset: 0;
+      }
+
+      /* The button covers the card, so the card is the target: the stacked card's link variant drops its underline,
+         which would mark only its words, and ends in a chevron instead. */
+      .button_wrap {
+        text-decoration: none;
+      }
+
+      /* As tall as the small letters and standing on the line, as the › of the font would: at the inline icon's
+         size, the chevron is as tall as a capital and looks too high beside lowercase words. */
+      .card_chevron {
+        --_size: 1.06ex;
       }
 
       .card_content a:not(.button_wrap) {

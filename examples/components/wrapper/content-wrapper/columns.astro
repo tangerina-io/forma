@@ -1,0 +1,20 @@
+---
+import ContentWrapper from "../../../../src/components/wrapper/ContentWrapper.astro";
+import Heading from "../../../../src/components/typography/Heading.astro";
+import Paragraph from "../../../../src/components/typography/Paragraph.astro";
+import Img from "../../../../src/components/media/Img.astro";
+import sampleImage from "../../../preview/sample.jpg";
+---
+
+<ContentWrapper variant="columns" reverse>
+  <Heading variant="h4" anchor={false}>Bake to disk</Heading>
+  <Paragraph>
+    Keep a long simulation and play it back at once. A baked scene opens with
+    its frames.
+  </Paragraph>
+  <Img
+    slot="column2"
+    src={sampleImage}
+    alt="Red, orange and yellow light in soft folds"
+  />
+</ContentWrapper>

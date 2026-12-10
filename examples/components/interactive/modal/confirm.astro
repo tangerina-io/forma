@@ -1,0 +1,20 @@
+---
+import Modal from "../../../../src/components/interactive/Modal.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+---
+
+<Button emphasis="danger" data-modal-open="remove-device">
+  Remove device
+</Button>
+<Modal
+  id="remove-device"
+  label="Remove device"
+  heading="Remove Studio workstation?"
+  text="The license frees a seat. The device can sign in again later."
+>
+  <ButtonWrapper>
+    <Button emphasis="danger" data-modal-close>Remove device</Button>
+    <Button emphasis="secondary" data-modal-close autofocus>Cancel</Button>
+  </ButtonWrapper>
+</Modal>

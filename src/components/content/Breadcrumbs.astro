@@ -29,7 +29,7 @@ const { render = true, items, class: className, ...rest } = Astro.props;
               </span>
             )}
             {item.href && index < items.length - 1 ? (
-              <a class="breadcrumbs_link truncate" href={item.href}>
+              <a class="breadcrumbs_link faded-link truncate" href={item.href}>
                 {item.label}
               </a>
             ) : (
@@ -110,14 +110,6 @@ const { render = true, items, class: className, ...rest } = Astro.props;
 
     .breadcrumbs_link {
       padding-block: 0.375em;
-      color: inherit;
-      transition: color var(--hover-duration) var(--hover-ease);
-
-      @media (hover: hover) {
-        &:hover {
-          color: var(--text);
-        }
-      }
     }
 
     .breadcrumbs_current {

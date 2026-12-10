@@ -1,0 +1,10 @@
+---
+import Fieldset from "../../../../src/components/form/Fieldset.astro";
+import Choice from "../../../../src/components/form/Choice.astro";
+---
+
+<Fieldset legend="Hosts" variant="inline" legendStyle="label">
+  <Choice label="Blender" name="host" value="blender" checked />
+  <Choice label="Maya" name="host" value="maya" />
+  <Choice label="Unreal" name="host" value="unreal" />
+</Fieldset>

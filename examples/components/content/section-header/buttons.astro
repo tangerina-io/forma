@@ -1,0 +1,17 @@
+---
+import ContentWrapper from "../../../../src/components/wrapper/ContentWrapper.astro";
+import ButtonWrapper from "../../../../src/components/wrapper/ButtonWrapper.astro";
+import SectionHeader from "../../../../src/components/content/SectionHeader.astro";
+import Button from "../../../../src/components/interactive/Button.astro";
+---
+
+<ContentWrapper variant="auto-width" class="align-items-center">
+  <SectionHeader
+    heading="Sessions"
+    tag="h4"
+    text="The browsers where your account is signed in now."
+  />
+  <ButtonWrapper slot="column2" marginTop="0">
+    <Button emphasis="secondary">Sign out other sessions</Button>
+  </ButtonWrapper>
+</ContentWrapper>

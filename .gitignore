@@ -1,7 +1,4 @@
-# build output of the design website
-dist/
-
-# generated types
+# generated types of astro check
 .astro/
 
 # dependencies
@@ -15,6 +12,3 @@ npm-debug.log*
 
 # local agent settings
 .claude/settings.local.json
-
-# local state of wrangler (dev server, temporary bundles)
-.wrangler/

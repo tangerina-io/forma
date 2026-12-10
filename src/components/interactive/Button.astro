@@ -47,7 +47,7 @@ type Kind =
       emphasis?: Emphasis;
       /** Imported SVG shown before the text. */
       icon: SvgComponent;
-      /** Below 48rem show only the icon; the text stays for screen readers. */
+      /** Below 48rem show only the icon; the text stays for screen readers. Only with `icon`, on the `main` variant. */
       compact?: boolean;
       label?: never;
       pressed?: never;
@@ -64,12 +64,13 @@ type Kind =
     }
   | {
       variant: "link";
-      /** A link carries no weight of its own: it is already the quietest. */
+      /** An underlined link takes no emphasis: one of the place's actions is a box, the `main` variant. */
       emphasis?: never;
       label?: never;
       pressed?: never;
       direction?: never;
-      icon?: never;
+      /** Imported SVG shown before the text. */
+      icon?: SvgComponent;
       compact?: never;
     }
   | {
@@ -207,6 +208,7 @@ const named = {
         "button_wrap",
         emphasis !== "primary" && emphasis,
         variant !== "main" && variant,
+        variant === "link" && "underlined-link",
         /* A chevron is an arrow too; class:list keeps repeats, so the arrow variant is not named twice. */
         variant === "chevron" && "arrow",
         isArrow && direction === "back" && "back",
@@ -219,7 +221,7 @@ const named = {
       {...rest}
     >
       {spinner && isWritten && !isLink && <Spinner class="button_spinner" />}
-      {variant === "main" && icon && (
+      {isWritten && icon && (
         <Icon class="button_icon" src={icon} variant="small" />
       )}
       {isWritten && (
@@ -274,7 +276,6 @@ const named = {
       border: var(--border-width) solid var(--button-border);
       border-radius: var(--radius-small);
       line-height: 1.2;
-      text-decoration: none;
       text-align: center;
       transition:
         background-color var(--hover-duration) var(--hover-ease),
@@ -314,29 +315,21 @@ const named = {
         --button-border: transparent;
         --button-background-hover: var(--light-100);
         --button-text-hover: var(--dark-900);
-        --button-border-hover: var(--light-100);
+        /* The fill runs under a clear border. An opaque border beside the fill leaves a thin seam of the picture where
+           the browser smooths the two round edges apart. */
+        --button-border-hover: transparent;
       }
       &.link {
         --button-background: transparent;
         --button-text: var(--link-text);
         --button-border: transparent;
         --button-background-hover: transparent;
-        --button-text-hover: var(--link-text-hover);
+        --button-text-hover: var(--link-text);
         --button-border-hover: transparent;
 
         padding: 0.4em 0;
         border: 0;
         border-radius: 0;
-        text-decoration: underline;
-        text-decoration-color: currentColor;
-        transition:
-          color var(--hover-duration) var(--hover-ease),
-          text-decoration-color var(--hover-duration) var(--hover-ease);
-        @media (hover: hover) {
-          &:hover:not(:disabled) {
-            text-decoration-color: var(--link-border-hover);
-          }
-        }
       }
       &:is(.play, .close, .arrow) {
         gap: 0;

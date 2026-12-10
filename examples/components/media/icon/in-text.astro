@@ -1,0 +1,16 @@
+---
+import Icon from "../../../../src/components/media/Icon.astro";
+import Paragraph from "../../../../src/components/typography/Paragraph.astro";
+import download from "../../../../src/assets/icons/download.svg";
+import check from "../../../../src/assets/icons/check.svg";
+---
+
+<div class="flex-vertical-nowrap gap-4">
+  <Paragraph>
+    Press <Icon src={download} variant="inline" /> Download to get the plugin.
+  </Paragraph>
+  <div class="flex-horizontal-wrap align-items-center gap-6">
+    <Icon src={check} variant="small" />
+    <Icon src={check} variant="small" bleed />
+  </div>
+</div>
