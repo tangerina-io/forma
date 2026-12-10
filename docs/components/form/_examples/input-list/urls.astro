@@ -1,0 +1,14 @@
+---
+import InputList from "@tangerina-io/forma/components/form/InputList.astro";
+---
+
+<InputList
+  label="Redirect URIs"
+  item="redirect URI"
+  values={["https://studio.example.com/callback"]}
+  placeholder="https://example.com/callback"
+  type="url"
+  maxFields={5}
+  help="Up to 5, each with https."
+  required
+/>

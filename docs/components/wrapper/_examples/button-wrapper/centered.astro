@@ -1,0 +1,16 @@
+---
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<ContentWrapper centered>
+  <Heading variant="h4" anchor={false}>Ready to start a project?</Heading>
+  <ButtonWrapper>
+    <Button element="link" href="/get-started">Get started</Button>
+    <Button element="link" href="/components" emphasis="secondary">
+      View components
+    </Button>
+  </ButtonWrapper>
+</ContentWrapper>

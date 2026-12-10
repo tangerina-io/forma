@@ -1,0 +1,8 @@
+---
+import Code from "@tangerina-io/forma/components/typography/Code.astro";
+import { highlight } from "@tangerina-io/forma/utils/highlight.ts";
+
+const code = 'let project = Project::new("Example");';
+---
+
+<Code language="rust" code={code} html={await highlight(code, "rust")} />

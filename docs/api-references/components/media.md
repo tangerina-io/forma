@@ -55,7 +55,7 @@ import Icon from "@tangerina-io/forma/components/media/Icon.astro";
 interface Props {
   render?: boolean;
   src?: SvgComponent;
-  variant?: "small" | "medium" | "large" | "full-width" | "inline";
+  variant?: "small" | "medium" | "large" | "huge" | "full-width" | "inline";
   bleed?: boolean;
 }
 ```
@@ -66,7 +66,7 @@ An SVG icon at one of the set sizes, in the color of the text.
 
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
 - `src` (`SvgComponent`): Imported SVG. Omit to render nothing.
-- `variant` (`"small"`, `"medium"`, `"large"`, `"full-width"` or `"inline"`): Icon size. Default `"medium"`.
+- `variant` (`"small"`, `"medium"`, `"large"`, `"huge"`, `"full-width"` or `"inline"`): Icon size. Default `"medium"`.
 - `bleed` (`boolean`): Draws the frame's middle four fifths across the whole size, in the same room, for marks that reach its edges, such as arrows and checks beside text. `inline` always bleeds. Default `false`.
 
 **Attributes**

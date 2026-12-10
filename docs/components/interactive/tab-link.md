@@ -16,37 +16,9 @@ import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
 A panel with an `id` takes its tab's place in the address, so a link to it opens its tab and scrolls to the set. Use
 `selected` to open a tab other than the first on load.
 
-<!-- live-example: components/interactive/tab-link/linked -->
+<!-- render: _examples/tab-link/linked.astro -->
 
-```astro
----
-import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
-import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
----
-
-<div class="flex-vertical-nowrap align-items-stretch gap-5">
-  <Tabs id="systems">
-    <TabLink slot="links">macOS</TabLink>
-    <TabLink slot="links">Linux</TabLink>
-    <TabLink slot="links">Windows</TabLink>
-    <ContentWrapper id="on-macos">
-      <Paragraph>macOS 14 or later, on Arm.</Paragraph>
-    </ContentWrapper>
-    <ContentWrapper id="on-linux">
-      <Paragraph>Any 64-bit Linux with glibc 2.31 or later.</Paragraph>
-    </ContentWrapper>
-    <ContentWrapper id="on-windows">
-      <Paragraph>Windows 10 or later, on x64.</Paragraph>
-    </ContentWrapper>
-  </Tabs>
-  <Paragraph>
-    <TextLink href="#on-linux">View the Linux requirements</TextLink>
-  </Paragraph>
-</div>
-```
+<!-- code: _examples/tab-link/linked.astro -->
 
 ## Guidelines
 

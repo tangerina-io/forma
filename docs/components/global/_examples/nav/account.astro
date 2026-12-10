@@ -1,0 +1,30 @@
+---
+import Nav from "@tangerina-io/forma/components/global/Nav.astro";
+import UserMenu from "@tangerina-io/forma/components/global/UserMenu.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import user from "@tangerina-io/forma/assets/icons/user.svg";
+---
+
+<Nav siteName="Tangerina Account" suffix="Account">
+  <UserMenu
+    slot="bar"
+    name="Ada Lovelace"
+    email="ada@example.com"
+    links={[{ label: "Manage account", href: "/get-started", icon: user }]}
+    signOutHref="/get-started"
+    variant="nav"
+  />
+</Nav>
+<main id="main">
+  <Section paddingTop="small">
+    <ContentWrapper>
+      <Heading tag="h1" variant="h3">Sessions</Heading>
+      <Paragraph maxWidth={44}>
+        The devices signed in to your account.
+      </Paragraph>
+    </ContentWrapper>
+  </Section>
+</main>

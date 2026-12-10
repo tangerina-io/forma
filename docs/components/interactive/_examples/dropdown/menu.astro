@@ -1,0 +1,35 @@
+---
+import Dropdown from "@tangerina-io/forma/components/interactive/Dropdown.astro";
+import Icon from "@tangerina-io/forma/components/media/Icon.astro";
+import packageIcon from "@tangerina-io/forma/assets/icons/package.svg";
+import download from "@tangerina-io/forma/assets/icons/download.svg";
+import bookOpen from "@tangerina-io/forma/assets/icons/book-open.svg";
+---
+
+<div class="position-relative">
+  <Dropdown label="Resources" variant="stretch">
+    <div class="menu-list">
+      <a class="menu-item" href="/components">
+        <span class="menu-item-mark"><Icon src={packageIcon} /></span>
+        <span class="menu-item-title">Example app</span>
+        <span class="menu-item-text text-style-small">
+          Projects, files and members in one place.
+        </span>
+      </a>
+      <a class="menu-item" href="/get-started">
+        <span class="menu-item-mark"><Icon src={download} /></span>
+        <span class="menu-item-title">Downloads</span>
+        <span class="menu-item-text text-style-small">
+          The app for your computer and your phone.
+        </span>
+      </a>
+      <a class="menu-item" href="/patterns/fields">
+        <span class="menu-item-mark"><Icon src={bookOpen} /></span>
+        <span class="menu-item-title">Documentation</span>
+        <span class="menu-item-text text-style-small">
+          Guides and references for the app.
+        </span>
+      </a>
+    </div>
+  </Dropdown>
+</div>

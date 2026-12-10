@@ -16,49 +16,9 @@ import SearchPager from "@tangerina-io/forma/components/interactive/SearchPager.
 A field over a table that keeps the rows whose `data-search` holds the words, and a pager that shows `pageSize` of them
 at a time. When nothing matches, an empty state says so, from `emptyHeading` and `emptyText`.
 
-<!-- live-example: components/interactive/search-pager/search -->
+<!-- render: _examples/search-pager/search.astro -->
 
-```astro
----
-import SearchPager from "@tangerina-io/forma/components/interactive/SearchPager.astro";
-
-const licenses = [
-  { name: "Standalone, yearly", renews: "Nov 28, 2027" },
-  { name: "Standalone, monthly", renews: "Dec 28, 2026" },
-  { name: "Application, Studio", renews: "Mar 3, 2027" },
-  { name: "Free", renews: "Never" },
-  { name: "Application, Render farm", renews: "Jun 14, 2027" },
-];
----
-
-<SearchPager
-  label="Find a license"
-  emptyHeading="No licenses match"
-  emptyText="Try another name."
-  pageSize={2}
->
-  <div class="data-table">
-    <table class="text-style-small">
-      <thead>
-        <tr>
-          <th scope="col">License</th>
-          <th scope="col">Renews</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          licenses.map((license) => (
-            <tr data-search={license.name.toLowerCase()}>
-              <td class="data-table-lead">{license.name}</td>
-              <td class="data-table-dot">{license.renews}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
-</SearchPager>
-```
+<!-- code: _examples/search-pager/search.astro -->
 
 ### With filters
 
@@ -66,76 +26,9 @@ const licenses = [
 each row's `data-filter-` attributes from one place with `choiceFilter`, `usefulFilters` and `filterAttributes` from
 `utils/table-filters.ts`.
 
-<!-- live-example: components/interactive/search-pager/filters -->
+<!-- render: _examples/search-pager/filters.astro -->
 
-```astro
----
-import SearchPager from "@tangerina-io/forma/components/interactive/SearchPager.astro";
-import {
-  choiceFilter,
-  filterAttributes,
-  usefulFilters,
-} from "@tangerina-io/forma/utils/table-filters.ts";
-
-const SYSTEMS = ["macos", "linux", "windows"] as const;
-type System = (typeof SYSTEMS)[number];
-const systemName = (system: System) =>
-  ({ macos: "macOS", linux: "Linux", windows: "Windows" })[system];
-
-const devices: { name: string; system: System }[] = [
-  { name: "Studio workstation", system: "macos" },
-  { name: "Render node 04", system: "linux" },
-  { name: "Render node 05", system: "linux" },
-  { name: "Edit suite", system: "windows" },
-  { name: "Travel laptop", system: "macos" },
-];
-
-const filters = usefulFilters(
-  [
-    choiceFilter<(typeof devices)[number], System>(
-      "system",
-      "System",
-      SYSTEMS,
-      systemName,
-      (device) => device.system,
-    ),
-  ],
-  devices,
-);
----
-
-<SearchPager
-  label="Find a device"
-  emptyHeading="No devices match"
-  emptyText="Try another name or system."
-  filters={filters}
-  pageSize={3}
->
-  <div class="data-table">
-    <table class="text-style-small">
-      <thead>
-        <tr>
-          <th scope="col">Device</th>
-          <th scope="col">System</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          devices.map((device) => (
-            <tr
-              data-search={`${device.name} ${systemName(device.system)}`.toLowerCase()}
-              {...filterAttributes(filters, device)}
-            >
-              <td class="data-table-lead">{device.name}</td>
-              <td class="data-table-dot">{systemName(device.system)}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
-</SearchPager>
-```
+<!-- code: _examples/search-pager/filters.astro -->
 
 ## Guidelines
 

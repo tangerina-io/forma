@@ -1,0 +1,17 @@
+---
+import FileList from "@tangerina-io/forma/components/content/FileList.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import link from "@tangerina-io/forma/assets/icons/link.svg";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-2">
+  <Paragraph variant="small" class="margin-block-0">Sources</Paragraph>
+  <FileList
+    variant="compact"
+    icon={link}
+    items={[
+      { name: "Invite members", href: "/components", newTab: true },
+      { name: "Share a project", href: "/components", newTab: true },
+    ]}
+  />
+</div>

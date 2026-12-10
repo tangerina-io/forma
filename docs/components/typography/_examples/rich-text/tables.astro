@@ -1,0 +1,14 @@
+---
+import RichText from "@tangerina-io/forma/components/typography/RichText.astro";
+import { frameTables } from "@tangerina-io/forma/utils/tables.ts";
+
+const settings = frameTables(
+  "<table><thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td><code>session_timeout</code></td><td>30</td><td>Minutes without activity before a session ends.</td></tr><tr><td><code>max_upload_size</code></td><td>100</td><td>Largest file a member can upload, in megabytes.</td></tr></tbody></table>",
+  { label: "Project settings" },
+);
+---
+
+<RichText anchors={false} document>
+  <h3>Project settings</h3>
+  <Fragment set:html={settings} />
+</RichText>

@@ -1,0 +1,27 @@
+---
+import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+
+const plans = ["Free", "Pro"];
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <Grid variant="autofit" minColumnWidth={10}>
+    {
+      plans.map((plan) => (
+        <div class="filled-surface">
+          <Paragraph class="margin-block-0">{plan}</Paragraph>
+        </div>
+      ))
+    }
+  </Grid>
+  <Grid variant="autofill" minColumnWidth={10}>
+    {
+      plans.map((plan) => (
+        <div class="filled-surface">
+          <Paragraph class="margin-block-0">{plan}</Paragraph>
+        </div>
+      ))
+    }
+  </Grid>
+</div>

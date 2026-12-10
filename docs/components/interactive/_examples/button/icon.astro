@@ -1,0 +1,11 @@
+---
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import download from "@tangerina-io/forma/assets/icons/download.svg";
+import copy from "@tangerina-io/forma/assets/icons/copy.svg";
+---
+
+<ButtonWrapper marginTop="0">
+  <Button icon={download}>Download</Button>
+  <Button icon={copy} emphasis="secondary" compact>Copy the key</Button>
+</ButtonWrapper>

@@ -1,0 +1,18 @@
+---
+import NavLink from "@tangerina-io/forma/components/global/NavLink.astro";
+import Nav from "@tangerina-io/forma/components/global/Nav.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+---
+
+<Nav siteName="Tangerina">
+  <NavLink href={Astro.url.pathname}>Projects</NavLink>
+  <NavLink href="/components">Members</NavLink>
+  <NavLink href="https://docs.example.com">Documentation</NavLink>
+  <NavLink href="https://status.example.com">Status</NavLink>
+</Nav>
+<main id="main">
+  <Section paddingTop="small">
+    <Heading tag="h1" variant="h3">Projects</Heading>
+  </Section>
+</main>

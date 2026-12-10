@@ -17,75 +17,18 @@ The `default` variant signs each message as a card: the writer's avatar, name, a
 the text with its line breaks, and its attachments as a `FileList`. The viewer's own messages, marked `mine`, are
 filled. A message with neither text nor attachments shows `emptyText`.
 
-<!-- live-example: components/content/message-thread/cards -->
+<!-- render: _examples/message-thread/cards.astro -->
 
-```astro
----
-import MessageThread from "@tangerina-io/forma/components/content/MessageThread.astro";
-import sampleImage from "../assets/sample.jpg";
----
-
-<MessageThread
-  headingTag="h4"
-  messages={[
-    {
-      author: "Ada Lovelace",
-      avatar: { name: "Ada Lovelace", email: "ada@example.com" },
-      date: new Date("2026-11-27T14:05:00Z"),
-      text: "The bake stops at frame 212 on the render node.\nThe log is attached.",
-      mine: true,
-      attachments: [
-        { name: "render-node-04-bake.log", href: "/components", size: 48_213 },
-      ],
-    },
-    {
-      author: "Grace Hopper",
-      badge: "Support",
-      avatar: {
-        name: "Grace Hopper",
-        email: "grace@example.com",
-        image: sampleImage.src,
-      },
-      date: new Date("2026-11-27T16:40:00Z"),
-      text: "Thanks. The node runs out of memory at that frame. Lower the substeps to 6 and bake again.",
-    },
-    {
-      author: "Tangerina Support",
-      avatar: { email: "support@example.com", logo: true },
-      date: new Date("2026-11-28T09:00:00Z"),
-    },
-  ]}
-/>
-```
+<!-- code: _examples/message-thread/cards.astro -->
 
 ### Chat
 
 With `variant="chat"`, the viewer's messages are bubbles at the end of the line, with their files as chips over them,
 and the other side's are plain text, as in an assistant's answers.
 
-<!-- live-example: components/content/message-thread/chat -->
+<!-- render: _examples/message-thread/chat.astro -->
 
-```astro
----
-import MessageThread from "@tangerina-io/forma/components/content/MessageThread.astro";
----
-
-<MessageThread
-  variant="chat"
-  messages={[
-    {
-      author: "Question",
-      text: "Why does my object break too much?",
-      mine: true,
-      files: ["crack-frame-120.png"],
-    },
-    {
-      author: "Answer",
-      text: "Its toughness is too low for its tetrahedron size. Raise the toughness, or use larger tetrahedrons.",
-    },
-  ]}
-/>
-```
+<!-- code: _examples/message-thread/chat.astro -->
 
 ## Guidelines
 

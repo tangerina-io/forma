@@ -1,0 +1,15 @@
+---
+import Spinner from "@tangerina-io/forma/components/media/Spinner.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<div class="flex-vertical-nowrap gap-4">
+  <Paragraph>
+    <Spinner /> Loading your devices
+  </Paragraph>
+  <ButtonWrapper marginTop="0">
+    <Button spinner aria-busy="true">Download</Button>
+  </ButtonWrapper>
+</div>

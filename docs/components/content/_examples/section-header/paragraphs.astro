@@ -1,0 +1,16 @@
+---
+import SectionHeader from "@tangerina-io/forma/components/content/SectionHeader.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+---
+
+<ContentWrapper>
+  <SectionHeader heading="API key">
+    <Paragraph>Gives a script access to this project.</Paragraph>
+    <Paragraph>
+      Paste it in the script's settings. It stops working once you delete it.
+      <TextLink href="/components">Read how to use it</TextLink>.
+    </Paragraph>
+  </SectionHeader>
+</ContentWrapper>

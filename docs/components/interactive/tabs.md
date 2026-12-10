@@ -16,108 +16,34 @@ import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
 Each `TabLink` in the `links` slot opens the panel in the same place among the default slot's children. A row too wide
 for the screen scrolls, and keeps the open tab in view.
 
-<!-- live-example: components/interactive/tabs/horizontal -->
+<!-- render: _examples/tabs/horizontal.astro -->
 
-```astro
----
-import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
-import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import Code from "@tangerina-io/forma/components/typography/Code.astro";
-import { highlight } from "@tangerina-io/forma/utils/highlight.ts";
-
-const install = "cargo add deformable";
----
-
-<Tabs id="install">
-  <TabLink slot="links">Blender plugin</TabLink>
-  <TabLink slot="links">Maya plugin</TabLink>
-  <TabLink slot="links">Rust SDK</TabLink>
-  <ContentWrapper>
-    <Paragraph>Install the zip from Edit, Preferences, Add-ons.</Paragraph>
-  </ContentWrapper>
-  <ContentWrapper>
-    <Paragraph>Copy the module folder into your Maya modules path.</Paragraph>
-  </ContentWrapper>
-  <ContentWrapper>
-    <Code code={install} language="sh" html={await highlight(install, "sh")} />
-  </ContentWrapper>
-</Tabs>
-```
+<!-- code: _examples/tabs/horizontal.astro -->
 
 ### Side
 
 The `side` variant stacks the tabs in a column beside the panels from 48rem up. `selected` on a `TabLink` opens its
 panel first.
 
-<!-- live-example: components/interactive/tabs/side -->
+<!-- render: _examples/tabs/side.astro -->
 
-```astro
----
-import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
-import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
----
-
-<Tabs id="materials" variant="side">
-  <TabLink slot="links">Metal</TabLink>
-  <TabLink slot="links" selected>Glass</TabLink>
-  <TabLink slot="links">Wood</TabLink>
-  <ContentWrapper>
-    <Heading tag="h4" variant="h5" anchor={false}>Metal</Heading>
-    <Paragraph>Bends, dents and keeps its new shape.</Paragraph>
-  </ContentWrapper>
-  <ContentWrapper>
-    <Heading tag="h4" variant="h5" anchor={false}>Glass</Heading>
-    <Paragraph>Stiff until it cracks, then breaks into sharp pieces.</Paragraph>
-  </ContentWrapper>
-  <ContentWrapper>
-    <Heading tag="h4" variant="h5" anchor={false}>Wood</Heading>
-    <Paragraph>Splits along its grain into long splinters.</Paragraph>
-  </ContentWrapper>
-</Tabs>
-```
+<!-- code: _examples/tabs/side.astro -->
 
 ### Automatic
 
 With `playback="auto"` the panels follow one another every few seconds, with arrow buttons and a pause button under
 them.
 
-<!-- live-example: components/interactive/tabs/auto -->
+<!-- render: _examples/tabs/auto.astro -->
 
-```astro
----
-import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
-import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
----
-
-<Tabs id="steps" playback="auto">
-  <TabLink slot="links">Build</TabLink>
-  <TabLink slot="links">Simulate</TabLink>
-  <TabLink slot="links">Bake</TabLink>
-  <ContentWrapper>
-    <Paragraph>Turn a mesh into tetrahedrons, ready to simulate.</Paragraph>
-  </ContentWrapper>
-  <ContentWrapper>
-    <Paragraph>Press Play and watch the objects bend and break.</Paragraph>
-  </ContentWrapper>
-  <ContentWrapper>
-    <Paragraph>Keep the result on disk and play it back at once.</Paragraph>
-  </ContentWrapper>
-</Tabs>
-```
+<!-- code: _examples/tabs/auto.astro -->
 
 ## Guidelines
 
-- Use tabs for a few parallel versions of one thing, such as the install steps for each host. A reader needs one panel
-  at a time.
+- Use tabs for a few parallel versions of one thing, such as the install steps for each platform. A reader needs one
+  panel at a time.
 - Keep tab names to a word or two, so the row fits a phone. A set too long for one row belongs on separate pages.
-- Give each set an `id`: the address remembers the open tab under that name.
+- Give each set an `id`, the name the address keeps its open tab under. A set whose panels each have an `id` needs none.
 - Set `centered` when the section's heading is centered, so the tabs sit under it.
 
 ## Behavior

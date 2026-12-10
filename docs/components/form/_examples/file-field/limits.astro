@@ -1,0 +1,18 @@
+---
+import FileField from "@tangerina-io/forma/components/form/FileField.astro";
+import Form from "@tangerina-io/forma/components/form/Form.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<Form name="project-files" successMessage="The files are attached.">
+  <FileField
+    name="project-files"
+    help="Up to 5 files of 10 MB together."
+    maximumFiles={5}
+    maximumBytes={10 * 1024 * 1024}
+  />
+  <ButtonWrapper>
+    <Button type="submit">Attach</Button>
+  </ButtonWrapper>
+</Form>

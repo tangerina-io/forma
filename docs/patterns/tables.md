@@ -14,43 +14,16 @@ width, not the screen's.
 ### Data table
 
 Only the name is the link: `data-table-link` in the lead cell, an [underlined link](/forma/foundations/links/#underlined-link)
-in medium weight. The row does not light under the pointer and ends in no arrow, so its other cells stay free for
-actions and for text to select. `data-table-dot` sets a cell apart from the detail before it with a dot when the row
-folds, so the first detail after the lead has none.
+in medium weight. A row its page names by number, such as an invoice whose lead is its customer, puts the link on that
+number, in a cell before the lead. The row does not light under the pointer and ends in no arrow, so its other cells
+stay free for actions and for text to select. When the row folds, the details go on a line of their own below the lead;
+`data-table-first` keeps a cell on the lead's line, such as a status or a number before the lead. `data-table-dot` sets
+a detail apart from the one before it with a dot. A detail that starts a line hides its dot, so every detail may carry
+one.
 
-<!-- live-example: patterns/tables/data-table -->
+<!-- render: _examples/tables/data-table.astro -->
 
-```astro
-<div class="data-table text-style-small">
-  <table>
-    <thead>
-      <tr>
-        <th>Device</th>
-        <th>System</th>
-        <th>Last refresh</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="data-table-lead">
-          <a class="data-table-link" href="/patterns/tables"
-            >Studio workstation</a
-          >
-        </td>
-        <td>macOS on Apple silicon</td>
-        <td class="data-table-dot" data-label="Last refresh">Dec 2, 2026</td>
-      </tr>
-      <tr>
-        <td class="data-table-lead">
-          <a class="data-table-link" href="/patterns/tables">Render node 04</a>
-        </td>
-        <td>Linux on x64</td>
-        <td class="data-table-dot" data-label="Last refresh">Nov 28, 2026</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-```
+<!-- code: _examples/tables/data-table.astro -->
 
 ### Medium lead and actions
 
@@ -58,34 +31,6 @@ folds, so the first detail after the lead has none.
 end in `data-table-actions`, whose `data-table-action` links or buttons are
 [underlined links](/forma/foundations/links/#underlined-link). When the row folds, they take a line of their own.
 
-<!-- live-example: patterns/tables/data-table-medium-lead -->
+<!-- render: _examples/tables/data-table-medium-lead.astro -->
 
-```astro
-<div class="data-table text-style-small">
-  <table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Open cases</th>
-        <th><span class="sr-only">Actions</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="data-table-lead medium">Marina Costa</td>
-        <td data-label="Open cases">3</td>
-        <td class="data-table-actions">
-          <a class="data-table-action" href="/patterns/tables">Remove</a>
-        </td>
-      </tr>
-      <tr>
-        <td class="data-table-lead medium">Lucas Almeida</td>
-        <td data-label="Open cases">0</td>
-        <td class="data-table-actions">
-          <a class="data-table-action" href="/patterns/tables">Remove</a>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-```
+<!-- code: _examples/tables/data-table-medium-lead.astro -->

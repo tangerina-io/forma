@@ -14,45 +14,11 @@ import ShowcaseVideo from "@tangerina-io/forma/components/media/ShowcaseVideo.as
 ### With a title
 
 The video plays in its frame, muted and looping, with `heading` and `text` over it and a button that pauses and plays
-it.
+it. Without `heading` the frame holds the video and its button only.
 
-<!-- live-example: components/media/showcase-video/default -->
+<!-- render: _examples/showcase-video/default.astro -->
 
-```astro
----
-import ShowcaseVideo from "@tangerina-io/forma/components/media/ShowcaseVideo.astro";
-import sampleVideo from "../assets/sample.mp4";
-import sampleImage from "../assets/sample.jpg";
----
-
-<ShowcaseVideo
-  src={sampleVideo}
-  poster={sampleImage.src}
-  label="Red, orange and yellow light folds slowly"
-  heading="One light. Every surface."
-  text="The colors fold into each other and drift apart."
-/>
-```
-
-### Video alone
-
-Without `heading` the frame holds the video and its button only.
-
-<!-- live-example: components/media/showcase-video/plain -->
-
-```astro
----
-import ShowcaseVideo from "@tangerina-io/forma/components/media/ShowcaseVideo.astro";
-import sampleVideo from "../assets/sample.mp4";
-import sampleImage from "../assets/sample.jpg";
----
-
-<ShowcaseVideo
-  src={sampleVideo}
-  poster={sampleImage.src}
-  label="Red, orange and yellow light folds slowly"
-/>
-```
+<!-- code: _examples/showcase-video/default.astro -->
 
 ## Accessibility and behavior
 

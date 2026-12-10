@@ -584,6 +584,10 @@ const pages = (): StylePage[] => {
               "Beside `data-table-lead`, sets the lead in medium weight, for a row with no link whose lead names it.",
             ],
             [
+              "data-table-first",
+              "A cell that stays on the lead's line when the row folds, such as a number or a status. The other cells go below it.",
+            ],
+            [
               "data-table-dot",
               "Sets a cell apart with a dot when the row folds.",
             ],
@@ -603,7 +607,7 @@ const pages = (): StylePage[] => {
       name: "text",
       title: "Text",
       description:
-        "The classes of headings and text, a heading's accent and anchor, and a price on one baseline.",
+        "The classes of headings and text, a heading's accent and anchor, keys, and a price on one baseline.",
       intro:
         "The text classes of `patterns.css`. The utilities `truncate` and `line-clamp-2` to `line-clamp-4` cut text off at one line or a few.",
       source: "src/styles/patterns.css",
@@ -624,6 +628,22 @@ const pages = (): StylePage[] => {
             [
               "heading-anchor",
               "The link beside a heading that points to it, shown under the pointer.",
+            ],
+          ]),
+        },
+        {
+          heading: "Keys",
+          text: "`Key` draws these classes. In `RichText`, a `kbd` written in the HTML takes the same look: one that holds no other `kbd` is a key, and one that holds keys is a combination.",
+          drawnBy: ["Key"],
+          classes: patternClasses([
+            ["key", "A key to press, as a keycap in the text's own color."],
+            [
+              "subtle",
+              "With `key` or `key-combo`, the keys as faded text with no box, for a hint beside a control, such as a search field's shortcut.",
+            ],
+            [
+              "key-combo",
+              "Keys pressed together, a keycap each, joined by a plain `+`. It breaks between its keys only when it is longer than a line. A `span` round each key and the `+` after it, as `Key` writes them, keeps the `+` at the end of the line.",
             ],
           ]),
         },
@@ -770,6 +790,8 @@ const COMPONENT_PARTS = new Set([
   "footer_wrap",
   "table-of-contents_wrap",
   "search-dialog_box",
+  // The root of every `RichText`, whose written `kbd` keys take the key look.
+  "rich-text",
 ]);
 
 /** Throws for a token or class of a stylesheet that no page lists. */
@@ -1001,8 +1023,7 @@ const guideLink = (stylePage: StylePage, docs: string) => {
 
 /**
  * The tokens of each section of the Styles API Reference, by the same page names and anchors, which the token previews
- * of the Foundations pages draw (the `<!-- live-tokens: <page>#<section> preview=<kind> -->` placeholders, built into
- * pages by `examples-build.ts`).
+ * of the Foundations pages draw (docs/_examples/TokenTable.astro, handed them by `examples-build.ts`).
  */
 export const tokenPreviews = (): TokenPreviews => {
   const base = read("base.css");

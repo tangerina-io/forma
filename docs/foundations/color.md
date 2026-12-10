@@ -21,7 +21,7 @@ role.
 
 Use a swatch only to define a theme's roles. Everywhere else, use a role.
 
-<!-- live-tokens: color#swatches preview=color -->
+<!-- render: _examples/color/swatches.astro -->
 
 ## Theme colors
 
@@ -39,4 +39,4 @@ The roles come in the same runs, in the same order, in every theme:
 - **Links**: an underlined link, in the text color, and the faded link of a navigation part, which turns full color
   under the pointer. [Links](/forma/foundations/links/) says where each goes.
 
-<!-- live-tokens: color#theme-colors preview=theme -->
+<!-- render: _examples/color/theme-colors.astro -->

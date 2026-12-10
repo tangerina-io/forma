@@ -15,85 +15,11 @@ import SidebarLayout from "@tangerina-io/forma/components/wrapper/SidebarLayout.
 
 The `sidebar` slot holds a `SidebarNav`. The article opens with the `eyebrow`, then the `heading` and the `text` as a
 `PageHeader`, and the `aside` slot holds a `TableOfContents`. `notice` puts a `Notice` over the header, `actions` a
-link beside the eyebrow, and `links` a row of links under the text. This page uses the same layout, with Copy page as
-its action and View source as its link.
+link beside the eyebrow, and `links` a row of links under the text.
 
-<!-- live-frame: components/wrapper/sidebar-layout/guide height=44 layoutWidth=80 -->
+<!-- render: _examples/sidebar-layout/guide.astro height=44 layoutWidth=80 -->
 
-```astro
----
-import Nav from "@tangerina-io/forma/components/global/Nav.astro";
-import SidebarNav from "@tangerina-io/forma/components/global/SidebarNav.astro";
-import SidebarLayout from "@tangerina-io/forma/components/wrapper/SidebarLayout.astro";
-import TableOfContents from "@tangerina-io/forma/components/content/TableOfContents.astro";
-import PageSequence from "@tangerina-io/forma/components/content/PageSequence.astro";
-import Notice from "@tangerina-io/forma/components/content/Notice.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
-import RichText from "@tangerina-io/forma/components/typography/RichText.astro";
-
-const headings = [
-  { depth: 2, slug: "install", text: "Install" },
-  { depth: 3, slug: "requirements", text: "Requirements" },
-  { depth: 2, slug: "first-scene", text: "Your first scene" },
-];
----
-
-<Nav siteName="Tangerina Help" suffix="Help" />
-<main id="main">
-  <SidebarLayout
-    eyebrow="Getting started"
-    heading="Install Deformable"
-    text="Install the plugin and run your first scene."
-  >
-    <SidebarNav
-      slot="sidebar"
-      label="Documentation"
-      current="/get-started"
-      trail={["Getting started", "Install Deformable"]}
-      items={[
-        { kind: "link", label: "Overview", href: "/" },
-        {
-          kind: "group",
-          label: "Guides",
-          sections: [
-            {
-              label: "Getting started",
-              links: [
-                { label: "Install Deformable", href: "/get-started" },
-                { label: "Your first scene", href: "/components" },
-              ],
-            },
-          ],
-        },
-      ]}
-    />
-    <Notice slot="notice" tone="note">
-      This is the documentation of version 1.1.
-    </Notice>
-    <TextLink slot="actions" href="/get-started">View as Markdown</TextLink>
-    <TableOfContents headings={headings} variant="inline" />
-    <RichText document>
-      <h2 id="install">Install</h2>
-      <p>
-        In Blender, open Edit, Preferences, Add-ons, and install the zip file.
-      </p>
-      <h3 id="requirements">Requirements</h3>
-      <p>Blender 4.2 or later, on macOS, Linux or Windows.</p>
-      <h2 id="first-scene">Your first scene</h2>
-      <ol>
-        <li>Create a new scene.</li>
-        <li>Add a ground and one dynamic body.</li>
-        <li>Press Play.</li>
-      </ol>
-    </RichText>
-    <PageSequence
-      previous={{ href: "/", title: "Overview" }}
-      next={{ href: "/components", title: "Your first scene" }}
-    />
-    <TableOfContents slot="aside" headings={headings} />
-  </SidebarLayout>
-</main>
-```
+<!-- code: _examples/sidebar-layout/guide.astro -->
 
 ## Accessibility and behavior
 

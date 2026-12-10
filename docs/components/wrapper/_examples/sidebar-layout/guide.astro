@@ -1,0 +1,70 @@
+---
+import Nav from "@tangerina-io/forma/components/global/Nav.astro";
+import SidebarNav from "@tangerina-io/forma/components/global/SidebarNav.astro";
+import SidebarLayout from "@tangerina-io/forma/components/wrapper/SidebarLayout.astro";
+import TableOfContents from "@tangerina-io/forma/components/content/TableOfContents.astro";
+import PageSequence from "@tangerina-io/forma/components/content/PageSequence.astro";
+import Notice from "@tangerina-io/forma/components/content/Notice.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+import RichText from "@tangerina-io/forma/components/typography/RichText.astro";
+
+const headings = [
+  { depth: 2, slug: "install", text: "Install" },
+  { depth: 3, slug: "requirements", text: "Requirements" },
+  { depth: 2, slug: "first-project", text: "Your first project" },
+];
+---
+
+<Nav siteName="Tangerina Help" suffix="Help" />
+<main id="main">
+  <SidebarLayout
+    eyebrow="Getting started"
+    heading="Install Example app"
+    text="Install the package and create your first project."
+  >
+    <SidebarNav
+      slot="sidebar"
+      label="Documentation"
+      current="/get-started"
+      trail={["Getting started", "Install Example app"]}
+      items={[
+        { kind: "link", label: "Overview", href: "/" },
+        {
+          kind: "group",
+          label: "Guides",
+          sections: [
+            {
+              label: "Getting started",
+              links: [
+                { label: "Install Example app", href: "/get-started" },
+                { label: "Your first project", href: "/first-project" },
+              ],
+            },
+          ],
+        },
+      ]}
+    />
+    <Notice slot="notice" tone="note">
+      This is the documentation of version 2.0.
+    </Notice>
+    <TextLink slot="actions" href="/get-started">View as Markdown</TextLink>
+    <TableOfContents headings={headings} variant="inline" />
+    <RichText document>
+      <h2 id="install">Install</h2>
+      <p>Run <code>npm install example</code> in your project's folder.</p>
+      <h3 id="requirements">Requirements</h3>
+      <p>An account on the Free, Pro or Team plan.</p>
+      <h2 id="first-project">Your first project</h2>
+      <ol>
+        <li>Create a new project.</li>
+        <li>Add a file.</li>
+        <li>Invite a member.</li>
+      </ol>
+    </RichText>
+    <PageSequence
+      previous={{ href: "/", title: "Overview" }}
+      next={{ href: "/first-project", title: "Your first project" }}
+    />
+    <TableOfContents slot="aside" headings={headings} />
+  </SidebarLayout>
+</main>

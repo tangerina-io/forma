@@ -14,67 +14,20 @@ import Video from "@tangerina-io/forma/components/media/Video.astro";
 ### Playing on its own
 
 By default the video plays muted and looping, as a moving picture. `variant` sets the frame's ratio: `16-9`, the
-default, or `2-1`, `3-2`, `5-4`, `1-1`, `4-5` and `2-3`.
+default, or `2-1`, `3-2`, `5-4`, `1-1`, `4-5` and `2-3`. `custom` takes any CSS ratio in `ratio`, and `auto` keeps the
+video's own.
 
-<!-- live-example: components/media/video/ratios -->
+<!-- render: _examples/video/ratios.astro -->
 
-```astro
----
-import Video from "@tangerina-io/forma/components/media/Video.astro";
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
-import sampleVideo from "../assets/sample.mp4";
-import sampleImage from "../assets/sample.jpg";
----
-
-<Grid medium={2} class="align-items-center">
-  <Video src={sampleVideo} poster={sampleImage.src} />
-  <Video src={sampleVideo} poster={sampleImage.src} variant="1-1" />
-</Grid>
-```
+<!-- code: _examples/video/ratios.astro -->
 
 ### With controls
 
 A video to watch through waits for the reader: turn `autoplay` and `loop` off and pass the browser's own `controls`.
 
-<!-- live-example: components/media/video/controls -->
+<!-- render: _examples/video/controls.astro -->
 
-```astro
----
-import Video from "@tangerina-io/forma/components/media/Video.astro";
-import sampleVideo from "../assets/sample.mp4";
-import sampleImage from "../assets/sample.jpg";
----
-
-<Video
-  src={sampleVideo}
-  poster={sampleImage.src}
-  autoplay={false}
-  loop={false}
-  controls
-  aria-label="Red, orange and yellow light folds slowly"
-/>
-```
-
-### Custom ratio
-
-`variant="custom"` takes any CSS ratio in `ratio`; `auto` keeps the video's own.
-
-<!-- live-example: components/media/video/custom -->
-
-```astro
----
-import Video from "@tangerina-io/forma/components/media/Video.astro";
-import sampleVideo from "../assets/sample.mp4";
-import sampleImage from "../assets/sample.jpg";
----
-
-<Video
-  src={sampleVideo}
-  poster={sampleImage.src}
-  variant="custom"
-  ratio="21 / 9"
-/>
-```
+<!-- code: _examples/video/controls.astro -->
 
 ## Accessibility and behavior
 

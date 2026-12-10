@@ -16,83 +16,18 @@ import PricingPlan from "@tangerina-io/forma/components/item/PricingPlan.astro";
 Each plan shows its name, its price with a note on how often it is paid, a line of text, what it includes, and a button.
 The `featured` plan is outlined and its button is the primary one.
 
-<!-- live-example: components/item/pricing-plan/plans -->
+<!-- render: _examples/pricing-plan/plans.astro -->
 
-```astro
----
-import PricingPlan from "@tangerina-io/forma/components/item/PricingPlan.astro";
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
----
-
-<Grid medium={2}>
-  <PricingPlan
-    headingTag="h4"
-    heading="Free"
-    price="$0"
-    priceNote="forever"
-    text="Every feature of the engine, for your own work."
-    features={[
-      "Blender and Maya plugins",
-      "Up to 2,500 tetrahedrons per scene",
-      "Every future version included",
-    ]}
-    buttonLabel="Download"
-    buttonHref="/get-started"
-  />
-  <PricingPlan
-    headingTag="h4"
-    heading="Subscription"
-    price="$14"
-    priceNote="per month, or $79 per year"
-    text="The whole engine, for as long as you subscribe."
-    features={[
-      "Blender and Maya plugins",
-      "No tetrahedron limit",
-      "Email support",
-    ]}
-    buttonLabel="Subscribe"
-    buttonHref="/get-started"
-    variant="featured"
-  />
-</Grid>
-```
+<!-- code: _examples/pricing-plan/plans.astro -->
 
 ### Several buttons
 
-Buttons in the default slot take the place of `buttonLabel`, for a plan with more than one action.
+Buttons in the default slot take the place of `buttonLabel`, for a plan with more than one action; the plan lines
+them up at its foot.
 
-<!-- live-example: components/item/pricing-plan/actions -->
+<!-- render: _examples/pricing-plan/actions.astro -->
 
-```astro
----
-import PricingPlan from "@tangerina-io/forma/components/item/PricingPlan.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
----
-
-<Grid medium={2}>
-  <PricingPlan
-    headingTag="h4"
-    heading="Application"
-    price="$499"
-    priceNote="per app, then $99 per year"
-    text="Ship the engine inside your own app, with <strong>every update</strong> for a year."
-    features={[
-      "C, Rust and Python SDKs",
-      "No tetrahedron limit",
-      "Priority email support",
-    ]}
-  >
-    <ButtonWrapper marginTop="0">
-      <Button element="link" href="/get-started">Buy license</Button>
-      <Button element="link" href="/license" emphasis="secondary">
-        View terms
-      </Button>
-    </ButtonWrapper>
-  </PricingPlan>
-</Grid>
-```
+<!-- code: _examples/pricing-plan/actions.astro -->
 
 ## Guidelines
 

@@ -16,112 +16,34 @@ import FileField from "@tangerina-io/forma/components/form/FileField.astro";
 `maximumFiles` and `maximumBytes` cap the files and their size together. The line under the list counts both, and turns
 red past a limit.
 
-<!-- live-example: components/form/file-field/limits -->
+<!-- render: _examples/file-field/limits.astro -->
 
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import FileField from "@tangerina-io/forma/components/form/FileField.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form name="scene-files" successMessage="The files are attached.">
-  <FileField
-    name="scene-files"
-    help="Up to 5 files of 10 MB together."
-    maximumFiles={5}
-    maximumBytes={10 * 1024 * 1024}
-  />
-  <ButtonWrapper>
-    <Button type="submit">Attach</Button>
-  </ButtonWrapper>
-</Form>
-```
+<!-- code: _examples/file-field/limits.astro -->
 
 ### Pasted pictures
 
 With `pasteFrom`, a picture pasted into another field of the form, such as a screenshot pasted into the message, becomes
 an attachment.
 
-<!-- live-example: components/form/file-field/paste -->
+<!-- render: _examples/file-field/paste.astro -->
 
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import Textarea from "@tangerina-io/forma/components/form/Textarea.astro";
-import FileField from "@tangerina-io/forma/components/form/FileField.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form name="report" successMessage="Thanks. The report is in.">
-  <Textarea
-    label="What happened?"
-    name="report-message"
-    placeholder="Paste a screenshot here to attach it."
-    required
-  />
-  <FileField name="report-files" pasteFrom="report-message" />
-  <ButtonWrapper>
-    <Button type="submit">Send report</Button>
-  </ButtonWrapper>
-</Form>
-```
+<!-- code: _examples/file-field/paste.astro -->
 
 ### A site's own rules
 
 A field with `rules` is left to the site's script, which binds it with `bindFileField` from `utils/file-field.ts` and
 the rules its server keeps, so the browser refuses what the server would. Try a file ending in `.exe`.
 
-<!-- live-example: components/form/file-field/rules -->
+<!-- render: _examples/file-field/rules.astro -->
 
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import FileField from "@tangerina-io/forma/components/form/FileField.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form name="case" successMessage="The files are attached to the case.">
-  <FileField
-    name="case-files"
-    help="Any file but executable programs."
-    rules="support"
-  />
-  <ButtonWrapper>
-    <Button type="submit">Attach</Button>
-  </ButtonWrapper>
-</Form>
-
-<script>
-  import { bindFileField } from "@tangerina-io/forma/utils/file-field.ts";
-
-  const EXECUTABLE = /\.(app|bat|cmd|com|dll|exe|msi|sh)$/i;
-
-  for (const wrap of document.querySelectorAll<HTMLElement>(
-    '[data-file-rules="support"]',
-  )) {
-    bindFileField(wrap, {
-      refusal: (name) =>
-        EXECUTABLE.test(name)
-          ? {
-              reason: "Executable programs are not taken.",
-              problem: "is an executable program. Remove it.",
-            }
-          : undefined,
-    });
-  }
-</script>
-```
+<!-- code: _examples/file-field/rules.astro -->
 
 ## Guidelines
 
 - Use a file field for files that go with a form, such as a support case's attachments. For an account's picture, use
   `PictureField`.
 - Say the limits in `help`, in the same words and numbers as the server's.
-- Put the field inside a form: its script sends the files through it.
+- Put the field inside a form, whose post sends the files.
 
 ## Behavior and accessibility
 

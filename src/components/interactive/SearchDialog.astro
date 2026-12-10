@@ -4,6 +4,7 @@ import Icon from "../media/Icon.astro";
 import Modal from "./Modal.astro";
 import Nav from "../global/Nav.astro";
 import ResultList from "../content/ResultList.astro";
+import Key from "../typography/Key.astro";
 import searchIcon from "../../assets/icons/search.svg";
 import close from "../../assets/icons/close.svg";
 import { uid } from "../../utils/unique-id.ts";
@@ -74,9 +75,9 @@ const inputId = uid("search-dialog-input");
       >
         <Icon src={searchIcon} variant="small" />
         <span class="search-dialog_placeholder truncate">{label}</span>
-        <kbd class="search-dialog_key" aria-hidden="true">
+        <Key variant="subtle" class="search-dialog_key" aria-hidden="true">
           ⌘K
-        </kbd>
+        </Key>
       </button>
       <Modal id={dialogId} label={label} variant="top">
         <div class="search-dialog_box">
@@ -449,9 +450,6 @@ const inputId = uid("search-dialog-input");
 
     .search-dialog_key {
       display: none;
-      font-family: inherit;
-      font-size: 0.85em;
-      color: var(--text-2);
     }
 
     /* The field over the results, which scroll under it */

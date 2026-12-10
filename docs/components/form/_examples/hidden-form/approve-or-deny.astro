@@ -1,0 +1,20 @@
+---
+import HiddenForm from "@tangerina-io/forma/components/form/HiddenForm.astro";
+import Form from "@tangerina-io/forma/components/form/Form.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<Form name="approve-sign-in" method="get" native>
+  <Paragraph>Studio workstation asks to sign in to your account.</Paragraph>
+  <ButtonWrapper>
+    <Button type="submit" spinner>Approve</Button>
+    <Button type="submit" emphasis="secondary" form="deny-sign-in" spinner>
+      Deny
+    </Button>
+  </ButtonWrapper>
+</Form>
+<HiddenForm id="deny-sign-in" owner="approve-sign-in" method="get">
+  <input type="hidden" name="intent" value="deny" />
+</HiddenForm>

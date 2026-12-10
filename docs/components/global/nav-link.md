@@ -14,30 +14,11 @@ import NavLink from "@tangerina-io/forma/components/global/NavLink.astro";
 ### In the bar
 
 Each `NavLink` is one item of a `Nav`'s default slot. The first link leads to the page in the frame, so it is marked as
-the current page and drawn at full strength. Links to Help and Account lead to other sites, so each shows an arrow.
+the current page and drawn at full strength. Documentation and Status lead to other sites, so each shows an arrow.
 
-<!-- live-frame: components/global/nav-link/default height=16.5 layoutWidth=64 -->
+<!-- render: _examples/nav-link/default.astro height=16.5 layoutWidth=64 -->
 
-```astro
----
-import Nav from "@tangerina-io/forma/components/global/Nav.astro";
-import NavLink from "@tangerina-io/forma/components/global/NavLink.astro";
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
----
-
-<Nav siteName="Tangerina">
-  <NavLink href={Astro.url.pathname}>Deformable</NavLink>
-  <NavLink href="/components">Components</NavLink>
-  <NavLink href="https://help.tangerina.io">Help</NavLink>
-  <NavLink href="https://account.tangerina.io">Account</NavLink>
-</Nav>
-<main id="main">
-  <Section paddingTop="small">
-    <Heading tag="h1" variant="h3">Deformable</Heading>
-  </Section>
-</main>
-```
+<!-- code: _examples/nav-link/default.astro -->
 
 ## Accessibility and behavior
 

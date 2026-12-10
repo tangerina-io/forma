@@ -15,49 +15,27 @@ import Logo from "@tangerina-io/forma/components/global/Logo.astro";
 
 The mark and the name, set at the size of the text around them. `suffix` names the site, such as Help or Account.
 
-<!-- live-example: components/global/logo/default -->
+<!-- render: _examples/logo/default.astro -->
 
-```astro
----
-import Logo from "@tangerina-io/forma/components/global/Logo.astro";
----
-
-<div class="flex-horizontal-wrap align-items-center gap-8">
-  <Logo />
-  <Logo suffix="Help" />
-  <Logo suffix="Account" />
-</div>
-```
+<!-- code: _examples/logo/default.astro -->
 
 ### Collapsed
 
 `variant="collapse"` hides the name below 64rem and keeps the mark and the suffix, for a bar with little room. Narrow
 the window to view it.
 
-<!-- live-example: components/global/logo/collapse -->
+<!-- render: _examples/logo/collapse.astro -->
 
-```astro
----
-import Logo from "@tangerina-io/forma/components/global/Logo.astro";
----
-
-<Logo suffix="Account" variant="collapse" />
-```
+<!-- code: _examples/logo/collapse.astro -->
 
 ### As a link
 
 With `href` the logo is a link at the logo size that dims on hover. `label` names the link, since a screen reader reads
 it in place of the logo.
 
-<!-- live-example: components/global/logo/link -->
+<!-- render: _examples/logo/link.astro -->
 
-```astro
----
-import Logo from "@tangerina-io/forma/components/global/Logo.astro";
----
-
-<Logo href="/" label="Tangerina Forma" suffix="Forma" />
-```
+<!-- code: _examples/logo/link.astro -->
 
 ## Accessibility and behavior
 

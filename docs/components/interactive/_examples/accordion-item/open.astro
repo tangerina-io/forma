@@ -1,0 +1,14 @@
+---
+import AccordionItem from "@tangerina-io/forma/components/interactive/AccordionItem.astro";
+import Accordion from "@tangerina-io/forma/components/interactive/Accordion.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+---
+
+<Accordion single={false}>
+  <AccordionItem heading="Before you start" open>
+    <Paragraph>Create a project and invite its members first.</Paragraph>
+  </AccordionItem>
+  <AccordionItem heading="Sharing">
+    <Paragraph>Share a project from its page, by link or by email.</Paragraph>
+  </AccordionItem>
+</Accordion>

@@ -1,0 +1,11 @@
+---
+import Icon from "@tangerina-io/forma/components/media/Icon.astro";
+import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
+import shieldCheck from "@tangerina-io/forma/assets/icons/shield-check.svg";
+import shapes from "@tangerina-io/forma/assets/icons/shapes.svg";
+---
+
+<Grid xsmall={2} medium={4} class="align-items-center">
+  <Icon src={shieldCheck} aria-label="Verified" />
+  <Icon src={shapes} variant="full-width" class="color-accent" />
+</Grid>

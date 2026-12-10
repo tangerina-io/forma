@@ -16,49 +16,9 @@ import HeroScroll from "@tangerina-io/forma/components/section/HeroScroll.astro"
 Scroll inside the frame. The section stays pinned for three screens while the video plays forward with the page and a
 ring in the corner fills; the words fade over the pinned part. The page then moves on as the video ends.
 
-<!-- live-frame: components/section/hero-scroll/default height=32 -->
+<!-- render: _examples/hero-scroll/default.astro height=32 -->
 
-```astro
----
-import HeroScroll from "@tangerina-io/forma/components/section/HeroScroll.astro";
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
-import sampleVideo from "../assets/sample.mp4";
-import sampleImage from "../assets/sample.jpg";
----
-
-<main id="main">
-  <HeroScroll
-    src={sampleVideo}
-    poster={sampleImage.src}
-    label="Red, orange and yellow light folds slowly"
-  >
-    <ContentWrapper centered>
-      <Heading tag="h1" variant="h1" maxWidth={18} class="heading-accent">
-        Objects that <strong>bend</strong> and break
-      </Heading>
-      <Paragraph variant="large" maxWidth={44}>
-        Scroll, and the colors drift with the page.
-      </Paragraph>
-      <ButtonWrapper>
-        <Button element="link" href="/get-started">Get started</Button>
-      </ButtonWrapper>
-    </ContentWrapper>
-  </HeroScroll>
-  <Section>
-    <ContentWrapper>
-      <Heading variant="h4">After the hero</Heading>
-      <Paragraph maxWidth={52}>
-        The page goes on once the video has played to its end.
-      </Paragraph>
-    </ContentWrapper>
-  </Section>
-</main>
-```
+<!-- code: _examples/hero-scroll/default.astro -->
 
 ## Accessibility and behavior
 
@@ -72,7 +32,8 @@ import sampleImage from "../assets/sample.jpg";
 
 ## Guidelines
 
-- Only as the first section of a page, under a `Nav` with `overlap`.
+- Use it only as the first section of a page, under a `Nav` with `overlap` and `topTheme="dark"`, so the bar reads over
+  the video.
 - Keep the video short and small: it loads in full before it shows.
 
 View the properties of `HeroScroll` in the [Components API Reference](/forma/api-references/components/section/#heroscroll).

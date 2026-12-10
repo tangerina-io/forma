@@ -16,7 +16,7 @@ Blocks that carry a page's words: notices, lists, trails and calls to action.
 
 - [Breadcrumbs](/forma/components/content/breadcrumbs/): The trail of pages above the one shown, each a link back up.
 - [CallToAction](/forma/components/content/call-to-action/): A band that closes a page with a title, a line of text and its buttons.
-- [DetailList](/forma/components/content/detail-list/): A list of terms and their values, such as a license's details.
+- [DetailList](/forma/components/content/detail-list/): A list of terms and their values, such as an invoice's details.
 - [DetailListItem](/forma/components/content/detail-list-item/): One term and its value in a DetailList.
 - [EmptyState](/forma/components/content/empty-state/): The message a list or a page shows when it holds nothing yet, with what to do next.
 - [FileList](/forma/components/content/file-list/): A list of files, each a row with its icon, name and size.
@@ -108,11 +108,12 @@ Sections of a page whose styles or scripts act on the section itself.
 
 ## Typography
 
-Headings, paragraphs, links, long text and code.
+Headings, paragraphs, links, long text, code and keys.
 
 - [Code](/forma/components/typography/code/): Code in a line of text, or a block with a Copy button and, when given, a header naming its language.
 - [Eyebrow](/forma/components/typography/eyebrow/): The short line over a heading that says where it sits.
 - [Heading](/forma/components/typography/heading/): A heading at any level, in any of the type styles, with its link.
+- [Key](/forma/components/typography/key/): A key to press, or a combination with a box for each key.
 - [Paragraph](/forma/components/typography/paragraph/): A paragraph in one of the type styles.
 - [RichText](/forma/components/typography/rich-text/): Written HTML, such as a guide or legal terms, in the page's styles.
 - [TextLink](/forma/components/typography/text-link/): An underlined link, in a sentence or on its own.

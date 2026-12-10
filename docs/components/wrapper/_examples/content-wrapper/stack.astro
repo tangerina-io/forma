@@ -1,0 +1,31 @@
+---
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Eyebrow from "@tangerina-io/forma/components/typography/Eyebrow.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-8">
+  <ContentWrapper>
+    <Eyebrow>Projects</Eyebrow>
+    <Heading variant="h3" anchor={false}>Work on files together</Heading>
+    <Paragraph maxWidth={44}>
+      Invite members to a project, share its files and follow every change.
+    </Paragraph>
+    <ButtonWrapper>
+      <Button element="link" href="/get-started">Get started</Button>
+    </ButtonWrapper>
+  </ContentWrapper>
+  <ContentWrapper centered>
+    <Eyebrow>Projects</Eyebrow>
+    <Heading variant="h3" anchor={false}>Work on files together</Heading>
+    <Paragraph maxWidth={44}>
+      Invite members to a project, share its files and follow every change.
+    </Paragraph>
+    <ButtonWrapper>
+      <Button element="link" href="/get-started">Get started</Button>
+    </ButtonWrapper>
+  </ContentWrapper>
+</div>

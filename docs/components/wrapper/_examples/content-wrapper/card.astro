@@ -1,0 +1,20 @@
+---
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import Img from "@tangerina-io/forma/components/media/Img.astro";
+import sampleImage from "../../../../_examples/sample.jpg";
+---
+
+<ContentWrapper variant="card" mediaOpacity={50}>
+  <Heading variant="h3" anchor={false}>Ready to start a project?</Heading>
+  <Paragraph maxWidth={36}>
+    Create your first project on the Free plan.
+  </Paragraph>
+  <ButtonWrapper>
+    <Button element="link" href="/get-started">Get started</Button>
+  </ButtonWrapper>
+  <Img slot="column2" src={sampleImage} />
+</ContentWrapper>

@@ -15,74 +15,24 @@ import Tooltip from "@tangerina-io/forma/components/global/Tooltip.astro";
 
 The layout writes one `Tooltip`, at the end of the `body`.
 
-<!-- example-source: components/global/tooltip/layout -->
-
-```astro
----
-import Tooltip from "@tangerina-io/forma/components/global/Tooltip.astro";
----
-
-<body>
-  <main id="main">
-    <slot />
-  </main>
-  <Tooltip />
-</body>
-```
+<!-- code: _examples/tooltip/layout.astro -->
 
 ### A short hint
 
 `data-tooltip="…"` on an element shows its words on hover and on keyboard focus.
 
-<!-- live-example: components/global/tooltip/hint -->
+<!-- render: _examples/tooltip/hint.astro -->
 
-```astro
----
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import copy from "@tangerina-io/forma/assets/icons/copy.svg";
----
-
-<ButtonWrapper marginTop="0">
-  <Button
-    icon={copy}
-    emphasis="secondary"
-    data-tooltip="Copies the license key"
-  >
-    Copy
-  </Button>
-  <Button
-    variant="delete"
-    emphasis="secondary"
-    label="Remove device"
-    data-tooltip="Remove device"
-  />
-</ButtonWrapper>
-```
+<!-- code: _examples/tooltip/hint.astro -->
 
 ### Text cut off
 
 `data-tooltip-overflow` on an element that cuts its text off, such as one with `truncate`, shows the whole text, only
 while it is cut off.
 
-<!-- live-example: components/global/tooltip/overflow -->
+<!-- render: _examples/tooltip/overflow.astro -->
 
-```astro
----
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
----
-
-<Grid xsmall={2} medium={3}>
-  <Paragraph class="truncate" data-tooltip-overflow>
-    Studio workstation in the second room, by the window
-  </Paragraph>
-  <Paragraph class="truncate" data-tooltip-overflow>
-    Render node 04, Linux, rack B
-  </Paragraph>
-  <Paragraph class="truncate" data-tooltip-overflow>Travel laptop</Paragraph>
-</Grid>
-```
+<!-- code: _examples/tooltip/overflow.astro -->
 
 ## Accessibility and behavior
 
@@ -94,7 +44,7 @@ import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro
 ## Guidelines
 
 - Never use the `title` attribute for a tooltip.
-- A hint adds to the element's name, never replaces it: a button drawn as a mark still has its own label.
+- A hint never stands in for the element's name: a button drawn as a mark keeps its own label, and the hint repeats it.
 - Keep a hint to a few words.
 
 View the properties of `Tooltip` in the [Components API Reference](/forma/api-references/components/global/#tooltip).

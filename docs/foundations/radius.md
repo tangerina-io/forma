@@ -12,13 +12,11 @@ The [Styles API Reference](/forma/api-references/styles/radius/) lists every rad
 
 ## Radius
 
-The six radii, from a highlight in a line of text to a round button.
-
-<!-- live-tokens: radius#radius preview=radius -->
+<!-- render: _examples/radius/radius.astro -->
 
 ## Borders and focus
 
 One hairline for every border and a thicker line for the item a set singles out. A control that takes keyboard focus
 shows a ring, drawn a little outside it.
 
-<!-- live-tokens: radius#borders-and-focus preview=border -->
+<!-- render: _examples/radius/borders-and-focus.astro -->

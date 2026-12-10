@@ -1,0 +1,21 @@
+---
+import CallToAction from "@tangerina-io/forma/components/content/CallToAction.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <CallToAction
+    theme="inherit"
+    heading="Questions before you buy?"
+    text="The documentation covers every plan and feature."
+  >
+    <Button element="link" href="/get-started">Read the documentation</Button>
+  </CallToAction>
+  <CallToAction
+    theme="dark"
+    heading="Work as a team"
+    text="Invite members to your projects on the Team plan."
+  >
+    <Button element="link" href="/components">View pricing</Button>
+  </CallToAction>
+</div>

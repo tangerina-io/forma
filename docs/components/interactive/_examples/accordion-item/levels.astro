@@ -1,0 +1,22 @@
+---
+import AccordionItem from "@tangerina-io/forma/components/interactive/AccordionItem.astro";
+import Accordion from "@tangerina-io/forma/components/interactive/Accordion.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-6">
+  <Accordion>
+    <AccordionItem heading="Archived projects" headingTag="h2">
+      <Paragraph
+        >Projects closed more than a year ago, kept read-only.</Paragraph
+      >
+    </AccordionItem>
+  </Accordion>
+  <Accordion>
+    <AccordionItem heading="What is a workspace?">
+      <Paragraph>
+        The place where your projects, files and members live, under one plan.
+      </Paragraph>
+    </AccordionItem>
+  </Accordion>
+</div>

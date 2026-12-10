@@ -16,19 +16,7 @@ import LayerOrder from "@tangerina-io/forma/components/utility/LayerOrder.astro"
 An inline style that names the layers in order: `base`, `patterns`, `components`, `utilities`. A later layer wins over
 an earlier one, so a utility always overrides a component's look.
 
-<!-- example-source: components/utility/layer-order/head -->
-
-```astro
----
-import LayerOrder from "@tangerina-io/forma/components/utility/LayerOrder.astro";
----
-
-<head>
-  <meta charset="utf-8" />
-  <LayerOrder />
-  <link rel="stylesheet" href="/styles/site.css" />
-</head>
-```
+<!-- code: _examples/layer-order/head.astro -->
 
 ## Behavior
 

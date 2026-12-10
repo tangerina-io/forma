@@ -1,0 +1,22 @@
+---
+import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<main id="main">
+  <Section>
+    <ContentWrapper centered={true}>
+      <PageHeader
+        align="center"
+        heading="This page doesn't exist"
+        text="The page you're looking for may have moved, or the link that brought you here might be out of date."
+      />
+      <ButtonWrapper>
+        <Button element="link" href="/components">Back to home</Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+</main>

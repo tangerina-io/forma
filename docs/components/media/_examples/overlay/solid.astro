@@ -1,0 +1,20 @@
+---
+import Overlay from "@tangerina-io/forma/components/media/Overlay.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import Img from "@tangerina-io/forma/components/media/Img.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import sampleImage from "../../../../_examples/sample.jpg";
+---
+
+<Section theme="dark" paddingTop="small" paddingBottom="small">
+  <Img slot="background" src={sampleImage} />
+  <Overlay slot="background" strength={70} />
+  <ContentWrapper centered>
+    <Heading variant="h3" anchor={false}>Text over a picture</Heading>
+    <Paragraph maxWidth={40}>
+      An even tint, here at 70%, keeps every word readable.
+    </Paragraph>
+  </ContentWrapper>
+</Section>

@@ -16,61 +16,14 @@ import BaseHead from "@tangerina-io/forma/components/utility/BaseHead.astro";
 The site's layout writes `BaseHead` first in the `head`, with the site's name and description, and passes on each page's
 own `title` and `description`. `noindexRoutes` lists the site's pages hidden from search.
 
-<!-- example-source: components/utility/base-head/layout -->
-
-```astro
----
-import "@tangerina-io/forma/styles/global.css";
-import BaseHead from "@tangerina-io/forma/components/utility/BaseHead.astro";
-
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const { title, description } = Astro.props;
----
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead
-      siteName="Tangerina Help"
-      siteDescription="Guides and answers for Deformable and your Tangerina account."
-      noindexRoutes={["/search", "/ask"]}
-      title={title}
-      description={description}
-    />
-  </head>
-  <body>
-    <slot />
-  </body>
-</html>
-```
+<!-- code: _examples/base-head/layout.astro -->
 
 ### With a security policy
 
 `hashable` writes the inline layer style and theme script as the exact text of `utils/head.ts`, so a site with a Content
 Security Policy can hash the same text. `canonical` points search engines to the page to index instead.
 
-<!-- example-source: components/utility/base-head/hashable -->
-
-```astro
----
-import BaseHead from "@tangerina-io/forma/components/utility/BaseHead.astro";
----
-
-<head>
-  <BaseHead
-    siteName="Tangerina Account"
-    siteDescription="Your subscriptions, licenses, devices and payments."
-    title="Licenses"
-    type="article"
-    canonical="/licenses"
-    hashable
-  />
-</head>
-```
+<!-- code: _examples/base-head/hashable.astro -->
 
 ## What it writes
 

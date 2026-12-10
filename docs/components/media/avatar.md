@@ -16,44 +16,18 @@ import Avatar from "@tangerina-io/forma/components/media/Avatar.astro";
 With no picture the avatar shows the initials of `name`, or the first letter of `email` when the name is empty.
 `variant` sets the size: `small`, as in a menu button, `large` and `huge`, as on an account page.
 
-<!-- live-example: components/media/avatar/initials -->
+<!-- render: _examples/avatar/initials.astro -->
 
-```astro
----
-import Avatar from "@tangerina-io/forma/components/media/Avatar.astro";
----
-
-<div class="flex-horizontal-wrap align-items-center gap-6">
-  <Avatar name="Ada Lovelace" email="ada@example.com" />
-  <Avatar email="grace@example.com" />
-  <Avatar name="Ada Lovelace" variant="large" />
-  <Avatar name="Ada Lovelace" variant="huge" />
-</div>
-```
+<!-- code: _examples/avatar/initials.astro -->
 
 ### Picture and logo
 
 `image` shows the account's picture. `logo` shows the Tangerina mark in its place, for the company itself, such as the
-author of a support reply.
+author of a reply.
 
-<!-- live-example: components/media/avatar/picture -->
+<!-- render: _examples/avatar/picture.astro -->
 
-```astro
----
-import Avatar from "@tangerina-io/forma/components/media/Avatar.astro";
-import sampleImage from "../assets/sample.jpg";
----
-
-<div class="flex-horizontal-wrap align-items-center gap-6">
-  <Avatar
-    name="Ada Lovelace"
-    image={sampleImage.src}
-    label="Ada Lovelace's picture"
-    variant="large"
-  />
-  <Avatar name="Tangerina" logo label="Tangerina" variant="large" />
-</div>
-```
+<!-- code: _examples/avatar/picture.astro -->
 
 ## Accessibility and behavior
 
@@ -64,6 +38,6 @@ import sampleImage from "../assets/sample.jpg";
 ## Guidelines
 
 - Pass both `name` and `email` when the account has them; the avatar picks what to show.
-- `loading="eager"` only for a picture in the first screen of the page.
+- `loading="lazy"` for avatars in a long list, such as the rows of a table.
 
 View the properties of `Avatar` in the [Components API Reference](/forma/api-references/components/media/#avatar).

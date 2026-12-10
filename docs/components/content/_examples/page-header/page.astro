@@ -1,0 +1,24 @@
+---
+import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Breadcrumbs from "@tangerina-io/forma/components/content/Breadcrumbs.astro";
+---
+
+<main id="main">
+  <Section>
+    <ContentWrapper>
+      <Breadcrumbs
+        items={[
+          { label: "Projects", href: "/components" },
+          { label: "Website redesign", href: "/components" },
+          { label: "Remove member" },
+        ]}
+      />
+      <PageHeader
+        heading="Remove Grace Hopper"
+        text="She loses access to the project at once. The files she added stay in it."
+      />
+    </ContentWrapper>
+  </Section>
+</main>

@@ -1,0 +1,16 @@
+---
+import Select from "@tangerina-io/forma/components/form/Select.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <Select label="Plan" options={["Free", "Pro", "Team"]} value="Free" />
+  <Select
+    label="Role"
+    options={[
+      { value: "member", label: "Member" },
+      { value: "administrator", label: "Administrator" },
+    ]}
+    placeholder="Choose a role…"
+    required
+  />
+</div>

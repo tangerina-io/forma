@@ -168,7 +168,7 @@ A band of the page with its theme, its room above and below and its width.
 - `theme` (`"inherit"`, `"light"`, `"dark"` or `"brand"`): Color theme of element and its children. Default `"inherit"`.
 - `paddingTop` (`"none"`, `"even"`, `"small"`, `"medium"`, `"large"` or `"navoverlap"`): Top padding. Default `"medium"`.
 - `paddingBottom` (`"none"`, `"even"`, `"small"`, `"medium"`, `"large"` or `"navoverlap"`): Bottom padding. Default `"medium"`.
-- `gap` (`"0"`, `"1"`, `"2"`, `"3"`, `"4"`, `"5"`, `"6"`, `"7"`, `"8"`, `"small"`, `"medium"` or `"large"`): Child gap. Default `"8"`.
+- `gap` (`"0"`, `"1"`, `"2"`, `"3"`, `"4"`, `"5"`, `"6"`, `"7"`, `"8"`, `"small"`, `"medium"` or `"large"`): Child gap. Default `"6"`.
 - `align` (`"start"`, `"center"` or `"end"`): Content alignment.
 - `fullHeight` (`boolean`): Fill the viewport height. Default `false`.
 - `containerClass` (`string`): Inner container classes.

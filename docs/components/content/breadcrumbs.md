@@ -16,49 +16,24 @@ import Breadcrumbs from "@tangerina-io/forma/components/content/Breadcrumbs.astr
 Each page above the one shown is a link. The last item is the current page: it takes no `href` and reads a little
 stronger.
 
-<!-- live-example: components/content/breadcrumbs/trail -->
+<!-- render: _examples/breadcrumbs/trail.astro -->
 
-```astro
----
-import Breadcrumbs from "@tangerina-io/forma/components/content/Breadcrumbs.astro";
----
-
-<Breadcrumbs
-  items={[
-    { label: "Licenses", href: "/components" },
-    { label: "Standalone license", href: "/components" },
-    { label: "Devices" },
-  ]}
-/>
-```
+<!-- code: _examples/breadcrumbs/trail.astro -->
 
 ### A long trail
 
 The trail stays on one line and never scrolls the page sideways. When room runs out, the earlier crumbs shrink first,
 down to an arrow and a few letters, so the current page keeps its name the longest. Narrow the window to watch it.
 
-<!-- live-example: components/content/breadcrumbs/long -->
+<!-- render: _examples/breadcrumbs/long.astro -->
 
-```astro
----
-import Breadcrumbs from "@tangerina-io/forma/components/content/Breadcrumbs.astro";
----
-
-<Breadcrumbs
-  items={[
-    { label: "Deformable", href: "/components" },
-    { label: "Blender plugin", href: "/components" },
-    { label: "Materials and breaking", href: "/components" },
-    { label: "Toughness and tetrahedron size" },
-  ]}
-/>
-```
+<!-- code: _examples/breadcrumbs/long.astro -->
 
 ## Guidelines
 
-- Use `Breadcrumbs` on a page that sits inside another, such as a device inside a license, so the reader can go back up
-  in one press.
-- Start at the top page of the area, such as Licenses, not at the home page, and end at the page shown. Write each crumb
+- Use `Breadcrumbs` on a page that sits inside another, such as a project's Remove member page, so the reader can go
+  back up in one press.
+- Start at the top page of the area, such as Projects, not at the home page, and end at the page shown. Write each crumb
   as the title of its page.
 - Leave them off that top page, and off a guide that has a sidebar and `PageSequence` to move between pages.
 

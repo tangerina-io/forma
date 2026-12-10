@@ -1,0 +1,25 @@
+---
+import Card from "@tangerina-io/forma/components/item/Card.astro";
+import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
+import sampleImage from "../../../../_examples/sample.jpg";
+---
+
+<Grid medium={2}>
+  <Card
+    variant="cover"
+    image={sampleImage}
+    eyebrow="Guide"
+    heading="Set up a project"
+    text="Create a project, add its files and invite its members."
+    buttonLabel="Read the guide"
+    buttonHref="/components"
+  />
+  <Card
+    variant="stacked"
+    image={sampleImage}
+    heading="Share a file"
+    text="Send a member a link to any file of a project."
+    buttonLabel="Read"
+    buttonHref="/components"
+  />
+</Grid>

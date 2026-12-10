@@ -17,41 +17,13 @@ Each step has an icon, its number, a title and a short text, and a line joins th
 side by side; on a narrow one they stack, the line running down. The last step's icon takes the headings' accent, as the
 goal.
 
-<!-- live-example: components/content/steps-timeline/steps -->
+<!-- render: _examples/steps-timeline/steps.astro -->
 
-```astro
----
-import StepsTimeline from "@tangerina-io/forma/components/content/StepsTimeline.astro";
-import download from "@tangerina-io/forma/assets/icons/download.svg";
-import puzzle from "@tangerina-io/forma/assets/icons/puzzle.svg";
-import deformable from "@tangerina-io/forma/assets/icons/deformable.svg";
----
-
-<StepsTimeline
-  headingTag="h4"
-  steps={[
-    {
-      icon: download,
-      heading: "Download",
-      text: "Get the plugin for your version of Blender or Maya.",
-    },
-    {
-      icon: puzzle,
-      heading: "Install",
-      text: "Add it from the preferences, then restart.",
-    },
-    {
-      icon: deformable,
-      heading: "Simulate",
-      text: "Press <strong>Play</strong> and watch the object bend.",
-    },
-  ]}
-/>
-```
+<!-- code: _examples/steps-timeline/steps.astro -->
 
 ## Guidelines
 
-- Use `StepsTimeline` for three or four steps a reader takes in order, such as getting started with a product.
+- Use `StepsTimeline` for three to five steps a reader takes in order, such as getting started with a product.
 - For a longer procedure with code or pictures, write a numbered list in a `RichText` instead.
 - Title each step with a verb. `stepLabel` changes the word before the number, for a site in another language.
 

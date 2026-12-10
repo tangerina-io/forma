@@ -1,0 +1,18 @@
+---
+import Icon from "@tangerina-io/forma/components/media/Icon.astro";
+import arrowUpRight from "@tangerina-io/forma/assets/icons/arrow-up-right.svg";
+---
+
+<nav aria-label="Workspace">
+  <ul class="flex-horizontal-wrap gap-4">
+    <li>
+      <a class="faded-link" href="/projects" aria-current="page">Projects</a>
+    </li>
+    <li><a class="faded-link" href="/members">Members</a></li>
+    <li>
+      <a class="faded-link" href="https://example.com/help"
+        >Help<Icon src={arrowUpRight} variant="inline" /></a
+      >
+    </li>
+  </ul>
+</nav>

@@ -1,0 +1,50 @@
+---
+import Pager from "@tangerina-io/forma/components/interactive/Pager.astro";
+import RichText from "@tangerina-io/forma/components/typography/RichText.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5" id="invoice-pages">
+  <RichText anchors={false}>
+    <ul>
+      <li>invoice-2026-11.pdf</li>
+      <li>invoice-2026-10.pdf</li>
+      <li>invoice-2026-09.pdf</li>
+      <li>invoice-2026-08.pdf</li>
+      <li>invoice-2026-07.pdf</li>
+    </ul>
+  </RichText>
+  <Pager previousLabel="Newer invoices" nextLabel="Older invoices" live />
+</div>
+
+<script>
+  const root = document.getElementById("invoice-pages");
+  const items = [...(root?.querySelectorAll("li") ?? [])];
+  const range = root?.querySelector(".pager_range");
+  const previous = root?.querySelector<HTMLButtonElement>(
+    '[data-pager="previous"]',
+  );
+  const next = root?.querySelector<HTMLButtonElement>('[data-pager="next"]');
+  const size = 2;
+  let start = 0;
+
+  const show = () => {
+    items.forEach((item, index) => {
+      item.hidden = index < start || index >= start + size;
+    });
+    const end = Math.min(start + size, items.length);
+    if (range)
+      range.textContent = `${start + 1}–${end} of ${items.length} invoices`;
+    if (previous) previous.disabled = start === 0;
+    if (next) next.disabled = end === items.length;
+  };
+
+  previous?.addEventListener("click", () => {
+    start = Math.max(0, start - size);
+    show();
+  });
+  next?.addEventListener("click", () => {
+    start += size;
+    show();
+  });
+  show();
+</script>

@@ -13,108 +13,31 @@ import Card from "@tangerina-io/forma/components/item/Card.astro";
 
 ### Default
 
-An icon, a title, a line of text and a button, on a filled box. The icon takes the color around it, or the headings'
-accent with `iconColor="accent"` for the card that leads a set.
+An icon, a title, a line of text and a button, on a filled box. The icon takes the color around it; `iconColor` sets
+it to the text color or the headings' accent. `iconSize="huge"` draws a product icon larger, as its tile holds fine
+detail.
 
-<!-- live-example: components/item/card/default -->
+<!-- render: _examples/card/default.astro -->
 
-```astro
----
-import Card from "@tangerina-io/forma/components/item/Card.astro";
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
-import deformable from "@tangerina-io/forma/assets/icons/deformable.svg";
-import puzzle from "@tangerina-io/forma/assets/icons/puzzle.svg";
----
-
-<Grid medium={2}>
-  <Card
-    icon={deformable}
-    iconColor="accent"
-    heading="Engine"
-    text="A simulation engine built on the finite element method. Objects bend, dent and break."
-    buttonLabel="View features"
-    buttonHref="/components"
-  />
-  <Card
-    icon={puzzle}
-    heading="Plugins"
-    text="The engine in Blender and Maya, with their own nodes, menus and tools."
-    buttonLabel="Download"
-    buttonHref="/components"
-  />
-</Grid>
-```
+<!-- code: _examples/card/default.astro -->
 
 ### Compact and themed
 
-A compact card sets its parts closer, for a small grid, and its button is the primary one. `theme` draws a card in
-another theme, such as `invert` for one that stands out of its set.
+A compact card sets its parts closer, for a narrow column, and its button is the primary one. `theme` draws a card in
+another theme, such as `brand` for a lone card that offers a plan beside an article.
 
-<!-- live-example: components/item/card/compact -->
+<!-- render: _examples/card/compact.astro -->
 
-```astro
----
-import Card from "@tangerina-io/forma/components/item/Card.astro";
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
-import packageIcon from "@tangerina-io/forma/assets/icons/package.svg";
----
-
-<Grid medium={2}>
-  <Card
-    variant="compact"
-    icon={packageIcon}
-    iconColor="text"
-    eyebrow="SDKs"
-    heading="C, Rust and Python"
-    text="Build the engine into your own tools."
-    buttonLabel="View the SDKs"
-    buttonHref="/components"
-  />
-  <Card
-    theme="invert"
-    heading="Application license"
-    text="Ship the engine inside your own app."
-    buttonLabel="View pricing"
-    buttonHref="/components"
-  />
-</Grid>
-```
+<!-- code: _examples/card/compact.astro -->
 
 ### With a picture
 
 A `cover` card lays its words over the picture; a `stacked` card sets them under it, with no box around, and closes with
-a link. The link is not underlined: it covers the card, so the whole card is the target. It ends in a chevron, and the
-picture zooms under the pointer.
+a link that ends in a chevron. The picture zooms under the pointer.
 
-<!-- live-example: components/item/card/pictures -->
+<!-- render: _examples/card/pictures.astro -->
 
-```astro
----
-import Card from "@tangerina-io/forma/components/item/Card.astro";
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
-import sampleImage from "../assets/sample.jpg";
----
-
-<Grid medium={2}>
-  <Card
-    variant="cover"
-    image={sampleImage}
-    eyebrow="Tutorial"
-    heading="Break a chair"
-    text="A steel ball, a wooden chair and one press of Play."
-    buttonLabel="Read the tutorial"
-    buttonHref="/components"
-  />
-  <Card
-    variant="stacked"
-    image={sampleImage}
-    heading="Bake to disk"
-    text="Keep a long simulation and play it back at once."
-    buttonLabel="Read more"
-    buttonHref="/components"
-  />
-</Grid>
-```
+<!-- code: _examples/card/pictures.astro -->
 
 ## Guidelines
 

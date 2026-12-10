@@ -38,6 +38,7 @@ type Base = HTMLAttributes<"div"> & {
 };
 
 type IconColor = "inherit" | "text" | "accent";
+type IconSize = "default" | "huge";
 
 type Props = Base &
   (
@@ -47,6 +48,8 @@ type Props = Base &
         icon?: SvgComponent;
         /** Icon color: the color around it, the text color for a quieter card, or the headings' accent to lead with. */
         iconColor?: IconColor;
+        /** Icon size: `huge` for a product icon, whose tile holds fine detail. */
+        iconSize?: IconSize;
         image?: never;
         imageAlt?: never;
       }
@@ -54,6 +57,7 @@ type Props = Base &
         variant: "cover";
         icon?: never;
         iconColor?: never;
+        iconSize?: never;
         /** Image source. */
         image?: ImageSource;
         /** Image alt text. Omit for decorative images. */
@@ -65,6 +69,7 @@ type Props = Base &
         theme?: never;
         icon?: never;
         iconColor?: never;
+        iconSize?: never;
         /** Image source. */
         image?: ImageSource;
         /** Image alt text. Omit for decorative images. */
@@ -75,6 +80,7 @@ type Props = Base &
 type AllProps = Base & {
   icon?: SvgComponent;
   iconColor?: IconColor;
+  iconSize?: IconSize;
   image?: ImageSource;
   imageAlt?: string;
 };
@@ -93,6 +99,7 @@ const {
   markup = true,
   icon,
   iconColor = "inherit",
+  iconSize = "default",
   image,
   imageAlt,
   class: className,
@@ -162,7 +169,12 @@ if (import.meta.env.DEV && render) {
       {hasContent && (
         <div class="card_content margin-trim">
           {hasIcon && (
-            <Icon src={icon} variant={compact ? "medium" : "large"} />
+            <Icon
+              src={icon}
+              variant={
+                iconSize === "huge" ? "huge" : compact ? "medium" : "large"
+              }
+            />
           )}
           <Eyebrow>
             {markup ? <Fragment set:html={eyebrow} /> : eyebrow}

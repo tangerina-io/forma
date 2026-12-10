@@ -38,7 +38,7 @@
     ".agents/skills"
   ],
   "scripts": {
-    "check": "astro check",
+    "check": "node scripts/page-markers.ts && astro check",
     "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "api-references": "node scripts/api-references.ts",
     "check-api-references": "node scripts/api-references.ts --check",

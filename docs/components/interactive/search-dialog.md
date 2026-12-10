@@ -16,139 +16,35 @@ import SearchDialog from "@tangerina-io/forma/components/interactive/SearchDialo
 The default trigger fits a nav bar. `scope` shows what the search keeps to, such as a product's version, as a chip in
 the field that the reader can remove.
 
-<!-- live-example: components/interactive/search-dialog/compact -->
+<!-- render: _examples/search-dialog/compact.astro -->
 
-```astro
----
-import SearchDialog from "@tangerina-io/forma/components/interactive/SearchDialog.astro";
----
-
-<div class="flex-horizontal-nowrap justify-content-end">
-  <SearchDialog href="/components" scope="Deformable v0.9" />
-</div>
-```
+<!-- code: _examples/search-dialog/compact.astro -->
 
 ### Large, with an action
 
 The `large` trigger leads a page. `action` adds a row above the results that takes the words elsewhere, such as Ask, to
 `actionHref` with the words as `q`.
 
-<!-- live-example: components/interactive/search-dialog/large -->
+<!-- render: _examples/search-dialog/large.astro -->
 
-```astro
----
-import SearchDialog from "@tangerina-io/forma/components/interactive/SearchDialog.astro";
-import message from "@tangerina-io/forma/assets/icons/message-circle.svg";
----
-
-<SearchDialog
-  href="/components"
-  label="Search or ask"
-  action="Ask"
-  actionHref="/get-started"
-  actionIcon={message}
-  variant="large"
-/>
-```
+<!-- code: _examples/search-dialog/large.astro -->
 
 ### Icon only
 
 The `icon-only` trigger is a search button for a phone's top bar. Its `label` is its accessible name.
 
-<!-- live-example: components/interactive/search-dialog/icon-only -->
+<!-- render: _examples/search-dialog/icon-only.astro -->
 
-```astro
----
-import SearchDialog from "@tangerina-io/forma/components/interactive/SearchDialog.astro";
----
-
-<div class="flex-horizontal-nowrap justify-content-end">
-  <SearchDialog
-    href="/components"
-    label="Search components"
-    variant="icon-only"
-  />
-</div>
-```
+<!-- code: _examples/search-dialog/icon-only.astro -->
 
 ### Answering a search
 
 The dialog has no search engine of its own. For each search it sends `SEARCH_EVENT` from `utils/search-dialog.ts` on its
 root; the page's script answers through `respond` with the results to list. Try "card" or "color".
 
-<!-- live-example: components/interactive/search-dialog/results -->
+<!-- render: _examples/search-dialog/results.astro -->
 
-```astro
----
-import SearchDialog from "@tangerina-io/forma/components/interactive/SearchDialog.astro";
----
-
-<SearchDialog
-  id="component-search"
-  href="/components"
-  label="Search components"
-  variant="large"
-  maxLength={100}
-/>
-
-<script>
-  import {
-    SEARCH_EVENT,
-    type SearchRequest,
-  } from "@tangerina-io/forma/utils/search-dialog.ts";
-  import type { Result } from "@tangerina-io/forma/utils/result-list.ts";
-
-  const pages: Result[] = [
-    {
-      href: "/components/interactive/button",
-      place: ["Components", "Interactive"],
-      title: ["Button"],
-      excerpt: "A button or a link drawn as one.",
-    },
-    {
-      href: "/components/form/input",
-      place: ["Components", "Form"],
-      title: ["Input"],
-      excerpt: "A one-line field with its label.",
-    },
-    {
-      href: "/components/item/card",
-      place: ["Components", "Item"],
-      title: ["Card"],
-      excerpt: "A box of words, a picture or an icon, and a link.",
-    },
-    {
-      href: "/foundations/color",
-      place: ["Foundations"],
-      title: ["Color"],
-      excerpt: "The colors of each theme, as tokens.",
-    },
-    {
-      href: "/icons",
-      place: ["Foundations"],
-      title: ["Icons"],
-      excerpt: "Every icon the package ships.",
-    },
-  ];
-
-  document
-    .getElementById("component-search")
-    ?.addEventListener(SEARCH_EVENT, (event) => {
-      const { query, respond } = (event as CustomEvent<SearchRequest>).detail;
-      const words = query.toLowerCase();
-      const results = pages.filter((page) =>
-        page.title.join(" ").toLowerCase().includes(words),
-      );
-      respond({
-        found: Promise.resolve({
-          results,
-          total: results.length,
-          status: results.length === 0 ? `No pages match “${query}”.` : "",
-        }),
-      });
-    });
-</script>
-```
+<!-- code: _examples/search-dialog/results.astro -->
 
 ## Guidelines
 

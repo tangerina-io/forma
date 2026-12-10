@@ -1,0 +1,18 @@
+---
+import UserMenu from "@tangerina-io/forma/components/global/UserMenu.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import user from "@tangerina-io/forma/assets/icons/user.svg";
+import keyRound from "@tangerina-io/forma/assets/icons/key-round.svg";
+---
+
+<ButtonWrapper marginTop="0" class="justify-content-end">
+  <UserMenu
+    name="Ada Lovelace"
+    email="ada@example.com"
+    links={[
+      { label: "Manage account", href: "/get-started", icon: user },
+      { label: "API keys", href: "/components", icon: keyRound },
+    ]}
+    signOutHref="/get-started"
+  />
+</ButtonWrapper>

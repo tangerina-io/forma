@@ -27,7 +27,7 @@ a first page.
 
 ```sh
 make install               # installs the exact dependencies of package-lock.json
-make check                 # type-checks the components, the examples and the scripts' readers
+make check                 # checks the pages' markers, type-checks the components, the examples and the scripts' readers
 make test                  # runs the tests, each a .test.ts beside the file it tests
 make api-references        # writes docs/api-references from the components' and the stylesheets' source
 make check-api-references  # fails when docs/api-references differs from what make api-references writes
@@ -43,25 +43,25 @@ together", below).
 
 ## What the repository holds
 
-| Folder              | What it is                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `src/styles/`       | `global.css`, the one stylesheet a site imports, and the files it loads: tokens, patterns, utilities.        |
-| `src/components/`   | The shared components, in the same folders as the sites': `form`, `global`, `interactive`, `item`, ...       |
-| `src/assets/icons/` | Every UI icon and the brand marks (`tangerina.svg`, `deformable.svg`, `forma.svg`), each on a 24 × 24 frame. |
-| `src/assets/fonts/` | `inter-variable.woff2`.                                                                                      |
-| `src/utils/`        | The helpers the components need, which the sites may use too (`busy.ts`, `slots.ts`, `slug.ts`, ...).        |
-| `src/consts.ts`     | Values the package's own components share, such as the theme cookie. Not exported: sites keep theirs.        |
-| `src/fonts.mjs`     | The `fonts` setting of a site's `astro.config.mjs`.                                                          |
-| `docs/`             | The documentation, Markdown that the Help site reads ("Documentation", below).                               |
-| `examples/`         | The examples the documentation shows, one `.astro` file each, and their sample media.                        |
-| `scripts/`          | The API reference generator, the release scripts and the brand build, with their tests.                      |
+| Folder                      | What it is                                                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `src/styles/`               | `global.css`, the one stylesheet a site imports, and the files it loads: tokens, patterns, utilities.                       |
+| `src/components/`           | The shared components, in the same folders as the sites': `form`, `global`, `interactive`, `item`, ...                      |
+| `src/assets/icons/`         | Every UI icon and the brand marks (`tangerina.svg`, `deformable.svg`, `forma.svg`), each on a 24 × 24 frame.                |
+| `src/assets/product-icons/` | The product icons (`deformable.svg`, `forma.svg`): a brand mark on a colored tile, in their own colors, on a 24 × 24 frame. |
+| `src/assets/fonts/`         | `inter-variable.woff2`.                                                                                                     |
+| `src/utils/`                | The helpers the components need, which the sites may use too (`busy.ts`, `slots.ts`, `slug.ts`, ...).                       |
+| `src/consts.ts`             | Values the package's own components share, such as the theme cookie. Not exported: sites keep theirs.                       |
+| `src/fonts.mjs`             | The `fonts` setting of a site's `astro.config.mjs`.                                                                         |
+| `docs/`                     | The documentation, Markdown that the Help site reads, and its examples ("Documentation", below).                            |
+| `scripts/`                  | The API reference generator, the release scripts and the brand build, with their tests.                                     |
 
 A component that only one site uses stays in that site, such as the Account site's tables or the Help site's
 documentation pages. A value that differs by site, such as its name or its footer links, is a property or a slot of the
 component that shows it.
 
 The package ships its source (`.astro`, `.ts`, `.css` and `.svg` files) under `src/`, with no build step before
-publishing. `files` in `package.json` leaves out the tests, `docs/`, `examples/` and `scripts/`. It keeps `LUMOS.md`
+publishing. `files` in `package.json` leaves out the tests, `docs/` and `scripts/`. It keeps `LUMOS.md`
 and `.agents/skills/`, so each site's `forma` skill can read them from `node_modules`.
 
 ## Documentation
@@ -84,9 +84,9 @@ Help builds the changelog from the releases, so `docs/` has none.
 
 ### Pages
 
-- A page at `<path>.md` is served at `/forma/latest/<path>/`. Each page starts with front matter: `title`,
-  `description` (one sentence, shown as the lead) and `order` (its place in its folder). Help renders the title as the
-  H1, so the body starts at `##`.
+- A page at `<path>.md` is served at `/forma/latest/<path>/`. Every page is plain Markdown. Each page starts with
+  front matter: `title`, `description` (one sentence, shown as the lead) and `order` (its place in its folder). Help
+  renders the title as the H1, so the body starts at `##`.
 - A page may also set `source`, the file it documents as a path from the repository's root, such as
   `source: src/components/interactive/Button.astro`. Help then shows a View source link under the lead, which opens
   the file at the release's tag.
@@ -98,49 +98,62 @@ Help builds the changelog from the releases, so `docs/` has none.
 
 ### Examples
 
-Each example is an `.astro` file in `examples/`, built only from this package's components and styles, at the path
-of the page that shows it: `examples/components/interactive/button/emphasis.astro` for
-`docs/components/interactive/button.md`, `examples/foundations/links/link-card.astro` for `docs/foundations/links.md`.
-The sample media are in `examples/preview/`. They import the package by relative path, and `make check` type-checks
-them.
+Each example is an `.astro` file beside the page that shows it, in the `_examples/` folder of the page's folder, under
+the page's file name: `docs/components/interactive/_examples/button/emphasis.astro` for
+`docs/components/interactive/button.md`. It is a whole file as a site writes it, built only from this package's
+components and styles, and imports the package by its name, `@tangerina-io/forma/...`. The files the examples share
+are in `docs/_examples/` and imported by relative path: the sample media, `sample.jpg` and `sample.mp4`, and the
+token tables, `TokenTable.astro`, which the token previews of the Foundations pages import, with `TokenRows.astro` and
+`ThemeTokenTable.astro`. `make check` type-checks every example. Help shows its text byte for byte, so run
+`make format` after changing one.
 
-A page shows each example as a heading, its explanation, a placeholder comment that names the file under `examples/`
-without `.astro`, and the code a site writes, with imports from `@tangerina-io/forma/...` and the sample media from
-the site's own `../assets/`. The Help site draws the live example in place of the placeholder, in a frame a reader can
-use:
-
-```md
-<!-- live-example: components/interactive/button/emphasis -->
-<!-- live-example: components/media/overlay/solid variant=full -->
-<!-- live-frame: components/global/footer/default height=41 layoutWidth=64 narrowHeight=54 -->
-<!-- example-source: components/utility/theme-restore/head -->
-```
-
-`variant=full` lets the example reach the frame's edges, as a wide section does. `example-source` names the file of code
-that is not a page's content, such as a page's head: Help draws nothing for it. `live-frame` is a whole-page example,
-drawn in a frame `height` rem high; `layoutWidth` lays the page out that many rem wide and draws it smaller to fit, and
-`narrowHeight` is its height below 48rem. The Foundations pages mark each token preview the same way, by the section of
-the Styles API Reference it draws and the kind of preview:
+A page shows each example as a heading, its explanation and its markers, HTML comments each alone in its paragraph that
+name the file by its path from the page's folder. At a `render` marker, the Help site draws the example in a frame
+a reader can use; at a `code` marker, it shows the file's code. An example with its code under it takes both, the
+`render` marker first. The markers below come from several pages, each on its own page:
 
 ```md
-<!-- live-tokens: color#swatches preview=color -->
+<!-- render: _examples/button/emphasis.astro -->
+
+<!-- code: _examples/button/emphasis.astro -->
+
+<!-- render: _examples/overlay/solid.astro variant=full -->
+
+<!-- render: _examples/footer/default.astro height=41 layoutWidth=64 narrowHeight=54 -->
+
+<!-- code: _examples/theme-restore/head.astro -->
 ```
 
-`make test` fails when a placeholder names a file or a section that is not there or a file outside its page's path,
-when a file of `examples/` has no placeholder, or when the code under an example differs from its file. A page that
-shows another page's example gets its own copy.
+- `variant=full` lets a `render` example reach the frame's edges, as a wide section does. `height=41` makes it a whole
+  page, drawn in a frame that many rem high; `layoutWidth=64` lays the page out that many rem wide and draws it smaller
+  to fit, and `narrowHeight=54` is its height below 48rem. These options tell how the frame shows the example, so a
+  `code` marker takes none.
+- A `code` marker alone names code that is not a page's content, such as a page's head.
+- A token preview on a Foundations page is an example with a `render` marker and no `code` marker, a file named by the
+  section's anchor (by the anchor and the kind when the page draws the section twice) that holds one `TokenTable`. It
+  draws a section of the Styles API Reference, named `<page>#<section>`, as one kind of preview:
+  `<TokenTable section="color#swatches" preview="color" />` in `docs/foundations/_examples/color/swatches.astro`.
 
-`make examples` (`scripts/examples-build.ts`) builds every example a `live-example` or `live-frame` placeholder names
-into a static page of its own, in `dist/examples/`: `components/interactive/button/emphasis/index.html`, with the
-scripts, styles, font and media in `_astro/`. It also builds a page per token preview the documentation asks for,
-`tokens/<page>/<section>/<kind>/`, which draws the tokens of that section of the Styles API Reference (`tokenPreviews`
-in `scripts/style-reference.ts`) with a swatch, a bar, a corner, a moving dot or a line of text per row. The routes are
-in `scripts/example-pages/`, and the package's `ExamplePage` draws each page, so another product's documentation can
-draw its examples the same way. Each follows the theme of the page that frames it, and a sample tells its frame the
-height it needs, more while a menu or a dialog over it is open. The pages link their files under `/__examples__/`, which
-Help replaces with the address it serves them at, such as `/forma/latest/_examples/`. Help runs the same script for its
-local pages, and the release workflow packs the pages into the docs bundle, so each version draws its examples with its
-own Forma.
+`scripts/page-markers.ts` reads the markers for `make examples`, `make check`, `make test` and the docs bundle. It fails
+with the page and the line on a marker it does not know or that is not written as above, on an option a marker does not
+take, on a file that is not there or not in the page's own `_examples/<page file name>/` folder and on a file two
+markers of one kind name. It also fails on a file of an `_examples/` folder that no marker names, but those of
+`docs/_examples/` itself. A page that shows another page's example gets its own copy.
+
+`make examples` (`scripts/examples-build.ts`) builds every `render` example into a static page of its own, in
+`dist/examples/`, at the same path as its file inside `docs/`, without `.astro`: the page of
+`components/interactive/_examples/button/emphasis.astro` is `components/interactive/_examples/button/emphasis/index.html`,
+with the scripts, styles, font and media of every page in `_astro/`. A `TokenTable` draws the tokens of its section as
+the Styles API Reference groups them (`tokenPreviews` in `scripts/style-reference.ts`, which the build hands it as
+`virtual:token-previews`), with a swatch, a bar, a corner, a moving dot or a line of text per row; a section or a kind
+with nothing to draw stops the build, naming the example's file. The route is in `scripts/example-pages/`, and the
+package's `ExamplePage` draws each page, so another product's documentation can draw its examples the same way. Each
+follows the theme of the page that frames it, and a sample tells its frame the height it needs, more while a menu or a
+dialog over it is open. The pages link their files under `/__examples__/`, which Help replaces with the address of the
+documentation version it serves them under, such as `/forma/latest/`. Help runs the same script for its local pages, and
+the release workflow packs the pages with `docs/` into the docs bundle, so each version draws its examples with its own
+Forma. The code under an example is its file's text, which Help reads beside the built page: the bundle holds `docs/` as
+it is, sources included, and the built pages lay over it at the same paths.
 
 ### API references
 
@@ -265,7 +278,7 @@ The release workflow reads `X.Y.Z` from the tag and stops when it is not three n
 2. Skips npm when npm already has that version. Otherwise it runs `npm run check` and `make examples`, so a package
    that does not type-check or whose examples do not build is never published, writes `X.Y.Z` into `package.json`
    (inside CI only) and runs `npm publish --provenance --access public`.
-3. Builds the example pages (`make examples`), packs `docs/` and them, under `_examples/`, into `docs.tar.gz`
+3. Builds the example pages (`make examples`), packs `docs/` and them, each beside its source, into `docs.tar.gz`
    (`scripts/docs-bundle.ts --examples`) and uploads it to the assets bucket under
    `forma/releases/vX.Y.Z/`, with the notes of the GitHub Release as `changelog.md`. It then adds the version to
    `forma/releases/releases.json` (`scripts/update-releases.ts`), which it writes last, so a version it lists is fully
@@ -303,18 +316,21 @@ Build the site, check it, and commit `package.json` and `package-lock.json`. The
 
 ## Brand files
 
-The website's Brand page offers a logo and a symbol of Tangerina and of each product, black and white, as SVG and PNG,
-and all of them in one zip. `scripts/brand.ts` builds them from the brand marks in `src/assets/icons/` and the Inter of
-`src/assets/fonts/`, with the geometry of `src/components/global/Logo.astro`, and draws each name as outlines, so the
-files need no font. The release workflow uploads them to the assets bucket:
+The website's Brand page offers a logo and a symbol of Tangerina and of each product, as SVG and PNG, and all of them in
+one zip. A logo is black or white. A product's symbol is its product icon, in its own colors; Tangerina's symbol is its
+mark, black or white. `scripts/brand.ts` builds them from the product icons in `src/assets/product-icons/`, the brand
+marks in `src/assets/icons/` and the Inter of `src/assets/fonts/`, with the geometry of
+`src/components/global/Logo.astro`, and draws each name as outlines, so the files need no font. The release workflow
+uploads them to the assets bucket:
 
-| Key in the bucket                                           | What it is                                           |
-| ----------------------------------------------------------- | ---------------------------------------------------- |
-| `forma/brand/<brand>-logo-black.svg`, `-logo-white.svg`     | The symbol and the name, cut to the drawing's edges. |
-| `forma/brand/<brand>-symbol-black.svg`, `-symbol-white.svg` | The symbol on its 24 × 24 frame.                     |
-| `forma/brand/<brand>-logo-black.png`, `-logo-white.png`     | The logos, 400 px tall.                              |
-| `forma/brand/<brand>-symbol-black.png`, `-symbol-white.png` | The symbols, 1024 px square.                         |
-| `forma/brand/tangerina-brand.zip`                           | Every SVG and PNG.                                   |
+| Key in the bucket                                                                 | What it is                                                 |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `forma/brand/<brand>-logo-black.svg`, `-logo-white.svg`                           | The symbol and the name, cut to the drawing's edges.       |
+| `forma/brand/<brand>-symbol-black.svg`, `-symbol-white.svg`                       | A brand mark without a product icon, on its 24 × 24 frame. |
+| `forma/brand/<brand>-symbol.svg`                                                  | A product icon, in its own colors, on its 24 × 24 frame.   |
+| `forma/brand/<brand>-logo-black.png`, `-logo-white.png`                           | The logos, 400 px tall.                                    |
+| `forma/brand/<brand>-symbol-black.png`, `-symbol-white.png`, `<brand>-symbol.png` | The symbols, 1024 px square.                               |
+| `forma/brand/tangerina-brand.zip`                                                 | Every SVG and PNG.                                         |
 
 They are served at `https://assets.tangerina.io/forma/brand/<file>` with `Content-Disposition: attachment`, so each
 link downloads its file, and an hour of cache, since each release overwrites the same names. Only the newest release
@@ -330,16 +346,18 @@ python3 -m http.server 8001 --directory build/brand
 BRAND_FILES_URL=http://localhost:8001 npm run dev
 ```
 
-The files stay the same byte for byte while the brand marks, the font and the geometry do not change. A change to
-`Logo.astro` changes `scripts/brand.ts` with it.
+The files stay the same byte for byte while the product icons, the brand marks, the font and the geometry do not
+change. A change to `Logo.astro` changes `scripts/brand.ts` with it.
 
 To add a product's brand:
 
-1. Add its mark as `src/assets/icons/<slug>.svg` on the 24 × 24 frame.
+1. Add its mark as `src/assets/icons/<slug>.svg` on the 24 × 24 frame, and its product icon, the same mark on its
+   colored tile, as `src/assets/product-icons/<slug>.svg`. `make test` checks that the product icon draws the mark.
 2. Add `["<slug>", "<Name>"]` to `BRANDS` in `scripts/brand.ts`, after Tangerina, in product order.
 3. Run `make brand` and look at the files.
-4. Release a minor version: the release uploads the product's 8 files and a new zip.
-5. Then add the brand to the website's Brand page. Release first, so the page never links to a file that is not there.
+4. Release a minor version: the release uploads the product's 6 files and a new zip.
+5. Then add the brand to the website's Brand page, with `coloredSymbol`. Release first, so the page never links to a
+   file that is not there.
 
 ## License
 

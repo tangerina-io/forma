@@ -1,0 +1,21 @@
+---
+import Notice from "@tangerina-io/forma/components/content/Notice.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <ButtonWrapper marginTop="0">
+    <Button emphasis="secondary" id="send-test-email">Send a test email</Button>
+  </ButtonWrapper>
+  <Notice tone="info" id="test-email-notice" keepEmpty hidden />
+</div>
+
+<script>
+  const notice = document.getElementById("test-email-notice");
+  document.getElementById("send-test-email")?.addEventListener("click", () => {
+    if (!notice) return;
+    notice.textContent = "We sent a test email to ada@example.com.";
+    notice.hidden = false;
+  });
+</script>

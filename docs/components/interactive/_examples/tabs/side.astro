@@ -1,0 +1,25 @@
+---
+import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
+import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+---
+
+<Tabs id="roles" variant="side">
+  <TabLink slot="links">Owner</TabLink>
+  <TabLink slot="links" selected>Editor</TabLink>
+  <TabLink slot="links">Viewer</TabLink>
+  <ContentWrapper>
+    <Heading tag="h4" variant="h5" anchor={false}>Owner</Heading>
+    <Paragraph>Manages the members, the plan and the invoices.</Paragraph>
+  </ContentWrapper>
+  <ContentWrapper>
+    <Heading tag="h4" variant="h5" anchor={false}>Editor</Heading>
+    <Paragraph>Adds, changes and removes files.</Paragraph>
+  </ContentWrapper>
+  <ContentWrapper>
+    <Heading tag="h4" variant="h5" anchor={false}>Viewer</Heading>
+    <Paragraph>Reads files and leaves comments.</Paragraph>
+  </ContentWrapper>
+</Tabs>

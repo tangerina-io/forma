@@ -16,122 +16,36 @@ import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro"
 The `heading` is the page's `h1` and the `text` its lead, in full color. Breadcrumbs over it keep the title's space
 above; first in its column, the header has none.
 
-<!-- live-frame: components/content/page-header/page height=22 -->
+<!-- render: _examples/page-header/page.astro height=22 narrowHeight=24 -->
 
-```astro
----
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Breadcrumbs from "@tangerina-io/forma/components/content/Breadcrumbs.astro";
-import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro";
----
-
-<main id="main">
-  <Section>
-    <ContentWrapper>
-      <Breadcrumbs
-        items={[
-          { label: "Subscriptions", href: "/components" },
-          { label: "Deformable" },
-        ]}
-      />
-      <PageHeader
-        heading="Deformable"
-        text="Monthly plan for Blender and Maya, on up to 3 devices. Renews on 4 January 2027."
-      />
-    </ContentWrapper>
-  </Section>
-</main>
-```
+<!-- code: _examples/page-header/page.astro -->
 
 ### The first page of a site
 
-`variant="large"` sets a larger title, for the page a site opens on.
+`variant="large"` sets a larger title, for the page a site opens on, or the first page of an area such as
+Administration.
 
-<!-- live-frame: components/content/page-header/large height=22 -->
+<!-- render: _examples/page-header/large.astro height=22 -->
 
-```astro
----
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro";
----
-
-<main id="main">
-  <Section>
-    <ContentWrapper>
-      <PageHeader
-        variant="large"
-        heading="Account"
-        text="Manage your subscriptions, licenses and account, and ask us for support."
-      />
-    </ContentWrapper>
-  </Section>
-</main>
-```
+<!-- code: _examples/page-header/large.astro -->
 
 ### An error page
 
 `align="center"` centers the header and keeps its title to a short block. Around it, a centered `ContentWrapper` centers
 the buttons too.
 
-<!-- live-frame: components/content/page-header/centered height=22 narrowHeight=24 -->
+<!-- render: _examples/page-header/centered.astro height=22 narrowHeight=24 -->
 
-```astro
----
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<main id="main">
-  <Section>
-    <ContentWrapper centered={true}>
-      <PageHeader
-        align="center"
-        heading="This page doesn't exist"
-        text="The page you're looking for may have moved, or the link that brought you here might be out of date."
-      />
-      <ButtonWrapper>
-        <Button element="link" href="/components">Back to Account</Button>
-      </ButtonWrapper>
-    </ContentWrapper>
-  </Section>
-</main>
-```
+<!-- code: _examples/page-header/centered.astro -->
 
 ### A title or a sentence with markup
 
 The default slot takes the place of `heading` for a title that holds a `Spinner`, and the `text` slot the place of
 `text` for a sentence that holds a link.
 
-<!-- live-frame: components/content/page-header/markup height=22 -->
+<!-- render: _examples/page-header/markup.astro height=22 -->
 
-```astro
----
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro";
-import Spinner from "@tangerina-io/forma/components/media/Spinner.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
----
-
-<main id="main">
-  <Section>
-    <ContentWrapper>
-      <PageHeader>
-        <Spinner /> Payment received
-        <Fragment slot="text">
-          Your license opens here in a few seconds. Nothing after an hour?
-          <TextLink href="/components">Create a support case</TextLink>.
-        </Fragment>
-      </PageHeader>
-    </ContentWrapper>
-  </Section>
-</main>
-```
+<!-- code: _examples/page-header/markup.astro -->
 
 ## Guidelines
 

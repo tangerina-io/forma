@@ -1,7 +1,7 @@
 ---
 title: TextLink
 description: An underlined link, in a sentence or on its own.
-order: 6
+order: 7
 source: src/components/typography/TextLink.astro
 ---
 
@@ -16,60 +16,27 @@ import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
 An underlined link in the link color, the theme's text color, even inside faded text. It does not change under the
 pointer: the underline already marks it. A link to another domain or an email address shows an arrow after its words.
 
-<!-- live-example: components/typography/text-link/default -->
+<!-- render: _examples/text-link/default.astro -->
 
-```astro
----
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
----
-
-<div class="flex-vertical-nowrap align-items-start gap-4">
-  <Paragraph>
-    Read the <TextLink href="/get-started">guide</TextLink> or the
-    <TextLink href="https://help.tangerina.io">documentation</TextLink>.
-  </Paragraph>
-  <Paragraph>
-    Write to <TextLink href="mailto:support@tangerina.io">support</TextLink>.
-  </Paragraph>
-</div>
-```
+<!-- code: _examples/text-link/default.astro -->
 
 ### On its own
 
-A link set alone, words only, is a text link too, such as Forgot your password? under a form.
+A link set alone, words only, is a text link too, such as Forgot your password? under a form. It sits in a small
+`Paragraph`.
 
-<!-- live-example: components/typography/text-link/alone -->
+<!-- render: _examples/text-link/alone.astro -->
 
-```astro
----
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
----
-
-<div class="flex-vertical-nowrap align-items-start gap-4">
-  <TextLink href="/get-started">Forgot your password?</TextLink>
-  <TextLink href="/get-started">Back to sign in</TextLink>
-</div>
-```
+<!-- code: _examples/text-link/alone.astro -->
 
 ### As a button
 
 With `element="button"`, a button looks like a link, for an action inside a sentence. Its `type` defaults to `submit`,
 so set `type="button"` outside a form's sending.
 
-<!-- live-example: components/typography/text-link/button -->
+<!-- render: _examples/text-link/button.astro -->
 
-```astro
----
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
----
-
-<Paragraph>
-  No code yet?
-  <TextLink element="button" type="button">Send it again</TextLink>
-</Paragraph>
-```
+<!-- code: _examples/text-link/button.astro -->
 
 ## Guidelines
 

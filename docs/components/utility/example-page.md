@@ -13,57 +13,17 @@ import ExamplePage from "@tangerina-io/forma/components/utility/ExamplePage.astr
 
 ### A sample
 
-A sample sits in room of its own and tells the page around it the height it needs, so its frame grows and shrinks with
-it, and with a menu, a list or a dialog that opens over it. With `?variant=full` in its address, it reaches the frame's
+A sample has space around it and tells the page around it the height it needs, so its frame grows and shrinks with it,
+and with a menu, a list or a dialog that opens over it. With `?variant=full` in its address, it reaches the frame's
 edges instead.
 
-<!-- example-source: components/utility/example-page/sample -->
-
-```astro
----
-import "@tangerina-io/forma/styles/global.css";
-import ExamplePage from "@tangerina-io/forma/components/utility/ExamplePage.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
----
-
-<ExamplePage title="Button emphasis" sample>
-  <ButtonWrapper marginTop="0">
-    <Button>Subscribe</Button>
-    <Button emphasis="secondary">View pricing</Button>
-  </ButtonWrapper>
-</ExamplePage>
-```
+<!-- code: _examples/example-page/sample.astro -->
 
 ### A whole page
 
 Without `sample`, the page is drawn at the height the documentation gives its frame, as a whole page of a site.
 
-<!-- example-source: components/utility/example-page/page -->
-
-```astro
----
-import "@tangerina-io/forma/styles/global.css";
-import ExamplePage from "@tangerina-io/forma/components/utility/ExamplePage.astro";
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
----
-
-<ExamplePage title="Content wrapper">
-  <main id="main">
-    <Section>
-      <ContentWrapper>
-        <Heading variant="h3">Bake to disk</Heading>
-        <Paragraph maxWidth={36}>
-          Keep a long simulation and play it back at once.
-        </Paragraph>
-      </ContentWrapper>
-    </Section>
-  </main>
-</ExamplePage>
-```
+<!-- code: _examples/example-page/page.astro -->
 
 ## Behavior
 

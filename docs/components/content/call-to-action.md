@@ -16,61 +16,24 @@ import CallToAction from "@tangerina-io/forma/components/content/CallToAction.as
 By default the band is drawn in the `brand` theme, on the brand surface. Its buttons go in the default slot, the first
 one primary.
 
-<!-- live-example: components/content/call-to-action/brand -->
+<!-- render: _examples/call-to-action/brand.astro -->
 
-```astro
----
-import CallToAction from "@tangerina-io/forma/components/content/CallToAction.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<CallToAction
-  heading="Start for free"
-  text="Every feature is free up to 2,500 tetrahedrons per scene."
->
-  <Button element="link" href="/get-started">Download</Button>
-  <Button element="link" href="/components" emphasis="secondary">
-    View pricing
-  </Button>
-</CallToAction>
-```
+<!-- code: _examples/call-to-action/brand.astro -->
 
 ### Other themes
 
 With `theme="inherit"` the band is filled like a card in the theme around it, for a quieter close. `light` and `dark`
 draw it in that theme on any page, and `invert` in the theme opposite the page's.
 
-<!-- live-example: components/content/call-to-action/themes -->
+<!-- render: _examples/call-to-action/themes.astro -->
 
-```astro
----
-import CallToAction from "@tangerina-io/forma/components/content/CallToAction.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<div class="flex-vertical-nowrap align-items-stretch gap-5">
-  <CallToAction
-    theme="inherit"
-    heading="Questions before you buy?"
-    text="The documentation covers every license, plugin and SDK."
-  >
-    <Button element="link" href="/get-started">Read the documentation</Button>
-  </CallToAction>
-  <CallToAction
-    theme="dark"
-    heading="Ship the engine in your app"
-    text="One Application license per app, with every update for a year."
-  >
-    <Button element="link" href="/components">View pricing</Button>
-  </CallToAction>
-</div>
-```
+<!-- code: _examples/call-to-action/themes.astro -->
 
 ## Guidelines
 
-- Use `CallToAction` once, at the end of a page that sells or explains a product, for the step a reader takes after
-  reading it.
-- Keep the title short and the text to one line. One or two buttons: the step itself, and a way to learn more.
+- Use `CallToAction` once, at the end of a page, for the step a reader takes after reading it. Put it in a `Section`
+  of its own with `paddingTop="small"`.
+- Keep the title short and the text to a sentence or two. One or two buttons: the step itself, and a way to learn more.
 - For a choice in the middle of a page, use a `Card` or a `ButtonWrapper` instead.
 
 ## Behavior

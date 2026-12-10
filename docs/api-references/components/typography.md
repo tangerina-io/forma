@@ -1,6 +1,6 @@
 ---
 title: "Typography"
-description: "Headings, paragraphs, links, long text and code."
+description: "Headings, paragraphs, links, long text, code and keys."
 order: 9
 source: "src/components/typography"
 ---
@@ -121,6 +121,36 @@ Any other attribute of `<div>` passes on to the element the component draws, and
 It takes the default slot.
 
 **See also** [Guide: Heading](/forma/components/typography/heading/) · [Styles: Headings and text](/forma/api-references/styles/text/#headings-and-text)
+
+## Key {#key}
+
+**Component** · `src/components/typography/Key.astro`
+
+```ts
+import Key from "@tangerina-io/forma/components/typography/Key.astro";
+
+interface Props {
+  render?: boolean;
+  variant?: "default" | "subtle";
+}
+```
+
+A key to press, or a combination with a box for each key.
+
+**Properties**
+
+- `render` (`boolean`): Set to `false` to omit the component. Default `true`.
+- `variant` (`"default"` or `"subtle"`): Key style. Default `"default"`.
+
+**Attributes**
+
+Any other attribute of `<kbd>` passes on to the element the component draws, and `class` takes utility classes.
+
+**Slots**
+
+It takes the default slot.
+
+**See also** [Guide: Key](/forma/components/typography/key/) · [Styles: Keys](/forma/api-references/styles/text/#keys)
 
 ## Paragraph {#paragraph}
 

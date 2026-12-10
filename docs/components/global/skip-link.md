@@ -16,38 +16,9 @@ import SkipLink from "@tangerina-io/forma/components/global/SkipLink.astro";
 Click inside the frame and press Tab: the link shows at the top left. Press Enter and the next Tab goes to the page's
 content, past the bar.
 
-<!-- live-frame: components/global/skip-link/default height=19.5 -->
+<!-- render: _examples/skip-link/default.astro height=19.5 -->
 
-```astro
----
-import SkipLink from "@tangerina-io/forma/components/global/SkipLink.astro";
-import Nav from "@tangerina-io/forma/components/global/Nav.astro";
-import NavLink from "@tangerina-io/forma/components/global/NavLink.astro";
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
----
-
-<SkipLink />
-<Nav siteName="Tangerina">
-  <NavLink href="/components">Components</NavLink>
-  <NavLink href="/get-started">Get started</NavLink>
-</Nav>
-<main id="main">
-  <Section paddingTop="small">
-    <ContentWrapper>
-      <Heading tag="h1" variant="h3">Licenses</Heading>
-      <Paragraph maxWidth={44}>
-        After the skip link, the next Tab reaches this
-        <TextLink href="/get-started">first link of the page</TextLink>, not the
-        bar's.
-      </Paragraph>
-    </ContentWrapper>
-  </Section>
-</main>
-```
+<!-- code: _examples/skip-link/default.astro -->
 
 ## Accessibility and behavior
 

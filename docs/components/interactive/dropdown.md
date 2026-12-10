@@ -13,107 +13,29 @@ import Dropdown from "@tangerina-io/forma/components/interactive/Dropdown.astro"
 
 ### A menu of links
 
-A `menu-list` of `menu-item` links, each with a mark, a title and a line of text. The panel keeps a thin edge around the
-rows. With `stretch`, below 48rem the panel spans the nearest positioned ancestor, such as a sticky nav, so a wide menu
-fits a phone.
+A `menu-list` of `menu-item` links, each with a mark, a title and a line of text. With `stretch`, below 48rem the
+panel spans the nearest positioned ancestor, such as a sticky nav, so a wide menu fits a phone.
 
-<!-- live-example: components/interactive/dropdown/menu -->
+<!-- render: _examples/dropdown/menu.astro -->
 
-```astro
----
-import Dropdown from "@tangerina-io/forma/components/interactive/Dropdown.astro";
-import Icon from "@tangerina-io/forma/components/media/Icon.astro";
-import deformable from "@tangerina-io/forma/assets/icons/deformable.svg";
-import download from "@tangerina-io/forma/assets/icons/download.svg";
-import bookOpen from "@tangerina-io/forma/assets/icons/book-open.svg";
----
-
-<div class="position-relative">
-  <Dropdown label="Resources" variant="stretch">
-    <div class="menu-list">
-      <a class="menu-item" href="/components">
-        <span class="menu-item-mark"><Icon src={deformable} /></span>
-        <span class="menu-item-title">Deformable</span>
-        <span class="menu-item-text text-style-small">
-          Deformation and fracture for Blender and Maya.
-        </span>
-      </a>
-      <a class="menu-item" href="/get-started">
-        <span class="menu-item-mark"><Icon src={download} /></span>
-        <span class="menu-item-title">Downloads</span>
-        <span class="menu-item-text text-style-small">
-          The plugins and the SDKs for every platform.
-        </span>
-      </a>
-      <a class="menu-item" href="/patterns/fields">
-        <span class="menu-item-mark"><Icon src={bookOpen} /></span>
-        <span class="menu-item-title">Documentation</span>
-        <span class="menu-item-text text-style-small">
-          Guides and references for every product.
-        </span>
-      </a>
-    </div>
-  </Dropdown>
-</div>
-```
+<!-- code: _examples/dropdown/menu.astro -->
 
 ### A panel of text
 
-Any content fits the panel, such as a short note and a link. `toggleLabel` gives the trigger a fuller accessible name,
-which holds its visible words.
+Any content fits the panel, such as a short note and a link. `toggleLabel` gives the trigger a fuller accessible name.
 
-<!-- live-example: components/interactive/dropdown/panel -->
+<!-- render: _examples/dropdown/panel.astro -->
 
-```astro
----
-import Dropdown from "@tangerina-io/forma/components/interactive/Dropdown.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
----
-
-<Dropdown label="Version 0.9" toggleLabel="Version 0.9, what's new">
-  <Paragraph>
-    Faster contact between many small pieces, and a new Glass preset.
-  </Paragraph>
-  <Paragraph>
-    <TextLink href="/get-started">View the release notes</TextLink>
-  </Paragraph>
-</Dropdown>
-```
+<!-- code: _examples/dropdown/panel.astro -->
 
 ### In a nav bar
 
 The `nav` variant reads as a link of the bar beside it, and opens in the flow below 48rem, as inside a phone's menu.
 With `hover`, a mouse opens it from 48rem up.
 
-<!-- live-example: components/interactive/dropdown/nav -->
+<!-- render: _examples/dropdown/nav.astro -->
 
-```astro
----
-import Dropdown from "@tangerina-io/forma/components/interactive/Dropdown.astro";
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
----
-
-<Grid medium={4} class="gap-row-0">
-  <Dropdown label="Products" variant="nav" hover>
-    <div class="menu-list">
-      <a class="menu-item" href="/components">
-        <span class="menu-item-title">Deformable</span>
-      </a>
-    </div>
-  </Dropdown>
-  <Dropdown label="Learn" variant="nav" hover>
-    <div class="menu-list">
-      <a class="menu-item" href="/get-started">
-        <span class="menu-item-title">Get started</span>
-      </a>
-      <a class="menu-item" href="/patterns">
-        <span class="menu-item-title">Patterns</span>
-      </a>
-    </div>
-  </Dropdown>
-</Grid>
-```
+<!-- code: _examples/dropdown/nav.astro -->
 
 ## Guidelines
 

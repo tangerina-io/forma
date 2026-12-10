@@ -1,0 +1,22 @@
+---
+import Fieldset from "@tangerina-io/forma/components/form/Fieldset.astro";
+import Choice from "@tangerina-io/forma/components/form/Choice.astro";
+import Select from "@tangerina-io/forma/components/form/Select.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-7">
+  <Fieldset legend="Billing" legendStyle="label">
+    <Choice
+      type="radio"
+      name="plan-billing"
+      label="Monthly"
+      value="monthly"
+      checked
+    />
+    <Choice type="radio" name="plan-billing" label="Yearly" value="yearly" />
+  </Fieldset>
+  <Fieldset legend="Card expiry" variant="columns" legendStyle="hidden">
+    <Select variant="month" label="Expiry month" />
+    <Select variant="year" label="Expiry year" from={2026} to={2040} />
+  </Fieldset>
+</div>

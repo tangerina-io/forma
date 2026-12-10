@@ -1,0 +1,23 @@
+---
+import Code from "@tangerina-io/forma/components/typography/Code.astro";
+import { highlight } from "@tangerina-io/forma/utils/highlight.ts";
+
+const install = "npm install example";
+const importLine =
+  'import Code from "@tangerina-io/forma/components/typography/Code.astro";';
+const steps = "mkdir project\ncd project\nnpm install example\nnpx example";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <Code
+    code={install}
+    language="shell"
+    html={await highlight(install, "shell")}
+  />
+  <Code
+    code={importLine}
+    language="ts"
+    html={await highlight(importLine, "ts")}
+  />
+  <Code code={steps} />
+</div>

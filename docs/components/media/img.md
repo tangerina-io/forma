@@ -16,50 +16,18 @@ import Img from "@tangerina-io/forma/components/media/Img.astro";
 The default `full-width` picture fills its box, and the browser picks from a set of widths up to the size of the source.
 Pass `alt` for a picture that says something.
 
-<!-- live-example: components/media/img/default -->
+<!-- render: _examples/img/default.astro -->
 
-```astro
----
-import Img from "@tangerina-io/forma/components/media/Img.astro";
-import sampleImage from "../assets/sample.jpg";
----
-
-<Img src={sampleImage} alt="Red, orange and yellow light in soft folds" />
-```
+<!-- code: _examples/img/default.astro -->
 
 ### Constrained and densities
 
 `constrained` serves a picture shown at most `width` wide, with its `sizes`. `densities` serves a fixed size at one and
 two times, for a small picture such as a profile. Both `width` and `height` crop the picture to that ratio.
 
-<!-- live-example: components/media/img/sized -->
+<!-- render: _examples/img/sized.astro -->
 
-```astro
----
-import Img from "@tangerina-io/forma/components/media/Img.astro";
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
-import sampleImage from "../assets/sample.jpg";
----
-
-<Grid medium={2} class="align-items-center">
-  <Img
-    src={sampleImage}
-    variant="constrained"
-    width={480}
-    height={320}
-    sizes="(min-width: 48rem) 30rem, 100vw"
-    alt="Red, orange and yellow light in soft folds"
-  />
-  <Img
-    src={sampleImage}
-    variant="densities"
-    width={160}
-    height={160}
-    class="radius-round"
-    alt="The same light, cropped square"
-  />
-</Grid>
-```
+<!-- code: _examples/img/sized.astro -->
 
 ## Accessibility and behavior
 

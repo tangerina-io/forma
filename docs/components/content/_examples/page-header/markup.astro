@@ -1,0 +1,21 @@
+---
+import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Spinner from "@tangerina-io/forma/components/media/Spinner.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+---
+
+<main id="main">
+  <Section>
+    <ContentWrapper>
+      <PageHeader>
+        <Spinner /> Payment received
+        <Fragment slot="text">
+          Your new plan starts in a few seconds. Nothing after an hour?
+          <TextLink href="/components">Contact support</TextLink>.
+        </Fragment>
+      </PageHeader>
+    </ContentWrapper>
+  </Section>
+</main>

@@ -17,96 +17,26 @@ A `contained` slider keeps its slides inside its own box. Set how many slides sh
 `medium` and `large`; each width takes the one below it unless set, and a part of a slide, such as 2.5, hints at the
 next.
 
-<!-- live-example: components/interactive/slider/contained -->
+<!-- render: _examples/slider/contained.astro -->
 
-```astro
----
-import Slider from "@tangerina-io/forma/components/interactive/Slider.astro";
-import Card from "@tangerina-io/forma/components/item/Card.astro";
----
-
-<Slider label="Tutorials" variant="contained" medium={2} large={3}>
-  <Card heading="Drop a cube" text="One body, one ground, one press of Play." />
-  <Card heading="Dent a can" text="A metal preset that keeps its new shape." />
-  <Card
-    heading="Break a window"
-    text="Glass that cracks where the ball hits."
-  />
-  <Card
-    heading="Bake to disk"
-    text="Keep a long simulation and play it back at once."
-  />
-</Slider>
-```
+<!-- code: _examples/slider/contained.astro -->
 
 ### Bleed
 
 By default the slides run past the page's margins to the window's edges, and line up with the page's content at rest.
 Scroll it: the slides pass the start edge too, here up to the frame's edge.
 
-<!-- live-example: components/interactive/slider/bleed variant=full -->
+<!-- render: _examples/slider/bleed.astro variant=full -->
 
-```astro
----
-import Slider from "@tangerina-io/forma/components/interactive/Slider.astro";
-import Card from "@tangerina-io/forma/components/item/Card.astro";
----
-
-<div class="padding-6">
-  <Slider label="Tutorials" medium={2} large={2.5}>
-    <Card
-      heading="Drop a cube"
-      text="One body, one ground, one press of Play."
-    />
-    <Card
-      heading="Dent a can"
-      text="A metal preset that keeps its new shape."
-    />
-    <Card
-      heading="Break a window"
-      text="Glass that cracks where the ball hits."
-    />
-    <Card
-      heading="Bake to disk"
-      text="Keep a long simulation and play it back at once."
-    />
-  </Slider>
-</div>
-```
+<!-- code: _examples/slider/bleed.astro -->
 
 ### Crop start
 
 `crop-start` cuts the slides at the content's start edge as they scroll, and lets them run past the end.
 
-<!-- live-example: components/interactive/slider/crop-start variant=full -->
+<!-- render: _examples/slider/crop-start.astro variant=full -->
 
-```astro
----
-import Slider from "@tangerina-io/forma/components/interactive/Slider.astro";
-import Card from "@tangerina-io/forma/components/item/Card.astro";
----
-
-<div class="padding-6">
-  <Slider label="Tutorials" variant="crop-start" medium={2} large={2.5}>
-    <Card
-      heading="Drop a cube"
-      text="One body, one ground, one press of Play."
-    />
-    <Card
-      heading="Dent a can"
-      text="A metal preset that keeps its new shape."
-    />
-    <Card
-      heading="Break a window"
-      text="Glass that cracks where the ball hits."
-    />
-    <Card
-      heading="Bake to disk"
-      text="Keep a long simulation and play it back at once."
-    />
-  </Slider>
-</div>
-```
+<!-- code: _examples/slider/crop-start.astro -->
 
 ## Guidelines
 

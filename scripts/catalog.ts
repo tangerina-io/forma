@@ -62,7 +62,7 @@ export const CATEGORIES: Category[] = [
   {
     folder: "typography",
     label: "Typography",
-    text: "Headings, paragraphs, links, long text and code.",
+    text: "Headings, paragraphs, links, long text, code and keys.",
   },
   {
     folder: "utility",
@@ -90,7 +90,7 @@ export const COMPONENTS: ComponentEntry[] = [
   {
     folder: "content",
     name: "DetailList",
-    lead: "A list of terms and their values, such as a license's details.",
+    lead: "A list of terms and their values, such as an invoice's details.",
   },
   {
     folder: "content",
@@ -388,6 +388,11 @@ export const COMPONENTS: ComponentEntry[] = [
     folder: "typography",
     name: "Heading",
     lead: "A heading at any level, in any of the type styles, with its link.",
+  },
+  {
+    folder: "typography",
+    name: "Key",
+    lead: "A key to press, or a combination with a box for each key.",
   },
   {
     folder: "typography",

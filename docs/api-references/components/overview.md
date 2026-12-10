@@ -17,7 +17,7 @@ For examples and guidelines, start with [Get started](/forma/get-started/).
 - [Item](/forma/api-references/components/item/): One item of a set, such as a card or a price plan.
 - [Media](/forma/api-references/components/media/): Icons, pictures, videos, avatars and the spinner.
 - [Section](/forma/api-references/components/section/): Sections of a page whose styles or scripts act on the section itself.
-- [Typography](/forma/api-references/components/typography/): Headings, paragraphs, links, long text and code.
+- [Typography](/forma/api-references/components/typography/): Headings, paragraphs, links, long text, code and keys.
 - [Utility](/forma/api-references/components/utility/): Parts with little or nothing to see, such as the page head and dates.
 - [Wrapper](/forma/api-references/components/wrapper/): Layout: sections, grids, columns and the rows that hold buttons.
 

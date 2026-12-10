@@ -28,6 +28,7 @@ interface Props {
   markup?: boolean;
   icon?: SvgComponent;
   iconColor?: "inherit" | "text" | "accent";
+  iconSize?: "default" | "huge";
   image?: ImageMetadata | string;
   imageAlt?: string;
 }
@@ -50,6 +51,7 @@ A box for one item of a set, with its icon or picture, title, text and button.
 - `markup` (`boolean`): Set to `false` to show the eyebrow, title and body text as plain text. Default `true`.
 - `icon` (`SvgComponent`): Imported SVG shown above the title. Omit to hide the icon. Only with `variant` `"default"` or `"compact"`.
 - `iconColor` (`"inherit"`, `"text"` or `"accent"`): Icon color: the color around it, the text color for a quieter card, or the headings' accent to lead with. Only with `variant` `"default"` or `"compact"`. Default `"inherit"`.
+- `iconSize` (`"default"` or `"huge"`): Icon size: `huge` for a product icon, whose tile holds fine detail. Only with `variant` `"default"` or `"compact"`. Default `"default"`.
 - `image` (`ImageMetadata` or `string`): Image source. Only with `variant` `"cover"` or `"stacked"`.
 - `imageAlt` (`string`): Image alt text. Omit for decorative images. Only with `variant` `"cover"` or `"stacked"`.
 
@@ -91,7 +93,7 @@ One plan of a price table: its price, what it includes and its button.
 - `priceNote` (`string`): Short line beside the price, such as how often it is paid.
 - `text` (`string`): Body text. Supports inline markup.
 - `features` (`string[]`): What the plan includes, one line each. Supports inline markup. Default `[]`.
-- `buttonLabel` (`string`): Button label. Omit to hide the button. The default slot replaces the button, for a plan with several.
+- `buttonLabel` (`string`): Button label. Omit to hide the button. Buttons in the default slot replace it, for a plan with several.
 - `buttonHref` (`string`): Button destination.
 - `variant` (`"default"` or `"featured"`): Plan style. `featured` outlines the plan and gives it the primary button. Default `"default"`.
 

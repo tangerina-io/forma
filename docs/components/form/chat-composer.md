@@ -16,137 +16,24 @@ import ChatComposer from "@tangerina-io/forma/components/form/ChatComposer.astro
 The send button starts off: the site's script turns it on once there is something to send. While an answer comes,
 `markAnswering` from `utils/chat-composer.ts` turns it into a stop button. Write a line and press Enter.
 
-<!-- live-example: components/form/chat-composer/send -->
+<!-- render: _examples/chat-composer/send.astro -->
 
-```astro
----
-import ChatComposer from "@tangerina-io/forma/components/form/ChatComposer.astro";
----
-
-<form name="ask">
-  <ChatComposer maxLength={2000} />
-</form>
-
-<script>
-  import {
-    fitComposer,
-    markAnswering,
-  } from "@tangerina-io/forma/utils/chat-composer.ts";
-
-  const form = document.forms.namedItem("ask");
-  const composer = form?.querySelector<HTMLElement>(".chat-composer_wrap");
-  const input = composer?.querySelector("textarea");
-  const send = composer?.querySelector<HTMLButtonElement>(
-    ".chat-composer_send",
-  );
-
-  if (form && composer && input && send) {
-    let answer: ReturnType<typeof setTimeout> | undefined;
-    // Only the site knows what counts as something to send: here, text
-    // that is not blank. While an answer comes, the button stops it.
-    const ready = () => {
-      if (!composer.hasAttribute("data-answering"))
-        send.disabled = input.value.trim() === "";
-    };
-    const settle = () => {
-      clearTimeout(answer);
-      markAnswering(composer, false);
-      ready();
-    };
-
-    input.addEventListener("input", ready);
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (composer.hasAttribute("data-answering")) return settle();
-      input.value = "";
-      fitComposer(composer);
-      markAnswering(composer, true);
-      // A wait stands in for the answer a site streams from its server.
-      answer = setTimeout(settle, 3000);
-    });
-  }
-</script>
-```
+<!-- code: _examples/chat-composer/send.astro -->
 
 ### With attachments
 
 With `attach`, a button adds files, and files dropped on the field come in too. The composer hands them to the site's
 script in a `COMPOSER_FILES_EVENT`, and the script lists them as `fileChip`s from `utils/file-list.ts`.
 
-<!-- live-example: components/form/chat-composer/attach -->
+<!-- render: _examples/chat-composer/attach.astro -->
 
-```astro
----
-import ChatComposer from "@tangerina-io/forma/components/form/ChatComposer.astro";
----
-
-<form name="ask-with-files">
-  <ChatComposer
-    name="question"
-    label="Ask about your scene"
-    maxLength={2000}
-    attach
-  />
-</form>
-
-<script>
-  import {
-    COMPOSER_FILES_EVENT,
-    fitComposer,
-    type ComposerFiles,
-  } from "@tangerina-io/forma/utils/chat-composer.ts";
-  import { fileChip } from "@tangerina-io/forma/utils/file-list.ts";
-
-  const form = document.forms.namedItem("ask-with-files");
-  const composer = form?.querySelector<HTMLElement>(".chat-composer_wrap");
-  const input = composer?.querySelector("textarea");
-  const list = composer?.querySelector<HTMLUListElement>(
-    ".chat-composer_files",
-  );
-  const send = composer?.querySelector<HTMLButtonElement>(
-    ".chat-composer_send",
-  );
-
-  if (form && composer && input && list && send) {
-    const files: File[] = [];
-    const update = () => {
-      list.replaceChildren(
-        ...files.map((file) =>
-          fileChip(file.name, {
-            label: `Remove ${file.name}`,
-            onRemove: () => {
-              files.splice(files.indexOf(file), 1);
-              update();
-              input.focus();
-            },
-          }),
-        ),
-      );
-      list.hidden = files.length === 0;
-      send.disabled = input.value.trim() === "" && files.length === 0;
-      fitComposer(composer);
-    };
-
-    composer.addEventListener(COMPOSER_FILES_EVENT, (event) => {
-      files.push(...(event as CustomEvent<ComposerFiles>).detail.files);
-      update();
-    });
-    input.addEventListener("input", update);
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      files.length = 0;
-      input.value = "";
-      update();
-    });
-  }
-</script>
-```
+<!-- code: _examples/chat-composer/attach.astro -->
 
 ## Guidelines
 
 - Use the composer for a conversation, where each message is sent on its own and the page answers.
 - For a message sent once with a form, such as a support case, use a `Textarea` and a `FileField`.
-- Put it in a form: Enter sends it. The site's script decides what counts as something to send and keeps the files.
+- Put it in a form: Enter sends it.
 - Write `label` as the question it asks, such as "Ask a question": it is the placeholder and the accessible label.
 
 ## Behavior and accessibility

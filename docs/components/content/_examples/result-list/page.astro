@@ -1,0 +1,21 @@
+---
+import ResultList from "@tangerina-io/forma/components/content/ResultList.astro";
+---
+
+<ResultList
+  items={[
+    {
+      href: "/get-started",
+      place: ["Example app", "Guides"],
+      title: ["Get started", "Install the app"],
+      excerpt: "<mark>Install</mark> the app, then sign in with your account.",
+    },
+    {
+      href: "/get-started",
+      place: ["Example app"],
+      title: ["Update"],
+      excerpt:
+        "Each new version <mark>installs</mark> over the last one and keeps your settings.",
+    },
+  ]}
+/>

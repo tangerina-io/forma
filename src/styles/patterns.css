@@ -31,7 +31,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: var(--_alignment, start);
-  gap: var(--space-8);
+  gap: var(--space-6);
   position: relative;
   margin-inline: auto;
   & > [class] {
@@ -214,6 +214,78 @@
   column-gap: var(--space-2);
 }
 
+/* Keys */
+/* Here rather than in Key, because a component's style loads only on the pages that use it, and written HTML, such as
+   RichText's, has its own `kbd` keys. A key is drawn in the text's own color so it reads in either theme; the thicker
+   bottom edge makes it a keycap. */
+.key,
+:where(.rich-text) kbd:not(:has(kbd)) {
+  padding: 0.1em 0.4em;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: var(--primary-medium);
+  white-space: nowrap;
+  background: color-mix(in lab, currentcolor 6%, var(--background));
+  border: var(--border-width) solid color-mix(in lab, currentcolor 25%, transparent);
+  border-bottom-width: calc(var(--border-width) * 2);
+  border-radius: var(--radius-text);
+}
+
+/* A hint beside a control, such as a search field's shortcut, where a keycap would read as a second control */
+.key.subtle {
+  padding: 0;
+  font-weight: inherit;
+  color: var(--text-2);
+  background: none;
+  border: 0;
+}
+
+/* A combination moves to the next line whole, and breaks between its keys only when it is longer than a line. A `wbr`
+   or `line-break: anywhere` would break it even where it fits on the next line. */
+.key-combo,
+:where(.rich-text) kbd:has(kbd) {
+  font: inherit;
+  overflow-wrap: anywhere;
+
+  /* Keys written straight in the combination, as hand-written HTML may have them; there Chrome breaks before a `+`. */
+  & > :is(.key, kbd):not(:first-child) {
+    margin-inline-start: 0.25em;
+  }
+
+  & > :is(.key, kbd):not(:last-child) {
+    margin-inline-end: 0.25em;
+  }
+
+  /* Each key in a span with the `+` after it, as Key writes them, so a `+` ends a line in every browser and a key that
+     starts one has no gap before it. */
+  & > span {
+    white-space: nowrap;
+  }
+
+  & > span:not(:last-child),
+  & > span:not(:last-child) > :is(.key, kbd) {
+    margin-inline-end: 0.25em;
+  }
+
+  /* Safari breaks between two spans that do not wrap only beside a character that wraps. A word joiner is invisible,
+     and generated text is never copied nor searched. */
+  & > span + span::before {
+    content: "\2060";
+    content: "\2060" / "";
+    white-space: normal;
+  }
+}
+
+/* One faded hint, its `+` as small and as faded as its keys */
+.key-combo.subtle {
+  font-size: 0.85em;
+  color: var(--text-2);
+
+  & .key {
+    font-size: inherit;
+  }
+}
+
 /* Tables */
 /* A table in the outlined frame, scrolled sideways when its columns outgrow it. Each site sets its cells' block
    padding and alignment, since they follow what the cells hold: lines of prose or one-line values. */
@@ -255,9 +327,9 @@
   }
 }
 
-/* A table of one-line cells. Narrow, each row becomes a block of cells flowing as lines of text: the table orders its
-   cells, and marks the one that leads the first line and the ones a dot sets apart. It reads its own width, not the
-   screen's, so a list fits a full page and a narrower column alike. */
+/* A table of one-line cells. Narrow, each row becomes a block of cells flowing as lines of text: the table marks the
+   one that leads the first line, the ones that share it and the ones a dot sets apart, and the rest go below. It reads
+   its own width, not the screen's, so a list fits a full page and a narrower column alike. */
 .data-table {
   container-type: inline-size;
 
@@ -327,6 +399,8 @@
       max-width: 100%;
       white-space: normal;
       overflow-wrap: anywhere;
+      /* Below the line break: on the lead's line, the details left the lead too little room. */
+      order: 3;
 
       & :is(a, button) {
         white-space: nowrap;
@@ -340,6 +414,12 @@
     /* The column's name, which the hidden header gave it, before the value. */
     & td[data-label]::before {
       content: attr(data-label) " ";
+    }
+
+    /* One order for the whole first line, so its cells keep the table's order: a number before the lead stays before
+       it. */
+    & :is(.data-table-lead, .data-table-first) {
+      order: 1;
     }
 
     & .data-table-lead {

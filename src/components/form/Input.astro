@@ -322,6 +322,11 @@ const labelEnd = Astro.slots.has("label-end");
       right: 0.5em;
     }
 
+    /* Pulled toward the box's edge, so its icon sits as far in as the search icon at the other end */
+    .form-input_box > .form-input_clear {
+      margin-right: -0.5em;
+    }
+
     .form-input_password > .form-input_reveal {
       position: absolute;
       right: 0.75em;

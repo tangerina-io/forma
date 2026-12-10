@@ -1,0 +1,47 @@
+---
+import ChatComposer from "@tangerina-io/forma/components/form/ChatComposer.astro";
+---
+
+<form name="ask">
+  <ChatComposer maxLength={2000} />
+</form>
+
+<script>
+  import {
+    fitComposer,
+    markAnswering,
+  } from "@tangerina-io/forma/utils/chat-composer.ts";
+
+  const form = document.forms.namedItem("ask");
+  const composer = form?.querySelector<HTMLElement>(".chat-composer_wrap");
+  const input = composer?.querySelector("textarea");
+  const send = composer?.querySelector<HTMLButtonElement>(
+    ".chat-composer_send",
+  );
+
+  if (form && composer && input && send) {
+    let answer: ReturnType<typeof setTimeout> | undefined;
+    // Only the site knows what counts as something to send: here, text
+    // that is not blank. While an answer comes, the button stops it.
+    const ready = () => {
+      if (!composer.hasAttribute("data-answering"))
+        send.disabled = input.value.trim() === "";
+    };
+    const settle = () => {
+      clearTimeout(answer);
+      markAnswering(composer, false);
+      ready();
+    };
+
+    input.addEventListener("input", ready);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (composer.hasAttribute("data-answering")) return settle();
+      input.value = "";
+      fitComposer(composer);
+      markAnswering(composer, true);
+      // A wait stands in for the answer a site streams from its server.
+      answer = setTimeout(settle, 3000);
+    });
+  }
+</script>

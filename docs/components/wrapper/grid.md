@@ -16,63 +16,18 @@ import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
 The default `columns` sets how many columns at each width: `xsmall` below 30rem, `small` from 30rem, `medium` from 48rem
 and `large` from 64rem. Each inherits the one before, so set only the widths where the count changes.
 
-<!-- live-example: components/wrapper/grid/columns -->
+<!-- render: _examples/grid/columns.astro -->
 
-```astro
----
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-
-const materials = ["Rubber", "Steel", "Glass", "Wood", "Concrete", "Clay"];
----
-
-<Grid small={2} medium={3}>
-  {
-    materials.map((material) => (
-      <div class="filled-surface">
-        <Paragraph class="margin-block-0">{material}</Paragraph>
-      </div>
-    ))
-  }
-</Grid>
-```
+<!-- code: _examples/grid/columns.astro -->
 
 ### As many as fit
 
 `autofit` and `autofill` fit as many columns of at least `minColumnWidth` rem as the row holds, up to `maxColumnCount`.
 With few items, `autofit` stretches them across the row, as on top; `autofill` keeps the empty columns, as below.
 
-<!-- live-example: components/wrapper/grid/auto -->
+<!-- render: _examples/grid/auto.astro -->
 
-```astro
----
-import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-
-const plugins = ["Blender", "Maya"];
----
-
-<div class="flex-vertical-nowrap align-items-stretch gap-5">
-  <Grid variant="autofit" minColumnWidth={10}>
-    {
-      plugins.map((plugin) => (
-        <div class="filled-surface">
-          <Paragraph class="margin-block-0">{plugin}</Paragraph>
-        </div>
-      ))
-    }
-  </Grid>
-  <Grid variant="autofill" minColumnWidth={10}>
-    {
-      plugins.map((plugin) => (
-        <div class="filled-surface">
-          <Paragraph class="margin-block-0">{plugin}</Paragraph>
-        </div>
-      ))
-    }
-  </Grid>
-</div>
-```
+<!-- code: _examples/grid/auto.astro -->
 
 ## Behavior
 

@@ -14,183 +14,45 @@ import Form from "@tangerina-io/forma/components/form/Form.astro";
 ### Sent in place
 
 The form checks its fields, sends them to `action` and, once the server answers, puts `successMessage` in their place.
-Without `action` it sends nothing and shows the message, as here.
+A failed send shows `errorMessage` under the fields and turns the button back on. Without `action` it sends nothing and
+shows the success message, as here.
 
-<!-- live-example: components/form/form/in-place -->
+<!-- render: _examples/form/in-place.astro -->
 
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import Input from "@tangerina-io/forma/components/form/Input.astro";
-import Textarea from "@tangerina-io/forma/components/form/Textarea.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form name="feedback" successMessage="Thanks. We read every message.">
-  <Input variant="email" name="feedback-email" required />
-  <Textarea
-    label="Message"
-    name="feedback-message"
-    placeholder="What would make Deformable better for you?"
-    required
-  />
-  <ButtonWrapper>
-    <Button type="submit" spinner>Send</Button>
-  </ButtonWrapper>
-</Form>
-```
-
-### When sending fails
-
-A failed send shows `errorMessage` under the fields and turns the button back on. This site has no server, so this form
-always fails.
-
-<!-- live-example: components/form/form/endpoint -->
-
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import Input from "@tangerina-io/forma/components/form/Input.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form
-  name="newsletter"
-  action="/api/newsletter"
-  successMessage="You are on the list. The next release email comes to you."
-  errorMessage="That did not send. Try again in a minute."
->
-  <Input variant="email" name="newsletter-email" required />
-  <ButtonWrapper>
-    <Button type="submit" spinner>Subscribe</Button>
-  </ButtonWrapper>
-</Form>
-```
+<!-- code: _examples/form/in-place.astro -->
 
 ### A native submission
 
 A `native` form posts as a page request, and the server answers with a page. `submitWhenValid` keeps the button off
 until every required field is filled. This site has no server, so this form sends with `method="get"` back to this page.
 
-<!-- live-example: components/form/form/native -->
+<!-- render: _examples/form/native.astro -->
 
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import Input from "@tangerina-io/forma/components/form/Input.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form name="verify" method="get" native submitWhenValid>
-  <Input
-    label="Verification code"
-    name="verification-code"
-    inputmode="numeric"
-    autocomplete="one-time-code"
-    maxlength={6}
-    help="The six digits in the email we sent you."
-    required
-  />
-  <ButtonWrapper>
-    <Button type="submit" spinner>Verify</Button>
-  </ButtonWrapper>
-</Form>
-```
+<!-- code: _examples/form/native.astro -->
 
 ### Problems
 
 A native form shows a problem above its fields: one the server found, in `problem`, or one a script found later. Press
 the button: a wait stands in for a passkey prompt that was closed.
 
-<!-- live-example: components/form/form/problem -->
+<!-- render: _examples/form/problem.astro -->
 
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form name="passkey-sign-in" native>
-  <Paragraph>Sign in with the passkey saved on this device.</Paragraph>
-  <ButtonWrapper>
-    <Button spinner>Sign in with a passkey</Button>
-  </ButtonWrapper>
-</Form>
-
-<script>
-  import { markBusy } from "@tangerina-io/forma/utils/busy.ts";
-
-  const form = document.forms.namedItem("passkey-sign-in");
-  const button = form?.querySelector("button");
-
-  // Not a submit button, so the form leaves it to this script.
-  button?.addEventListener("click", () => {
-    button.disabled = true;
-    markBusy(button, true);
-    // A wait stands in for a passkey prompt closed without a passkey.
-    setTimeout(() => {
-      button.disabled = false;
-      markBusy(button, false);
-      form?.dispatchEvent(
-        new CustomEvent("problem", {
-          detail: "The passkey prompt was closed. Try again.",
-        }),
-      );
-    }, 1000);
-  });
-</script>
-```
+<!-- code: _examples/form/problem.astro -->
 
 ### Fields shown on a choice
 
 A field with `showWhen` shows only while another control of the form has a value, written `name=value`. Pick "A
 company".
 
-<!-- live-example: components/form/form/show-when -->
+<!-- render: _examples/form/show-when.astro -->
 
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import Fieldset from "@tangerina-io/forma/components/form/Fieldset.astro";
-import Choice from "@tangerina-io/forma/components/form/Choice.astro";
-import Input from "@tangerina-io/forma/components/form/Input.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form name="buyer" successMessage="The buyer's details are saved.">
-  <Fieldset legend="Buying as" legendStyle="label">
-    <Choice
-      type="radio"
-      name="buyer-kind"
-      label="A person"
-      value="person"
-      checked
-    />
-    <Choice type="radio" name="buyer-kind" label="A company" value="company" />
-  </Fieldset>
-  <Input
-    label="Company name"
-    name="buyer-company"
-    showWhen="buyer-kind=company"
-    required
-  />
-  <ButtonWrapper>
-    <Button type="submit">Save</Button>
-  </ButtonWrapper>
-</Form>
-```
+<!-- code: _examples/form/show-when.astro -->
 
 ## Guidelines
 
 - Use `Form` for every form that sends fields, so each one checks, waits and reports the same way.
 - Choose `native` when the server answers with a page or a redirect, such as a sign-in. Leave it off when the page stays
-  and only the form changes, such as a message to support.
+  and only the form changes.
 - For a second button among the fields that posts something else, such as Deny beside Approve, use a `HiddenForm`.
 - Give every form a `name` unique on its page.
 

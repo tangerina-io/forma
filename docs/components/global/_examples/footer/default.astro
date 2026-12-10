@@ -1,0 +1,40 @@
+---
+import Footer from "@tangerina-io/forma/components/global/Footer.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+---
+
+<main id="main">
+  <Section paddingTop="small" paddingBottom="small" gap="3">
+    <Heading tag="h1" variant="h4">Files</Heading>
+    <Paragraph maxWidth={52}>
+      Every file of your projects, newest first.
+    </Paragraph>
+  </Section>
+</main>
+<Footer
+  homeUrl="https://tangerina.io"
+  columns={[
+    {
+      heading: "Product",
+      links: [{ label: "Example app", href: "https://example.com/app" }],
+    },
+    {
+      heading: "Resources",
+      links: [
+        { label: "Home", href: "https://example.com" },
+        { label: "Documentation", href: "https://docs.example.com" },
+        { label: "Status", href: "https://status.example.com" },
+        { label: "Legal", href: "https://example.com/legal" },
+      ],
+    },
+  ]}
+  legal={[
+    {
+      label: "Privacy Policy",
+      href: "https://example.com/legal/privacy-policy",
+    },
+    { label: "Terms of Use", href: "https://example.com/legal/terms-of-use" },
+  ]}
+/>

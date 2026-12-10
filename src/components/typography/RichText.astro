@@ -131,20 +131,6 @@ const content = render ? await slotContent(Astro.slots) : "";
         font-size: 0.875em;
         overflow-wrap: anywhere;
       }
-
-      /* A key to press, drawn in the text's own color so it reads in either theme; the thicker bottom edge makes it a keycap */
-      & kbd {
-        padding: 0.1em 0.4em;
-        font: inherit;
-        font-size: 0.85em;
-        font-weight: var(--primary-medium);
-        white-space: nowrap;
-        background: color-mix(in lab, currentcolor 6%, var(--background));
-        border: var(--border-width) solid
-          color-mix(in lab, currentcolor 25%, transparent);
-        border-bottom-width: calc(var(--border-width) * 2);
-        border-radius: var(--radius-text);
-      }
     }
 
     /* A long document. A heading that names its own text style keeps it. Kept weak, so a site's prose can change a

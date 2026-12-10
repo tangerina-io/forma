@@ -1,0 +1,13 @@
+---
+import Select from "@tangerina-io/forma/components/form/Select.astro";
+import Fieldset from "@tangerina-io/forma/components/form/Fieldset.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-6">
+  <Fieldset legend="Date of birth" variant="thirds" legendStyle="label">
+    <Select variant="month" labelHidden />
+    <Select variant="day" labelHidden />
+    <Select variant="year" labelHidden to={2010} />
+  </Fieldset>
+  <Select variant="state" value="CA" />
+</div>

@@ -13,9 +13,9 @@ agree that your contribution is released under that license. Do not edit `LICENS
 2. **Set up.** Use Node 22.19 or newer (`engines` in `package.json`). Then run `make install`, which installs the exact
    dependencies of `package-lock.json`.
 3. **Document it.** A new component gets its entry in `scripts/catalog.ts`, its page in `docs/components/` and an
-   example of each variant in `examples/`; a new variant gets an example ("Rules of this repository" and
-   "Documentation pages" in `AGENTS.md`). After changing a component's properties, a token or a class, run
-   `make api-references`.
+   example of each variant in the `_examples/<slug>/` folder beside it; a new variant gets an example
+   ("Rules of this repository" and "Documentation pages" in `AGENTS.md`). After changing a component's properties, a
+   token or a class, run `make api-references`.
 4. **Check each site.** A change here is a change to three sites. Install the local copy in each site that uses the
    part you changed (`npm install --install-links ../forma`, "Working on Forma and a site together" in
    `README.md`), run its dev server and look at the pages that use it. Once a site uses the npm version, put its
@@ -41,14 +41,16 @@ The order matters, so a mistake shows where it is cheapest to fix:
 - **Relative imports only.** Forma files import each other by relative path, never through `@/`, and never import a
   site's files.
 - **One 24 × 24 frame for every icon.** An SVG in `src/assets/icons/` has `viewBox="0 0 24 24"`, brand marks included.
+  So does a product icon in `src/assets/product-icons/`, which keeps its own colors and draws its brand mark unchanged.
 - **A helper comes with its test.** A helper moves here together with its `.test.ts`, which `make test` runs. A site's
   server code keeps its own copy of a helper it needs, with a test that checks the copy matches this package's file.
 - **No new dependencies of the package.** The peer dependencies are `astro` and the optional `shiki`, which a site
   installs only to highlight code (`utils/highlight.ts`). The sites compile the package's source. A script of
   `scripts/` may add a devDependency it needs, since no site installs those: the brand build uses `harfbuzzjs` to
   place the letters, `wawoff2` to read the font and `sharp` to write the PNGs.
-- **The package's files are listed.** `files` in `package.json` lists what a release ships to npm. The documentation,
-  the examples and their sample media, and the scripts (`docs/`, `examples/`, `scripts/`) stay out of it.
+- **The package's files are listed.** `files` in `package.json` lists what a release ships to npm. The documentation
+  with its examples and the files they share, such as the sample media and the token tables, and the scripts
+  (`docs/`, `scripts/`) stay out of it.
 - **No version commits.** `package.json` stays at `0.0.0`; a GitHub Release sets the version ("Releasing" in
   `README.md`).
 
@@ -68,7 +70,7 @@ The order matters, so a mistake shows where it is cheapest to fix:
 Run these from the repository root. All four must pass:
 
 ```sh
-make check                 # type-checks the components, the examples and the scripts' readers (astro check)
+make check                 # checks the pages' markers, then type-checks the components, the examples and the scripts' readers
 make test                  # runs the tests, each a .test.ts beside the file it tests (node --test)
 make check-api-references  # fails when docs/api-references differs from the source
 make examples              # builds the example pages; the type check misses a wrong media import, the build does not

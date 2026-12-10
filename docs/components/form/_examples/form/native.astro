@@ -1,0 +1,21 @@
+---
+import Form from "@tangerina-io/forma/components/form/Form.astro";
+import Input from "@tangerina-io/forma/components/form/Input.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<Form name="verify" method="get" native submitWhenValid>
+  <Input
+    label="Verification code"
+    name="verification-code"
+    inputmode="numeric"
+    autocomplete="one-time-code"
+    maxlength={6}
+    help="The six digits in the email we sent you."
+    required
+  />
+  <ButtonWrapper>
+    <Button type="submit" spinner>Verify</Button>
+  </ButtonWrapper>
+</Form>

@@ -1,0 +1,16 @@
+---
+import Choice from "@tangerina-io/forma/components/form/Choice.astro";
+---
+
+<div class="flex-horizontal-wrap gap-3">
+  <Choice
+    variant="chip"
+    name="kind"
+    value="projects"
+    label="Projects"
+    checked
+  />
+  <Choice variant="chip" name="kind" value="files" label="Files" />
+  <Choice variant="chip" name="kind" value="members" label="Members" />
+  <Choice variant="chip" name="kind" value="invoices" label="Invoices" />
+</div>

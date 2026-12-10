@@ -1,0 +1,39 @@
+---
+import SearchPager from "@tangerina-io/forma/components/interactive/SearchPager.astro";
+
+const projects = [
+  { name: "Website redesign", updated: "Nov 28, 2026" },
+  { name: "Spring campaign", updated: "Nov 12, 2026" },
+  { name: "Annual report", updated: "Oct 3, 2026" },
+  { name: "Onboarding guide", updated: "Sep 21, 2026" },
+  { name: "Mobile app", updated: "Jun 14, 2026" },
+];
+---
+
+<SearchPager
+  label="Find a project"
+  emptyHeading="No projects match"
+  emptyText="Try another name."
+  pageSize={2}
+>
+  <div class="data-table">
+    <table class="text-style-small">
+      <thead>
+        <tr>
+          <th scope="col">Project</th>
+          <th scope="col">Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          projects.map((project) => (
+            <tr data-search={project.name.toLowerCase()}>
+              <td class="data-table-lead">{project.name}</td>
+              <td class="data-table-dot">{project.updated}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</SearchPager>

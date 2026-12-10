@@ -1,0 +1,23 @@
+---
+import Card from "@tangerina-io/forma/components/item/Card.astro";
+import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
+import layers from "@tangerina-io/forma/assets/icons/layers.svg";
+import users from "@tangerina-io/forma/assets/icons/users.svg";
+---
+
+<Grid medium={2}>
+  <Card
+    icon={layers}
+    heading="Projects"
+    text="Keep the files, notes and members of one piece of work together."
+    buttonLabel="View projects"
+    buttonHref="/components"
+  />
+  <Card
+    icon={users}
+    heading="Members"
+    text="Invite people to a project and choose what each one can change."
+    buttonLabel="Invite"
+    buttonHref="/components"
+  />
+</Grid>

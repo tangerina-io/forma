@@ -1,0 +1,28 @@
+---
+import PricingPlan from "@tangerina-io/forma/components/item/PricingPlan.astro";
+import Grid from "@tangerina-io/forma/components/wrapper/Grid.astro";
+---
+
+<Grid medium={2}>
+  <PricingPlan
+    headingTag="h4"
+    heading="Free"
+    price="$0"
+    priceNote="forever"
+    text="For one person and a few projects."
+    features={["Up to 3 projects", "1 member", "1 GB of files"]}
+    buttonLabel="Start free"
+    buttonHref="/get-started"
+  />
+  <PricingPlan
+    headingTag="h4"
+    heading="Pro"
+    price="$10"
+    priceNote="per month, or $100 per year"
+    text="For one person with more work to keep."
+    features={["Unlimited projects", "1 member", "100 GB of files"]}
+    buttonLabel="Subscribe"
+    buttonHref="/get-started"
+    variant="featured"
+  />
+</Grid>

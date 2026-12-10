@@ -14,32 +14,12 @@ import TableOfContents from "@tangerina-io/forma/components/content/TableOfConte
 ### Column and fold
 
 The `default` variant is the column beside the article, shown from 80rem. Below that width, the `inline` variant folds
-at the top of the article in its place, so a page draws both, as this one does. The sample's links lead to this page's
-headings. What goes in the default slot sits under the column's list.
+at the top of the article in its place, so a page draws both. What goes in the default slot sits under the column's
+list.
 
-<!-- live-example: components/content/table-of-contents/column-and-fold -->
+<!-- render: _examples/table-of-contents/column-and-fold.astro -->
 
-```astro
----
-import TableOfContents from "@tangerina-io/forma/components/content/TableOfContents.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
-
-// A Markdown page passes the headings its `render()` returns.
-const headings = [
-  { depth: 2, slug: "examples", text: "Examples" },
-  { depth: 3, slug: "column-and-fold", text: "Column and fold" },
-  { depth: 2, slug: "guidelines", text: "Guidelines" },
-  { depth: 2, slug: "properties", text: "Properties" },
-];
----
-
-<div class="flex-vertical-nowrap align-items-stretch">
-  <TableOfContents headings={headings} variant="inline" />
-  <TableOfContents headings={headings}>
-    <TextLink href="/get-started">Get started</TextLink>
-  </TableOfContents>
-</div>
-```
+<!-- code: _examples/table-of-contents/column-and-fold.astro -->
 
 ## Guidelines
 

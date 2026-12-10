@@ -1,0 +1,16 @@
+---
+import SplitButton from "@tangerina-io/forma/components/interactive/SplitButton.astro";
+---
+
+<div class="flex-horizontal-nowrap justify-content-end">
+  <SplitButton label="Export as PDF" toggleLabel="Other formats">
+    <div class="menu-list">
+      <a class="menu-item" href="/get-started">
+        <span class="menu-item-title">Export as CSV</span>
+      </a>
+      <a class="menu-item" href="/get-started">
+        <span class="menu-item-title">Export as PNG</span>
+      </a>
+    </div>
+  </SplitButton>
+</div>

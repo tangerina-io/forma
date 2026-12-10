@@ -3,12 +3,14 @@
 #
 #   1. checks that docs/api-references matches the components and the stylesheets (make check-api-references), so a
 #      release never carries a stale API reference;
-#   2. skips npm when it already has that version; otherwise type-checks the components and the examples and builds
-#      the example pages, so a package that does not type-check or whose examples do not build is never published, and publishes it to npm, public, with the repository
-#      secret NPM_TOKEN and a provenance statement that ties the release to this workflow run;
-#   3. builds the example pages and packs them with docs/ into docs.tar.gz, uploads it to the assets bucket under forma/releases/vX.Y.Z/ with the notes of
-#      the GitHub Release as changelog.md, and adds the release to forma/releases/releases.json; before that, when
-#      this is the newest release, it builds the brand files (scripts/brand.ts) and uploads them to forma/brand/;
+#   2. skips npm when it already has that version; otherwise checks the documentation's markers, type-checks the
+#      components and the examples and builds the example pages, so a package that does not type-check or whose
+#      examples do not build is never published, and publishes it to npm, public, with the repository secret
+#      NPM_TOKEN and a provenance statement that ties the release to this workflow run;
+#   3. builds the example pages and packs them with docs/, each beside its source, into docs.tar.gz, uploads it to the
+#      assets bucket under forma/releases/vX.Y.Z/ with the notes of the GitHub Release as changelog.md, and adds the
+#      release to forma/releases/releases.json; before that, when this is the newest release, it builds the brand
+#      files (scripts/brand.ts) and uploads them to forma/brand/;
 #   4. calls the deploy hook of the Help site, which rebuilds the documentation from releases.json.
 #
 # Nothing is attached to the GitHub Release, and a pre-release releases nothing. A failed run can be re-run, and a
@@ -92,7 +94,7 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Type-check
+      - name: Check the markers and type-check
         if: steps.published.outputs.published == 'false'
         run: npm run check
 

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { coordinate, decimal, fixed } from "./brand-path.ts";
 import { BRANDS, drawName, nameFont, pathBounds, writeBrand } from "./brand.ts";
@@ -87,24 +88,49 @@ test("rounds a tie to the even digit and keeps the sign of a negative zero", () 
   assert.equal(decimal(131.8674), "131.867");
 });
 
+// A brand with a product icon has one symbol in the icon's own colors; any other brand has a black and a white one.
+const PRODUCT_BRANDS = ["deformable"];
+
 test("writes an SVG and a PNG of each logo and symbol, at their sizes", async (context) => {
   const folder = mkdtempSync(join(tmpdir(), "forma-brand-"));
   context.after(() => rmSync(folder, { recursive: true, force: true }));
   await writeBrand(folder);
   const expected = BRANDS.flatMap(([brand]) =>
-    ["logo", "symbol"].flatMap((kind) =>
-      ["black", "white"].flatMap((color) =>
-        ["png", "svg"].map(
-          (extension) => `${brand}-${kind}-${color}.${extension}`,
-        ),
-      ),
-    ),
+    [
+      `${brand}-logo-black`,
+      `${brand}-logo-white`,
+      ...(PRODUCT_BRANDS.includes(brand)
+        ? [`${brand}-symbol`]
+        : [`${brand}-symbol-black`, `${brand}-symbol-white`]),
+    ].flatMap((name) => [`${name}.png`, `${name}.svg`]),
   );
   assert.deepEqual(readdirSync(folder).sort(), expected.sort());
   for (const file of expected.filter((name) => name.endsWith(".png"))) {
     const { width, height } = await sharp(join(folder, file)).metadata();
-    if (file.includes("-symbol-"))
+    if (file.includes("-symbol"))
       assert.deepEqual([width, height], [1024, 1024], file);
     else assert.equal(height, 400, file);
+  }
+});
+
+// A product icon holds a copy of its brand's mark, so a new mark needs a new product icon too.
+test("draws each product icon's glyph with its brand's mark", () => {
+  const assets = fileURLToPath(new URL("../src/assets/", import.meta.url));
+  const files = readdirSync(join(assets, "product-icons"));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const mark = /<path d="([^"]+)"/.exec(
+      readFileSync(join(assets, "icons", file), "utf8"),
+    )?.[1];
+    const paths = [
+      ...readFileSync(join(assets, "product-icons", file), "utf8").matchAll(
+        /<path [^>]*\bd="([^"]+)"/g,
+      ),
+    ].map((match) => match[1]);
+    assert.ok(mark, `src/assets/icons/${file} has no path`);
+    assert.ok(
+      paths.includes(mark),
+      `src/assets/product-icons/${file} does not draw the mark of src/assets/icons/${file}`,
+    );
   }
 });

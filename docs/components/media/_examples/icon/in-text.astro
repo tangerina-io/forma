@@ -1,0 +1,16 @@
+---
+import Icon from "@tangerina-io/forma/components/media/Icon.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import download from "@tangerina-io/forma/assets/icons/download.svg";
+import check from "@tangerina-io/forma/assets/icons/check.svg";
+---
+
+<div class="flex-vertical-nowrap gap-4">
+  <Paragraph>
+    Press <Icon src={download} variant="inline" /> Download to save the invoice.
+  </Paragraph>
+  <div class="flex-horizontal-wrap align-items-center gap-6">
+    <Icon src={check} variant="small" />
+    <Icon src={check} variant="small" bleed />
+  </div>
+</div>

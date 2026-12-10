@@ -13,52 +13,26 @@ import PageSequence from "@tangerina-io/forma/components/content/PageSequence.as
 
 ### Both pages
 
-Each link is a box with a word over its title: the page before on the left, the page after on the right. This site
-closes every page with one.
+Each link is a box with a word over its title: the page before on the left, the page after on the right.
 
-<!-- live-example: components/content/page-sequence/both -->
+<!-- render: _examples/page-sequence/both.astro -->
 
-```astro
----
-import PageSequence from "@tangerina-io/forma/components/content/PageSequence.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
----
-
-<Paragraph class="margin-block-0">
-  Install the package, then add its styles to your layout.
-</Paragraph>
-<PageSequence
-  previous={{ href: "/", title: "Overview" }}
-  next={{ href: "/components", title: "Components" }}
-/>
-```
+<!-- code: _examples/page-sequence/both.astro -->
 
 ### One side only
 
-On the first page, leave out `previous`: the next page keeps its place on the right. `label` names the links for screen
-readers.
+On the first page, leave out `previous`: the next page keeps its place on the right.
 
-<!-- live-example: components/content/page-sequence/first -->
+<!-- render: _examples/page-sequence/first.astro -->
 
-```astro
----
-import PageSequence from "@tangerina-io/forma/components/content/PageSequence.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
----
-
-<Paragraph class="margin-block-0">
-  The tokens, styles, components and icons of every Tangerina site.
-</Paragraph>
-<PageSequence
-  label="Next page of the guide"
-  next={{ href: "/get-started", title: "Get started" }}
-/>
-```
+<!-- code: _examples/page-sequence/first.astro -->
 
 ## Guidelines
 
 - Use `PageSequence` at the end of a page that is read in order, such as a guide or a tutorial, with the order of its
   sidebar.
+- Give each link its page's title. For a page in another group of the sidebar, add the group's name, such as
+  `Overview – Python`, since two groups can hold pages of the same title.
 - Leave it off pages that are not read in order, such as an account's settings.
 - `previousLabel` and `nextLabel` change the words over the titles, for a site in another language.
 

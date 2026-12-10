@@ -1,0 +1,21 @@
+---
+import "@tangerina-io/forma/styles/global.css";
+import ExamplePage from "@tangerina-io/forma/components/utility/ExamplePage.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+---
+
+<ExamplePage title="Content wrapper">
+  <main id="main">
+    <Section>
+      <ContentWrapper>
+        <Heading variant="h3">Share a project</Heading>
+        <Paragraph maxWidth={36}>
+          Invite members and work on the same files together.
+        </Paragraph>
+      </ContentWrapper>
+    </Section>
+  </main>
+</ExamplePage>

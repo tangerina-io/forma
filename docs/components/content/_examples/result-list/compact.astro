@@ -1,0 +1,33 @@
+---
+import ResultList from "@tangerina-io/forma/components/content/ResultList.astro";
+import Input from "@tangerina-io/forma/components/form/Input.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-2">
+  <Input
+    variant="search"
+    label="Search the documentation"
+    labelHidden
+    highlighted
+    value="invite"
+  />
+  <ResultList
+    variant="compact"
+    items={[
+      {
+        href: "/components",
+        place: ["Example app", "Members"],
+        title: ["Invite members"],
+        excerpt:
+          "<mark>Invite</mark> members by email from the project's settings.",
+      },
+      {
+        href: "/components",
+        place: ["Example app", "Projects"],
+        title: ["Share a project"],
+        excerpt:
+          "Each member you <mark>invite</mark> sees the project's files.",
+      },
+    ]}
+  />
+</div>

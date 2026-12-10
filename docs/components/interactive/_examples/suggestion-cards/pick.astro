@@ -1,0 +1,33 @@
+---
+import SuggestionCards from "@tangerina-io/forma/components/interactive/SuggestionCards.astro";
+import Input from "@tangerina-io/forma/components/form/Input.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5" id="ask-sample">
+  <SuggestionCards
+    shown={2}
+    label="Suggested searches"
+    items={[
+      { text: "Shared folders" },
+      { text: "API keys" },
+      { text: "Invoices" },
+      { text: "Notifications" },
+    ]}
+  />
+  <Input variant="search" label="Search the documentation" name="topic" />
+</div>
+
+<script>
+  const root = document.getElementById("ask-sample");
+  const field = root?.querySelector("input");
+
+  root?.addEventListener("click", (event) => {
+    const card = (event.target as Element).closest<HTMLElement>(
+      "[data-suggestion]",
+    );
+    if (!card || !field) return;
+    field.value = card.dataset.suggestion ?? "";
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.focus();
+  });
+</script>

@@ -2,25 +2,24 @@
  * Packs docs/ into docs.tar.gz, the copy of one release's documentation that the Help site builds that version's pages
  * from. The release workflow uploads it under forma/releases/v<version>/docs.tar.gz of the assets bucket.
  *
- * The archive holds every file of docs/ (the Markdown and the pictures beside it) at its path inside docs/, with no
- * folder entries and no leading folder. With --examples, it also holds the built example pages
- * (scripts/examples-build.ts) under `_examples/`, so each version draws its examples with its own Forma. It is a plain ustar archive, which the Help site unpacks with the Node standard
- * library, and the same documentation always gives the same bytes: sorted paths, no owners, a fixed time.
+ * The archive holds every file of docs/ (the Markdown pages, the pictures beside them and the examples' sources) at
+ * its path inside docs/, with no folder entries and no leading folder. With --examples, it also holds the built example
+ * pages (scripts/examples-build.ts) at their own paths, which lay each beside its source, and their files in `_astro/`,
+ * so each version draws its examples with its own Forma and shows each one's source under it. It refuses a path that
+ * both folders hold, as one would hide the other. It is a plain ustar archive, which the Help site unpacks with the
+ * Node standard library, and the same documentation always gives the same bytes: sorted paths, no owners, a fixed
+ * time. It refuses pages whose markers are wrong (scripts/page-markers.ts), as Help builds every version from its
+ * bundle.
  *
  * Run it from the repository's root:
  *
  *     node scripts/docs-bundle.ts OUTPUT [--docs FOLDER] [--examples FOLDER]
  */
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { filesUnder, readPages } from "./page-markers.ts";
 
 const BLOCK = 512;
 
@@ -65,46 +64,34 @@ const header = (path: string, size: number) => {
   return block;
 };
 
-/** The files under `folder`, as sorted paths relative to it, leaving out hidden ones such as .DS_Store. */
-const filesUnder = (folder: string) =>
-  readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) =>
-      relative(folder, join(entry.parentPath, entry.name)).replaceAll(
-        "\\",
-        "/",
-      ),
-    )
-    .filter((path) => !path.split("/").some((part) => part.startsWith(".")))
-    .sort();
-
-/** The folder inside the archive that holds the built example pages. */
-export const EXAMPLES_FOLDER = "_examples";
-
 /**
  * Writes the gzipped ustar archive of every file under `docs`, and of the built example pages under `examples` when it
- * is given, to `output`, and returns the paths it holds.
+ * is given, at the same paths, to `output`, and returns the paths it holds, sorted.
  */
 export const bundle = (docs: string, output: string, examples?: string) => {
   if (!existsSync(join(docs, "overview.md")))
     throw new Error(
       `${docs} holds no overview.md, so it is not the documentation folder`,
     );
-  if (existsSync(join(docs, EXAMPLES_FOLDER)))
-    throw new Error(
-      `${docs}/${EXAMPLES_FOLDER} would be mistaken for the example pages`,
-    );
   if (examples && !existsSync(join(examples, "_astro")))
     throw new Error(
       `${examples} holds no _astro folder, so it is not the built example pages`,
     );
+  readPages(docs);
+  const documentation = filesUnder(docs);
+  const built = examples ? filesUnder(examples) : [];
+  const written = new Set(documentation);
+  const both = built.filter((path) => written.has(path));
+  if (both.length > 0)
+    throw new Error(
+      `${docs} and ${examples} both hold ${both.join(", ")}, so one would hide the other`,
+    );
   const files = [
-    ...filesUnder(docs).map((path) => ({ path, file: join(docs, path) })),
-    ...(examples ? filesUnder(examples) : []).map((path) => ({
-      path: `${EXAMPLES_FOLDER}/${path}`,
-      file: join(examples!, path),
-    })),
-  ];
+    ...documentation.map((path) => ({ path, file: join(docs, path) })),
+    ...built.map((path) => ({ path, file: join(examples!, path) })),
+  ].sort((first, second) =>
+    first.path < second.path ? -1 : first.path > second.path ? 1 : 0,
+  );
   const paths = files.map(({ path }) => path);
   const parts: Buffer[] = [];
   for (const { path, file } of files) {

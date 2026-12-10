@@ -1,0 +1,25 @@
+---
+import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
+import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import Code from "@tangerina-io/forma/components/typography/Code.astro";
+import { highlight } from "@tangerina-io/forma/utils/highlight.ts";
+
+const install = "npm install example";
+---
+
+<Tabs id="install">
+  <TabLink slot="links">Computer</TabLink>
+  <TabLink slot="links">Phone</TabLink>
+  <TabLink slot="links">Server</TabLink>
+  <ContentWrapper>
+    <Paragraph>Download the app, then open it and sign in.</Paragraph>
+  </ContentWrapper>
+  <ContentWrapper>
+    <Paragraph>Install the app from your phone's app store.</Paragraph>
+  </ContentWrapper>
+  <ContentWrapper>
+    <Code code={install} language="sh" html={await highlight(install, "sh")} />
+  </ContentWrapper>
+</Tabs>

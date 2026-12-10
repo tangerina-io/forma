@@ -1,0 +1,11 @@
+---
+import Input from "@tangerina-io/forma/components/form/Input.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+---
+
+<Input variant="password" name="sign-in-password">
+  <Paragraph slot="label-end" variant="small" class="margin-top-0">
+    <TextLink href="/forgot-password">Forgot your password?</TextLink>
+  </Paragraph>
+</Input>

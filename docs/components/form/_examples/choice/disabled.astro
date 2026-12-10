@@ -1,0 +1,13 @@
+---
+import Choice from "@tangerina-io/forma/components/form/Choice.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-start gap-5">
+  <Choice label="Keep my saved card" name="keep-card" checked disabled />
+  <Choice
+    variant="toggle"
+    label="Pay with the saved card"
+    name="pay-saved-card"
+    disabled
+  />
+</div>

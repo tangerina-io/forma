@@ -4,8 +4,7 @@ description: Install the package in an Astro site, load its font, styles and hea
 order: 2
 ---
 
-Tangerina Forma is the npm package `@tangerina-io/forma`. This page goes from the install to a first
-page built from its components.
+Tangerina Forma is the npm package `@tangerina-io/forma`.
 
 ## Requirements
 
@@ -20,7 +19,7 @@ Add the package from npm:
 npm install @tangerina-io/forma
 ```
 
-Astro is a peer dependency: the package uses your site's own Astro, so install that first if the site has none yet.
+Astro is a peer dependency: the package uses your site's own Astro.
 
 ## Add the font
 
@@ -111,7 +110,7 @@ built on.
 
 The package comes with its rules, in `node_modules/@tangerina-io/forma/LUMOS.md`: how to compose a page, when a custom
 component is worth it, and the checklists a new style and a new component must pass. Read it before you add a page, a
-component or a style, and point your AI assistant to it too. The short version:
+component or a style, and point your coding assistant to it too. The short version:
 
 - Build a page from existing components. Create a component only when CSS or a script belongs to an element.
 - Utility classes override one instance; a look that needs several of them together is a variant of the component.
@@ -119,7 +118,7 @@ component or a style, and point your AI assistant to it too. The short version:
 
 ## Use the skills
 
-The package ships the skills an AI assistant follows for the bigger jobs, in
+The package ships the skills a coding assistant follows for the bigger jobs, in
 `node_modules/@tangerina-io/forma/.agents/skills/`, each a `SKILL.md` with the scripts it runs:
 
 - `lumos-audit-props`

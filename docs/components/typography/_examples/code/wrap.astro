@@ -1,0 +1,15 @@
+---
+import Code from "@tangerina-io/forma/components/typography/Code.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <Code
+    variant="wrap"
+    code="npx example deploy --project website --environment production --directory /path/to/project/dist   # sends the built files"
+  />
+  <Code
+    variant="wrap"
+    code="app-9f3c27d1b84e6a05c2f7e91d3b6a48c0e5d17f2a96b3c8e04d71a5f9c2e6b38d"
+    copyAriaLabel="Copy client ID"
+  />
+</div>

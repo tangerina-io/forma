@@ -1,0 +1,15 @@
+---
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Eyebrow from "@tangerina-io/forma/components/typography/Eyebrow.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import Img from "@tangerina-io/forma/components/media/Img.astro";
+import sampleImage from "../../../../_examples/sample.jpg";
+---
+
+<ContentWrapper variant="contain">
+  <Eyebrow variant="tag">New</Eyebrow>
+  <Heading variant="h4" anchor={false}>Example app</Heading>
+  <Paragraph> Projects, files and members in one place. </Paragraph>
+  <Img slot="column2" src={sampleImage} />
+</ContentWrapper>

@@ -1,0 +1,39 @@
+---
+import Modal from "@tangerina-io/forma/components/interactive/Modal.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+import DetailList from "@tangerina-io/forma/components/content/DetailList.astro";
+import DetailListItem from "@tangerina-io/forma/components/content/DetailListItem.astro";
+---
+
+<ButtonWrapper marginTop="0">
+  <Button emphasis="secondary" data-modal-open="device-details">
+    View device
+  </Button>
+  <TextLink href="#plan-details">View plan</TextLink>
+</ButtonWrapper>
+<Modal
+  id="device-details"
+  label="Device details"
+  heading="Studio workstation"
+  variant="side-panel"
+>
+  <DetailList class="margin-top-6">
+    <DetailListItem term="System">macOS on Arm</DetailListItem>
+    <DetailListItem term="Signed in">Nov 28, 2026</DetailListItem>
+    <DetailListItem term="Plan">Pro, yearly</DetailListItem>
+  </DetailList>
+</Modal>
+<Modal
+  id="plan-details"
+  label="Plan details"
+  heading="Pro, yearly"
+  text="Up to 10 projects, for one member."
+  variant="full-screen"
+>
+  <DetailList class="margin-top-6">
+    <DetailListItem term="Renews">Nov 28, 2027</DetailListItem>
+    <DetailListItem term="Projects">4 of 10</DetailListItem>
+  </DetailList>
+</Modal>

@@ -1,0 +1,19 @@
+---
+import MessageThread from "@tangerina-io/forma/components/content/MessageThread.astro";
+---
+
+<MessageThread
+  variant="chat"
+  messages={[
+    {
+      author: "Question",
+      text: "How do I invite a member to my project?",
+      mine: true,
+      files: ["project-settings.png"],
+    },
+    {
+      author: "Answer",
+      text: "Open the project's settings, choose Invite member and enter their email.",
+    },
+  ]}
+/>

@@ -1,0 +1,20 @@
+---
+import Slider from "@tangerina-io/forma/components/interactive/Slider.astro";
+import Card from "@tangerina-io/forma/components/item/Card.astro";
+---
+
+<Slider label="Tutorials" variant="contained" medium={2} large={3}>
+  <Card heading="Create a project" text="Name it, then add your first files." />
+  <Card
+    heading="Invite members"
+    text="Share a project with the people you work with."
+  />
+  <Card
+    heading="Create an API key"
+    text="Connect your own tools to your projects."
+  />
+  <Card
+    heading="Turn on notifications"
+    text="Hear about new files and comments as they land."
+  />
+</Slider>

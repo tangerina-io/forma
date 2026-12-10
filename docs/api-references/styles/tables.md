@@ -31,6 +31,7 @@ One-line cells, each row folded into lines of text when the table is narrow. Onl
 | `data-table-link`    | The link that names its row, in the lead cell: underlined like any link an author writes, in medium weight. Only the name is the link, not the row. |
 | `data-table-lead`    | The cell that leads the row.                                                                                                                        |
 | `medium`             | Beside `data-table-lead`, sets the lead in medium weight, for a row with no link whose lead names it.                                               |
+| `data-table-first`   | A cell that stays on the lead's line when the row folds, such as a number or a status. The other cells go below it.                                 |
 | `data-table-dot`     | Sets a cell apart with a dot when the row folds.                                                                                                    |
 | `data-table-actions` | The cell that ends the row, with its links or buttons.                                                                                              |
 | `data-table-action`  | A link or button in a row, underlined like any link an author writes.                                                                               |

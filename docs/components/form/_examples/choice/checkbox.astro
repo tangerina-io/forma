@@ -1,0 +1,14 @@
+---
+import Choice from "@tangerina-io/forma/components/form/Choice.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-start gap-5">
+  <Choice
+    label="Email me about new releases"
+    description="One email per release, never more."
+  />
+  <Choice label="I accept the terms" name="accept-terms" required>
+    I accept the <TextLink href="/terms">terms</TextLink>
+  </Choice>
+</div>

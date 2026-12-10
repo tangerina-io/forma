@@ -15,47 +15,18 @@ import DetailListItem from "@tangerina-io/forma/components/content/DetailListIte
 
 With `multiline`, the line breaks typed into the value stay, as a device's notes need.
 
-<!-- live-example: components/content/detail-list-item/multiline -->
+<!-- render: _examples/detail-list-item/multiline.astro -->
 
-```astro
----
-import DetailList from "@tangerina-io/forma/components/content/DetailList.astro";
-import DetailListItem from "@tangerina-io/forma/components/content/DetailListItem.astro";
----
-
-<DetailList>
-  <DetailListItem term="Device">Render node 04</DetailListItem>
-  <DetailListItem term="Notes" multiline>
-    {"Rack 2, top shelf.\nAsk before a restart."}
-  </DetailListItem>
-</DetailList>
-```
+<!-- code: _examples/detail-list-item/multiline.astro -->
 
 ### Optional values
 
 An item with no term or no value draws nothing. Here the company is empty, so its row is left out, with no condition
 around it.
 
-<!-- live-example: components/content/detail-list-item/optional -->
+<!-- render: _examples/detail-list-item/optional.astro -->
 
-```astro
----
-import DetailList from "@tangerina-io/forma/components/content/DetailList.astro";
-import DetailListItem from "@tangerina-io/forma/components/content/DetailListItem.astro";
-
-const billing = {
-  name: "Ada Lovelace",
-  company: "",
-  country: "United Kingdom",
-};
----
-
-<DetailList>
-  <DetailListItem term="Name">{billing.name}</DetailListItem>
-  <DetailListItem term="Company">{billing.company}</DetailListItem>
-  <DetailListItem term="Country">{billing.country}</DetailListItem>
-</DetailList>
-```
+<!-- code: _examples/detail-list-item/optional.astro -->
 
 ## Guidelines
 

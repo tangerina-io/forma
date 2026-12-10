@@ -18,7 +18,7 @@ Tangerina Forma's styles are plain CSS: custom properties, which the documentati
 - [Menus](/forma/api-references/styles/menus/): The classes of a menu's rows and of the panel a script opens.
 - [Surfaces](/forma/api-references/styles/surfaces/): The classes of a card's look on a plain box.
 - [Tables](/forma/api-references/styles/tables/): The classes of a frame for wide tables and of rows that fold into lines.
-- [Text](/forma/api-references/styles/text/): The classes of headings and text, a heading's accent and anchor, and a price on one baseline.
+- [Text](/forma/api-references/styles/text/): The classes of headings and text, a heading's accent and anchor, keys, and a price on one baseline.
 - [Layout](/forma/api-references/styles/layout/): The classes of sections, flex and grid layouts, and the helpers for margins, covers, display and media.
 - [Utilities](/forma/api-references/styles/utilities/): Every single-purpose class of utilities.css, with what it sets.
 

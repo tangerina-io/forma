@@ -22,10 +22,7 @@ import download from "@tangerina-io/forma/assets/icons/download.svg";
 The outlined icons draw their lines at the border's width at any size. Brand marks are Tangerina's own; logos belong to
 the companies they name and only link to them.
 
-Every file is in `@tangerina-io/forma/assets/icons/`. Import one by its file name, such as
-`import arrowUpRight from "@tangerina-io/forma/assets/icons/arrow-up-right.svg";`.
-
-<!-- live-example: foundations/icons/all-icons -->
+<!-- render: _examples/icons/all-icons.astro -->
 
 ### Icons
 
@@ -35,12 +32,13 @@ Every file is in `@tangerina-io/forma/assets/icons/`. Import one by its file nam
 - `arrow.svg`: a chevron, for a menu that opens, a trail and the next or previous page.
 - `badge-check.svg`: something checked and approved.
 - `ban.svg`: something blocked or refused.
-- `blend.svg`: two shapes that overlap, such as objects that collide.
+- `blend.svg`: two shapes that overlap, such as two sets that share items.
 - `blocks.svg`: blocks that fit together, such as connected apps.
 - `book-open.svg`: documentation and guides.
 - `box.svg`: a product or a package.
 - `check-check.svg`: deliveries or steps that went through, such as sent events.
 - `check.svg`: a checked choice, a copied text or a feature a plan includes.
+- `close.svg`: close a dialog, clear a field or remove an item.
 - `code-xml.svg`: markup or source code.
 - `code.svg`: code in general.
 - `cog.svg`: the machinery that does the work, such as an engine.
@@ -55,7 +53,7 @@ Every file is in `@tangerina-io/forma/assets/icons/`. Import one by its file nam
 - `file.svg`: a file of any kind.
 - `gift.svg`: a gift or a free offer.
 - `hammer.svg`: building and tools.
-- `hand.svg`: a hand that presses or holds, such as an object that keeps a dent.
+- `hand.svg`: a hand that presses or holds, such as an item to drag.
 - `headset.svg`: support.
 - `history.svg`: a history of past events.
 - `hourglass.svg`: time running out or waiting.
@@ -87,15 +85,15 @@ Every file is in `@tangerina-io/forma/assets/icons/`. Import one by its file nam
 - `shield-user.svg`: an administrator.
 - `sidebar.svg`: open or close a sidebar.
 - `spinner.svg`: something loading, as `Spinner` draws it.
-- `split.svg`: one path that splits in two, such as one engine in several products.
+- `split.svg`: one path that splits in two, such as a branch.
 - `square-key.svg`: a key in a box, such as an app's client keys.
 - `square-pen.svg`: write something new, such as a new chat.
 - `square-repeat.svg`: a renewal in a box, such as a subscription.
-- `square-stack.svg`: boxes stacked one on another, such as a simulation that steps through frames.
+- `square-stack.svg`: boxes stacked one on another, such as versions of a file.
 - `square-text.svg`: a case or a note in a box, such as a support case.
 - `stop.svg`: stop something running, such as an answer being written.
 - `sun.svg`: the light theme.
-- `swatch-book.svg`: swatches, such as material presets.
+- `swatch-book.svg`: swatches, such as a theme's colors.
 - `toolbox.svg`: a set of tools.
 - `user-key.svg`: what an account lets an app reach, such as sign-in scopes.
 - `user.svg`: an account.
@@ -108,6 +106,14 @@ Every file is in `@tangerina-io/forma/assets/icons/`. Import one by its file nam
 - `tangerina.svg`: the Tangerina mark, as `Logo` and `Avatar` draw it.
 - `deformable.svg`: the Deformable mark.
 - `forma.svg`: the Forma mark.
+
+### Product icons
+
+A product icon is the product's brand mark on a colored tile. It keeps its own colors, on light and dark alike, so it
+does not take the text's color. Import it from `@tangerina-io/forma/assets/product-icons/` and draw it with `Icon`.
+
+- `deformable.svg`: the Deformable product icon.
+- `forma.svg`: the Forma product icon.
 
 ### Logos
 

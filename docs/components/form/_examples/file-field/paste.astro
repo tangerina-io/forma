@@ -1,0 +1,20 @@
+---
+import FileField from "@tangerina-io/forma/components/form/FileField.astro";
+import Form from "@tangerina-io/forma/components/form/Form.astro";
+import Textarea from "@tangerina-io/forma/components/form/Textarea.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<Form name="report" successMessage="Thanks. The report is in.">
+  <Textarea
+    label="What happened?"
+    name="report-message"
+    placeholder="Paste a screenshot here to attach it."
+    required
+  />
+  <FileField name="report-files" pasteFrom="report-message" />
+  <ButtonWrapper>
+    <Button type="submit">Send report</Button>
+  </ButtonWrapper>
+</Form>

@@ -1,0 +1,21 @@
+---
+import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
+import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+---
+
+<Tabs id="steps" playback="auto">
+  <TabLink slot="links">Create</TabLink>
+  <TabLink slot="links">Invite</TabLink>
+  <TabLink slot="links">Review</TabLink>
+  <ContentWrapper>
+    <Paragraph>Start a project and add its files.</Paragraph>
+  </ContentWrapper>
+  <ContentWrapper>
+    <Paragraph>Add the members who work on it.</Paragraph>
+  </ContentWrapper>
+  <ContentWrapper>
+    <Paragraph>Leave comments on each file and resolve them.</Paragraph>
+  </ContentWrapper>
+</Tabs>

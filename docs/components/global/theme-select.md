@@ -13,33 +13,12 @@ import ThemeSelect from "@tangerina-io/forma/components/global/ThemeSelect.astro
 
 ### System, light and dark
 
-Three options in one row. A choice changes the theme at once and is kept for the next visit; System follows the
-computer's setting. The frame keeps the choice to itself until this page reloads.
+Three options in one row. A choice changes the theme at once; System follows the computer's setting. The frame keeps
+the choice to itself until this page reloads.
 
-<!-- live-frame: components/global/theme-select/default height=16 -->
+<!-- render: _examples/theme-select/default.astro height=16 -->
 
-```astro
----
-import ThemeSelect from "@tangerina-io/forma/components/global/ThemeSelect.astro";
-import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
----
-
-<main id="main">
-  <Section paddingTop="small" paddingBottom="small">
-    <ContentWrapper>
-      <Heading tag="h1" variant="h5">Appearance</Heading>
-      <Paragraph maxWidth={44}>
-        The system theme follows your computer. Light and dark stay on every
-        Tangerina site.
-      </Paragraph>
-      <ThemeSelect />
-    </ContentWrapper>
-  </Section>
-</main>
-```
+<!-- code: _examples/theme-select/default.astro -->
 
 ## Accessibility and behavior
 

@@ -1,0 +1,18 @@
+---
+import Icon from "@tangerina-io/forma/components/media/Icon.astro";
+import layers from "@tangerina-io/forma/assets/icons/layers.svg";
+import users from "@tangerina-io/forma/assets/icons/users.svg";
+---
+
+<div class="menu-list outlined-frame padding-2 text-style-small">
+  <a class="menu-item" href="/patterns/menus" aria-current="page">
+    <span class="menu-item-mark"><Icon src={layers} /></span>
+    <span class="menu-item-title">Projects</span>
+    <span class="menu-item-text">The projects you work on.</span>
+  </a>
+  <a class="menu-item" href="/icons">
+    <span class="menu-item-mark"><Icon src={users} /></span>
+    <span class="menu-item-title">Members</span>
+    <span class="menu-item-text">The people in your workspace.</span>
+  </a>
+</div>

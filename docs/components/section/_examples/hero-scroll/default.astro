@@ -1,0 +1,39 @@
+---
+import HeroScroll from "@tangerina-io/forma/components/section/HeroScroll.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import Section from "@tangerina-io/forma/components/wrapper/Section.astro";
+import sampleVideo from "../../../../_examples/sample.mp4";
+import sampleImage from "../../../../_examples/sample.jpg";
+---
+
+<main id="main">
+  <HeroScroll
+    src={sampleVideo}
+    poster={sampleImage.src}
+    label="Red, orange and yellow light folds slowly"
+  >
+    <ContentWrapper centered>
+      <Heading tag="h1" variant="h1" maxWidth={18} class="heading-accent">
+        Every project in <strong>one</strong> place
+      </Heading>
+      <Paragraph variant="large" maxWidth={44}>
+        Scroll, and the colors drift with the page.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button element="link" href="/get-started">Get started</Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </HeroScroll>
+  <Section>
+    <ContentWrapper>
+      <Heading variant="h4">After the hero</Heading>
+      <Paragraph maxWidth={52}>
+        The page goes on once the video has played to its end.
+      </Paragraph>
+    </ContentWrapper>
+  </Section>
+</main>

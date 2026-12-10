@@ -1,0 +1,23 @@
+---
+import BaseHead from "@tangerina-io/forma/components/utility/BaseHead.astro";
+import DropOnceParameter from "@tangerina-io/forma/components/utility/DropOnceParameter.astro";
+import Notice from "@tangerina-io/forma/components/content/Notice.astro";
+
+const made = Astro.url.searchParams.has("made");
+---
+
+<html lang="en">
+  <head>
+    <BaseHead
+      siteName="Example app"
+      siteDescription="Your projects, files and members."
+      title="Projects"
+    />
+    <DropOnceParameter parameter="made" />
+  </head>
+  <body>
+    <main id="main">
+      <Notice render={made} tone="info">The project was created.</Notice>
+    </main>
+  </body>
+</html>

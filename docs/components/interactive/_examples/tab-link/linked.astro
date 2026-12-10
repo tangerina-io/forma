@@ -1,0 +1,27 @@
+---
+import TabLink from "@tangerina-io/forma/components/interactive/TabLink.astro";
+import Tabs from "@tangerina-io/forma/components/interactive/Tabs.astro";
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <Tabs id="plans">
+    <TabLink slot="links">Free</TabLink>
+    <TabLink slot="links">Pro</TabLink>
+    <TabLink slot="links">Team</TabLink>
+    <ContentWrapper id="free-plan">
+      <Paragraph>One project, for one member.</Paragraph>
+    </ContentWrapper>
+    <ContentWrapper id="pro-plan">
+      <Paragraph>Up to 10 projects, for one member.</Paragraph>
+    </ContentWrapper>
+    <ContentWrapper id="team-plan">
+      <Paragraph>Unlimited projects, for every member of a team.</Paragraph>
+    </ContentWrapper>
+  </Tabs>
+  <Paragraph>
+    <TextLink href="#pro-plan">View the Pro plan</TextLink>
+  </Paragraph>
+</div>

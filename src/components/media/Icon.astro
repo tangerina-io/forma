@@ -7,7 +7,7 @@ interface Props extends HTMLAttributes<"svg"> {
   /** Imported SVG. Omit to render nothing. */
   src?: SvgComponent;
   /** Icon size. */
-  variant?: "small" | "medium" | "large" | "full-width" | "inline";
+  variant?: "small" | "medium" | "large" | "huge" | "full-width" | "inline";
   /** Draws the frame's middle four fifths across the whole size, in the same room, for marks that reach its edges,
    *  such as arrows and checks beside text. `inline` always bleeds. */
   bleed?: boolean;
@@ -56,6 +56,10 @@ if (import.meta.env.DEV && render && !Svg) {
 
       &.large {
         --_size: 2em;
+      }
+
+      &.huge {
+        --_size: 3em;
       }
 
       &.full-width {

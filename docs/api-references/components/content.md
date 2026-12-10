@@ -79,7 +79,7 @@ interface Props {
 }
 ```
 
-A list of terms and their values, such as a license's details.
+A list of terms and their values, such as an invoice's details.
 
 **Properties**
 

@@ -17,52 +17,9 @@ The default slot holds the form and what goes with it, centered in its column, w
 under it. From 64rem a panel beside the form holds the `art` slot and the logo moves into its corner; narrower, the
 panel goes and the form fills the page.
 
-<!-- live-frame: components/section/auth-split/sign-in height=46 layoutWidth=64 narrowHeight=48 -->
+<!-- render: _examples/auth-split/sign-in.astro height=46 layoutWidth=64 narrowHeight=48 -->
 
-```astro
----
-import AuthSplit from "@tangerina-io/forma/components/section/AuthSplit.astro";
-import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import Input from "@tangerina-io/forma/components/form/Input.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<main id="main">
-  <AuthSplit
-    siteName="Tangerina Account"
-    suffix="Account"
-    legal={[
-      {
-        label: "Privacy Policy",
-        href: "https://tangerina.io/legal/privacy-policy",
-      },
-      {
-        label: "Terms of Use",
-        href: "https://tangerina.io/legal/terms-of-use",
-      },
-    ]}
-  >
-    <ContentWrapper>
-      <Heading tag="h1" variant="h4">Sign in</Heading>
-      <Paragraph>
-        New user? <TextLink href="/get-started">Create an account</TextLink>
-      </Paragraph>
-    </ContentWrapper>
-    <Form name="sign-in" native>
-      <Input variant="email" name="email" />
-      <Input variant="password" name="password" />
-      <ButtonWrapper>
-        <Button type="submit">Sign in</Button>
-      </ButtonWrapper>
-    </Form>
-  </AuthSplit>
-</main>
-```
+<!-- code: _examples/auth-split/sign-in.astro -->
 
 ## Accessibility and behavior
 

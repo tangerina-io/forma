@@ -15,40 +15,17 @@ import Textarea from "@tangerina-io/forma/components/form/Textarea.astro";
 
 It grows from three lines to twelve, then scrolls. A `required` field marks its label; `help` sits under it.
 
-<!-- live-example: components/form/textarea/default -->
+<!-- render: _examples/textarea/default.astro -->
 
-```astro
----
-import Textarea from "@tangerina-io/forma/components/form/Textarea.astro";
----
-
-<Textarea
-  label="Describe the problem"
-  placeholder="What happened, and what did you expect?"
-  help="Name the host and its version."
-  maxlength={5000}
-  required
-/>
-```
+<!-- code: _examples/textarea/default.astro -->
 
 ### Fewer or more lines
 
 `minLines` and `maxLines` set how far it grows. Drag its corner to make it taller.
 
-<!-- live-example: components/form/textarea/lines -->
+<!-- render: _examples/textarea/lines.astro -->
 
-```astro
----
-import Textarea from "@tangerina-io/forma/components/form/Textarea.astro";
----
-
-<Textarea
-  label="Release notes"
-  value={"Bakes resume where they stopped.\nPresets show their material in the list.\nA copied preset keeps its name."}
-  minLines={2}
-  maxLines={5}
-/>
-```
+<!-- code: _examples/textarea/lines.astro -->
 
 ## Guidelines
 

@@ -105,8 +105,7 @@ const signature = (name: string, path: string, props: PropDoc[]) =>
 
 /**
  * The See also row: the component's guide page, when the documentation has one (`docs/components/<folder>/<slug>.md`),
- * then each part of the Styles API Reference whose classes it draws, as the Deformable API references link a guide and
- * then an item's twins.
+ * then each part of the Styles API Reference whose classes it draws: a guide first, then the item's twins.
  */
 const seeAlso = (entry: ComponentEntry, docs: string, styles: StyleLink[]) => {
   const slug = componentSlug(entry.name);

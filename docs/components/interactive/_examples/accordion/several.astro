@@ -1,0 +1,17 @@
+---
+import Accordion from "@tangerina-io/forma/components/interactive/Accordion.astro";
+import AccordionItem from "@tangerina-io/forma/components/interactive/AccordionItem.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+---
+
+<Accordion single={false} openFirst>
+  <AccordionItem heading="Free">
+    <Paragraph>One project, for one member.</Paragraph>
+  </AccordionItem>
+  <AccordionItem heading="Pro">
+    <Paragraph>Up to 10 projects, for one member.</Paragraph>
+  </AccordionItem>
+  <AccordionItem heading="Team">
+    <Paragraph>Unlimited projects, for every member of a team.</Paragraph>
+  </AccordionItem>
+</Accordion>

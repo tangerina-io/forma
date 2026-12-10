@@ -1,0 +1,22 @@
+---
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import codeXml from "@tangerina-io/forma/assets/icons/code-xml.svg";
+---
+
+<div class="flex-vertical-nowrap align-items-start gap-4">
+  <Paragraph>
+    Read the <TextLink href="/get-started">guide</TextLink> first, or view the
+    <TextLink href="https://example.com">documentation</TextLink>.
+  </Paragraph>
+  <TextLink href="/foundations/links">Forgot your password?</TextLink>
+  <Button
+    element="link"
+    href="https://github.com/tangerina-io/forma"
+    variant="link"
+    icon={codeXml}
+  >
+    View source
+  </Button>
+</div>

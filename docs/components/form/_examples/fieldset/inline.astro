@@ -1,0 +1,10 @@
+---
+import Fieldset from "@tangerina-io/forma/components/form/Fieldset.astro";
+import Choice from "@tangerina-io/forma/components/form/Choice.astro";
+---
+
+<Fieldset legend="Notify me about" variant="inline" legendStyle="label">
+  <Choice label="Invoices" name="notify" value="invoices" checked />
+  <Choice label="New members" name="notify" value="members" />
+  <Choice label="New sessions" name="notify" value="sessions" />
+</Fieldset>

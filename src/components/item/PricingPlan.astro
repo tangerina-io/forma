@@ -23,7 +23,7 @@ type Props = HTMLAttributes<"div"> & {
   text?: string;
   /** What the plan includes, one line each. Supports inline markup. */
   features?: string[];
-  /** Button label. Omit to hide the button. The default slot replaces the button, for a plan with several. */
+  /** Button label. Omit to hide the button. Buttons in the default slot replace it, for a plan with several. */
   buttonLabel?: string;
   /** Button destination. */
   buttonHref?: string;
@@ -85,13 +85,11 @@ const actions = render ? await slotContent(Astro.slots) : "";
           ))}
         </ul>
       )}
-      {actions ? (
-        <div class="pricing-plan_actions">
-          <Fragment set:html={actions} />
-        </div>
-      ) : (
-        buttonLabel && (
-          <ButtonWrapper marginTop="auto">
+      {(actions || buttonLabel) && (
+        <ButtonWrapper marginTop="auto">
+          {actions ? (
+            <Fragment set:html={actions} />
+          ) : (
             <Button
               element="link"
               href={buttonHref}
@@ -99,8 +97,8 @@ const actions = render ? await slotContent(Astro.slots) : "";
             >
               {buttonLabel}
             </Button>
-          </ButtonWrapper>
-        )
+          )}
+        </ButtonWrapper>
       )}
     </div>
   )
@@ -149,10 +147,6 @@ const actions = render ? await slotContent(Astro.slots) : "";
       align-items: center;
       height: 1lh;
       color: var(--heading-accent);
-    }
-
-    .pricing-plan_actions {
-      margin-top: auto;
     }
   }
 </style>

@@ -16,59 +16,25 @@ import Select from "@tangerina-io/forma/components/form/Select.astro";
 The `list` variant shows `options`: a string is both the value and the label, or give each a `value` and a `label`. The
 `placeholder` shows until a value is picked.
 
-<!-- live-example: components/form/select/list -->
+<!-- render: _examples/select/list.astro -->
 
-```astro
----
-import Select from "@tangerina-io/forma/components/form/Select.astro";
----
-
-<div class="flex-vertical-nowrap align-items-stretch gap-5">
-  <Select
-    label="License"
-    options={["Standalone", "Application"]}
-    value="Standalone"
-  />
-  <Select
-    label="Host"
-    options={[
-      { value: "blender", label: "Blender" },
-      { value: "maya", label: "Maya" },
-    ]}
-    placeholder="Choose a host…"
-    required
-  />
-</div>
-```
+<!-- code: _examples/select/list.astro -->
 
 ### Dates and states
 
 The `month`, `day` and `year` variants fill their own options, as `state` does with the US states. A year list runs from
 `to` back to `from`.
 
-<!-- live-example: components/form/select/presets -->
+<!-- render: _examples/select/presets.astro -->
 
-```astro
----
-import Fieldset from "@tangerina-io/forma/components/form/Fieldset.astro";
-import Select from "@tangerina-io/forma/components/form/Select.astro";
----
-
-<div class="flex-vertical-nowrap align-items-stretch gap-6">
-  <Fieldset legend="Date of birth" variant="thirds" legendStyle="label">
-    <Select variant="month" labelHidden />
-    <Select variant="day" labelHidden />
-    <Select variant="year" labelHidden to={2010} />
-  </Fieldset>
-  <Select variant="state" value="CA" />
-</div>
-```
+<!-- code: _examples/select/presets.astro -->
 
 ## Guidelines
 
 - Use a select for one value from a list too long to show at once, such as a state.
 - For two to five choices, use radio buttons (`Choice`), which show every choice without a press.
-- For a date a person types, such as a day in the past, an `Input` of the `date` variant may be quicker.
+- For a date, such as an end date, use an `Input` of the `date` variant. The `month`, `day` and `year` lists suit a
+  date known by heart, such as a date of birth.
 
 ## Behavior and accessibility
 

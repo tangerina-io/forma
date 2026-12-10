@@ -1,0 +1,63 @@
+---
+import SidebarNav from "@tangerina-io/forma/components/global/SidebarNav.astro";
+import Nav from "@tangerina-io/forma/components/global/Nav.astro";
+import SidebarLayout from "@tangerina-io/forma/components/wrapper/SidebarLayout.astro";
+import RichText from "@tangerina-io/forma/components/typography/RichText.astro";
+import github from "@tangerina-io/forma/assets/icons/github.svg";
+---
+
+<Nav siteName="Tangerina Help" suffix="Help" />
+<main id="main">
+  <SidebarLayout
+    eyebrow="Getting started"
+    heading="Your first project"
+    text="Create a project, then invite your members."
+  >
+    <SidebarNav
+      slot="sidebar"
+      label="Documentation"
+      current="/components"
+      trail={["Guides", "Getting started", "Your first project"]}
+      items={[
+        { kind: "link", label: "Overview", href: "/" },
+        { kind: "link", label: "Release notes", href: "/license", tag: "1.2" },
+        {
+          kind: "group",
+          label: "Guides",
+          links: [{ label: "All guides", href: "/patterns/fields" }],
+          sections: [
+            {
+              label: "Getting started",
+              links: [
+                { label: "Install", href: "/get-started" },
+                { label: "Your first project", href: "/components" },
+              ],
+            },
+            {
+              label: "Members",
+              tag: "New",
+              links: [
+                { label: "Invite members", href: "/foundations/color" },
+                { label: "Roles", href: "/foundations/typography", tag: "New" },
+              ],
+            },
+          ],
+        },
+        {
+          kind: "link",
+          label: "View on GitHub",
+          href: "https://github.com/tangerina-io/forma",
+          icon: github,
+          newTab: true,
+        },
+      ]}
+    />
+    <RichText document anchors={false}>
+      <ol>
+        <li>Create a new project.</li>
+        <li>Invite your members.</li>
+        <li>Upload your first file.</li>
+      </ol>
+    </RichText>
+  </SidebarLayout>
+</main>

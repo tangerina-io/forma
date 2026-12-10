@@ -1,0 +1,15 @@
+---
+import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
+import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<ContentWrapper variant="auto-width">
+  <Heading variant="h4" anchor={false}>Members</Heading>
+  <Paragraph class="color-faded">3 members</Paragraph>
+  <ButtonWrapper slot="column2" marginTop="0">
+    <Button emphasis="secondary">Invite a member</Button>
+  </ButtonWrapper>
+</ContentWrapper>

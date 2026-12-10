@@ -1,0 +1,19 @@
+---
+import TableOfContents from "@tangerina-io/forma/components/content/TableOfContents.astro";
+import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
+
+// A Markdown page passes the headings its `render()` returns.
+const headings = [
+  { depth: 2, slug: "get-started", text: "Get started" },
+  { depth: 3, slug: "install-the-app", text: "Install the app" },
+  { depth: 2, slug: "projects", text: "Projects" },
+  { depth: 2, slug: "members", text: "Members" },
+];
+---
+
+<div class="flex-vertical-nowrap align-items-stretch">
+  <TableOfContents headings={headings} variant="inline" />
+  <TableOfContents headings={headings}>
+    <TextLink href="/get-started">Get started</TextLink>
+  </TableOfContents>
+</div>

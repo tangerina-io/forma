@@ -1,0 +1,26 @@
+---
+import StepsTimeline from "@tangerina-io/forma/components/content/StepsTimeline.astro";
+import download from "@tangerina-io/forma/assets/icons/download.svg";
+import puzzle from "@tangerina-io/forma/assets/icons/puzzle.svg";
+import box from "@tangerina-io/forma/assets/icons/box.svg";
+---
+
+<StepsTimeline
+  steps={[
+    {
+      icon: download,
+      heading: "Download",
+      text: "Get the app for your computer.",
+    },
+    {
+      icon: puzzle,
+      heading: "Install",
+      text: "Open the installer, then sign in.",
+    },
+    {
+      icon: box,
+      heading: "Create",
+      text: "Press <strong>New project</strong> and add your files.",
+    },
+  ]}
+/>

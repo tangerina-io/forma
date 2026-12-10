@@ -7,7 +7,8 @@
 install:
 	npm ci
 
-# Type-checks the components, the examples and the scripts' readers.
+# Checks the markers of the documentation's pages (scripts/page-markers.ts), then type-checks the components, the
+# examples and the scripts' readers.
 check:
 	npm run check
 

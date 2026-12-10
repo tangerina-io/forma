@@ -16,34 +16,13 @@ import HiddenForm from "@tangerina-io/forma/components/form/HiddenForm.astro";
 Approve posts the `Form` it sits in. Deny names the hidden form in its `form` attribute, so it posts that one, with its
 own fields, while it sits beside Approve. This site has no server, so both send with `method="get"` back to this page.
 
-<!-- live-example: components/form/hidden-form/approve-or-deny -->
+<!-- render: _examples/hidden-form/approve-or-deny.astro -->
 
-```astro
----
-import Form from "@tangerina-io/forma/components/form/Form.astro";
-import HiddenForm from "@tangerina-io/forma/components/form/HiddenForm.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
-import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
-import Button from "@tangerina-io/forma/components/interactive/Button.astro";
----
-
-<Form name="approve-sign-in" method="get" native>
-  <Paragraph>Studio workstation asks to sign in to your account.</Paragraph>
-  <ButtonWrapper>
-    <Button type="submit" spinner>Approve</Button>
-    <Button type="submit" emphasis="secondary" form="deny-sign-in" spinner>
-      Deny
-    </Button>
-  </ButtonWrapper>
-</Form>
-<HiddenForm id="deny-sign-in" owner="approve-sign-in" method="get">
-  <input type="hidden" name="intent" value="deny" />
-</HiddenForm>
-```
+<!-- code: _examples/hidden-form/approve-or-deny.astro -->
 
 ## Guidelines
 
-- Use a hidden form when two buttons side by side post different things, such as Approve and Deny, or Save and Delete.
+- Use a hidden form when two buttons side by side post different things, such as Approve and Deny.
 - Do not use it for a button that changes only how the same fields are sent: give that button a `name` and `value`
   instead.
 - Place it after the `Form`, outside it: a form cannot hold another.

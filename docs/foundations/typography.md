@@ -15,20 +15,21 @@ The [Styles API Reference](/forma/api-references/styles/typography/) lists every
 
 Code takes the system's monospaced font. Three weights: regular for text, medium for headings and bold for emphasis.
 
-<!-- live-tokens: typography#families-and-weights preview=family -->
-<!-- live-tokens: typography#families-and-weights preview=weight -->
+<!-- render: _examples/typography/families-and-weights-family.astro -->
+
+<!-- render: _examples/typography/families-and-weights-weight.astro -->
 
 ## Letter spacing
 
 Headings are set tight; text keeps the font's own spacing.
 
-<!-- live-tokens: typography#letter-spacing preview=letter-spacing -->
+<!-- render: _examples/typography/letter-spacing.astro -->
 
 ## Line height
 
 Large headings sit close; reading text gets room between its lines.
 
-<!-- live-tokens: typography#line-height preview=line-height -->
+<!-- render: _examples/typography/line-height.astro -->
 
 ## Type styles
 
@@ -48,4 +49,4 @@ from 1440.
 | Main      | `text-style-main`    |
 | Small     | `text-style-small`   |
 
-<!-- live-tokens: typography#type-styles preview=specimen -->
+<!-- render: _examples/typography/type-styles.astro -->

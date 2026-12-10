@@ -1,0 +1,39 @@
+---
+import Eyebrow from "@tangerina-io/forma/components/typography/Eyebrow.astro";
+---
+
+<div class="data-table text-style-small">
+  <table>
+    <thead>
+      <tr>
+        <th>Project</th>
+        <th>Members</th>
+        <th>Files</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="data-table-lead">
+          <a class="data-table-link" href="/patterns/tables">Website redesign</a
+          >
+        </td>
+        <td class="data-table-dot">5 members</td>
+        <td class="data-table-dot">12 files</td>
+        <td class="data-table-first">
+          <Eyebrow tag="span" variant="tag">Active</Eyebrow>
+        </td>
+      </tr>
+      <tr>
+        <td class="data-table-lead">
+          <a class="data-table-link" href="/patterns/tables">Annual report</a>
+        </td>
+        <td class="data-table-dot">One member</td>
+        <td class="data-table-dot">One file</td>
+        <td class="data-table-first">
+          <Eyebrow tag="span" variant="tag">Archived</Eyebrow>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
