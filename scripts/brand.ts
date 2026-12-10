@@ -12,6 +12,11 @@
  * src/assets/icons/: 8 files, `<brand>-<logo|symbol>-<black|white>.<svg|png>`. The name in a logo is drawn as outlines
  * of Inter, so the files need no font.
  *
+ * Every file has one of two frames, the same in the SVG and the PNG, with a transparent background: a symbol is
+ * 1024 x 1024, a logo 3072 x 1024. A product icon fills its square. A brand mark sits in its square with the room the
+ * sites' favicon gives it. A logo sits in the middle of its frame, and every logo has the same scale, so the names have
+ * one size.
+ *
  * The geometry copies src/components/global/Logo.astro, with 1em = 24 units:
  * - the symbol is the 24-unit icon, moved by (-0.125em, -0.1em); a product icon instead is a square twice the name's
  *   cap height, centered on the cap height, 0.55 cap heights from the name's first letter;
@@ -51,6 +56,7 @@ const FONT = fileURLToPath(
 export const BRANDS = [
   ["tangerina", "Tangerina"],
   ["deformable", "Deformable"],
+  ["forma", "Forma"],
 ] as const;
 
 const EM = 24.0;
@@ -58,6 +64,14 @@ const COLORS = { black: "#151414", white: "#ffffff" } as const;
 const WEIGHT = 600;
 // The website draws the logo at 1.25rem (20px), where the browser picks the optical size 20.
 const OPTICAL_SIZE = 20;
+// The frames, in pixels: a symbol's square and a logo's rectangle.
+const SYMBOL_PIXELS = 1024;
+const LOGO_PIXELS = [3072, 1024] as const;
+// A logo's frame in the logo's units (1em = 24), at the scale every logo shares. It leaves at least one cap height of
+// room on each side of the widest logo, Deformable's.
+const LOGO_FRAME = [210, 70] as const;
+// A brand mark's width in its square, as the favicon of the sites draws it, so it keeps room for a round crop.
+const MARK_WIDTH = 0.65;
 const LETTER_SPACING = -0.02 * EM;
 // The symbol's place in a logo, as the logo's translate.
 const [SYMBOL_X, SYMBOL_Y] = [-0.125 * EM, -0.1 * EM];
@@ -87,9 +101,13 @@ const productIcon = (brand: string) => {
   return match[1]!;
 };
 
-/** A whole SVG file. `box` holds the x, y, width and height of its `viewBox`, as written. */
-const svg = (box: [string, string, string, string], body: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}" width="${box[2]}" height="${box[3]}">\n${body}\n</svg>\n`;
+/** A whole SVG file. `box` holds the x, y, width and height of its `viewBox`, as written; `size` its frame in pixels. */
+const svg = (
+  box: [string, string, string, string],
+  size: readonly [number, number],
+  body: string,
+) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}" width="${size[0]}" height="${size[1]}">\n${body}\n</svg>\n`;
 
 // The first of two equal values, as in the bounds of scripts/brand-path.ts.
 const smaller = (a: number, b: number) => (b < a ? b : a);
@@ -159,9 +177,20 @@ export const brandSvgs = async (): Promise<Map<string, string>> => {
         );
     const [x0, y0] = [smaller(mx0!, nx0), smaller(my0!, ny0)];
     const [x1, y1] = [larger(mx1!, nx1), larger(my1!, ny1)];
+    const [frameWidth, frameHeight] = LOGO_FRAME;
+    if (x1 - x0 + 2 * cap > frameWidth || y1 - y0 + 2 * cap > frameHeight)
+      throw new Error(
+        `the ${name} logo leaves less than a cap height of room in its frame`,
+      );
+    const logoBox: [string, string, string, string] = [
+      decimal((x0 + x1 - frameWidth) / 2),
+      decimal((y0 + y1 - frameHeight) / 2),
+      decimal(frameWidth),
+      decimal(frameHeight),
+    ];
 
-    // The logo: symbol and name, cut to the drawing's edges. A product icon keeps its own colors; only the name takes
-    // the logo's color.
+    // The logo: symbol and name, in the middle of the logo's frame. A product icon keeps its own colors; only the name
+    // takes the logo's color.
     for (const [color, fill] of Object.entries(COLORS)) {
       const mark = tile
         ? `<g transform="matrix(${short(tileSize / EM)} 0 0 ${short(tileSize / EM)} ${short(tileX)} ${short(tileY)})">\n${tile}\n</g>`
@@ -169,32 +198,41 @@ export const brandSvgs = async (): Promise<Map<string, string>> => {
       files.set(
         `${brand}-logo-${color}.svg`,
         svg(
-          [decimal(x0), decimal(y0), decimal(x1 - x0), decimal(y1 - y0)],
+          logoBox,
+          LOGO_PIXELS,
           `${mark}\n<path d="${data}" fill="${fill}"/>`,
         ),
       );
     }
-    // The symbol: the 24-unit square frame, so it fits square places such as profile pictures. A product icon is one
-    // file in its own colors, for light and dark backgrounds alike.
+    // The symbol, on a square frame, so it fits square places such as profile pictures. A product icon is one file in
+    // its own colors, for light and dark backgrounds alike, and fills the icon's 24-unit square. A brand mark sits in
+    // the middle of a square around it, MARK_WIDTH of its width.
+    const square = [SYMBOL_PIXELS, SYMBOL_PIXELS] as const;
     if (tile)
       files.set(
         `${brand}-symbol.svg`,
-        svg(["0", "0", decimal(EM), decimal(EM)], tile),
+        svg(["0", "0", decimal(EM), decimal(EM)], square, tile),
       );
-    else
+    else {
+      const [sx0, sy0, sx1, sy1] = pathBounds(symbol);
+      const side = (sx1 - sx0) / MARK_WIDTH;
+      const symbolBox: [string, string, string, string] = [
+        decimal((sx0 + sx1 - side) / 2),
+        decimal((sy0 + sy1 - side) / 2),
+        decimal(side),
+        decimal(side),
+      ];
       for (const [color, fill] of Object.entries(COLORS))
         files.set(
           `${brand}-symbol-${color}.svg`,
-          svg(
-            ["0", "0", decimal(EM), decimal(EM)],
-            `<path d="${symbol}" fill="${fill}"/>`,
-          ),
+          svg(symbolBox, square, `<path d="${symbol}" fill="${fill}"/>`),
         );
+    }
   }
   return files;
 };
 
-/** Writes every brand file into `folder`: each SVG, and a PNG of it, symbols 1024 px square, logos 400 px tall. */
+/** Writes every brand file into `folder`: each SVG, and a PNG of it at the SVG's frame size. */
 export const writeBrand = async (folder: string): Promise<string[]> => {
   mkdirSync(folder, { recursive: true });
   const written: string[] = [];
@@ -202,8 +240,12 @@ export const writeBrand = async (folder: string): Promise<string[]> => {
     const svgPath = join(folder, file);
     writeFileSync(svgPath, content);
     const pngPath = svgPath.replace(/\.svg$/, ".png");
-    await sharp(Buffer.from(content), { density: 2400 })
-      .resize(/-symbol[.-]/.test(file) ? { width: 1024 } : { height: 400 })
+    // Drawn at twice the frame's size and scaled down, for smooth edges.
+    const [width, height] = /-symbol[.-]/.test(file)
+      ? [SYMBOL_PIXELS, SYMBOL_PIXELS]
+      : LOGO_PIXELS;
+    await sharp(Buffer.from(content), { density: 144 })
+      .resize(width, height)
       .png({ compressionLevel: 9 })
       .toFile(pngPath);
     written.push(svgPath, pngPath);

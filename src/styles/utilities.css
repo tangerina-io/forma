@@ -912,6 +912,12 @@
   color: var(--text-2);
 }
 
+/* A faded icon or graphic takes the faded text color mixed solid into the background: in the see-through --text-2
+   its solid faces would show what is behind them, and fading it whole would fade its accent colors too. */
+.icon.color-faded {
+  color: color-mix(in srgb, var(--text) calc(var(--icon-faded-opacity) * 100%), var(--background));
+}
+
 /* An icon in faded words takes the text color and is faded whole: in the see-through --text-2 its crossing strokes
    would paint darker. An underlined link keeps its full color in faded words, so its icon, such as another site's
    arrow, stays whole with it. A `faded-icon` control fades its own icon, which turns full color as the control does. */

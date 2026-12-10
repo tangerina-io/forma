@@ -331,14 +331,14 @@ marks in `src/assets/icons/` and the Inter of `src/assets/fonts/`, with the geom
 `src/components/global/Logo.astro`, and draws each name as outlines, so the files need no font. The release workflow
 uploads them to the assets bucket:
 
-| Key in the bucket                                                                 | What it is                                                 |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `forma/brand/<brand>-logo-black.svg`, `-logo-white.svg`                           | The symbol and the name, cut to the drawing's edges.       |
-| `forma/brand/<brand>-symbol-black.svg`, `-symbol-white.svg`                       | A brand mark without a product icon, on its 24 × 24 frame. |
-| `forma/brand/<brand>-symbol.svg`                                                  | A product icon, in its own colors, on its 24 × 24 frame.   |
-| `forma/brand/<brand>-logo-black.png`, `-logo-white.png`                           | The logos, 400 px tall.                                    |
-| `forma/brand/<brand>-symbol-black.png`, `-symbol-white.png`, `<brand>-symbol.png` | The symbols, 1024 px square.                               |
-| `forma/brand/tangerina-brand.zip`                                                 | Every SVG and PNG.                                         |
+| Key in the bucket                                                                 | What it is                                                                                                    |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `forma/brand/<brand>-logo-black.svg`, `-logo-white.svg`                           | The symbol and the name, in the middle of a 3072 × 1024 frame.                                                |
+| `forma/brand/<brand>-symbol-black.svg`, `-symbol-white.svg`                       | A brand mark without a product icon, in the middle of a 1024 × 1024 frame, with the favicon's room around it. |
+| `forma/brand/<brand>-symbol.svg`                                                  | A product icon, in its own colors, filling a 1024 × 1024 frame.                                               |
+| `forma/brand/<brand>-logo-black.png`, `-logo-white.png`                           | The logos, 3072 × 1024 px.                                                                                    |
+| `forma/brand/<brand>-symbol-black.png`, `-symbol-white.png`, `<brand>-symbol.png` | The symbols, 1024 × 1024 px.                                                                                  |
+| `forma/brand/tangerina-brand.zip`                                                 | Every SVG and PNG.                                                                                            |
 
 They are served at `https://assets.tangerina.io/forma/brand/<file>` with `Content-Disposition: attachment`, so each
 link downloads its file, and an hour of cache, since each release overwrites the same names. Only the newest release

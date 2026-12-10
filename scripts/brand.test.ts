@@ -89,9 +89,9 @@ test("rounds a tie to the even digit and keeps the sign of a negative zero", () 
 });
 
 // A brand with a product icon has one symbol in the icon's own colors; any other brand has a black and a white one.
-const PRODUCT_BRANDS = ["deformable"];
+const PRODUCT_BRANDS = ["deformable", "forma"];
 
-test("writes an SVG and a PNG of each logo and symbol, at their sizes", async (context) => {
+test("writes an SVG and a PNG of each logo and symbol, on their frames", async (context) => {
   const folder = mkdtempSync(join(tmpdir(), "forma-brand-"));
   context.after(() => rmSync(folder, { recursive: true, force: true }));
   await writeBrand(folder);
@@ -107,9 +107,11 @@ test("writes an SVG and a PNG of each logo and symbol, at their sizes", async (c
   assert.deepEqual(readdirSync(folder).sort(), expected.sort());
   for (const file of expected.filter((name) => name.endsWith(".png"))) {
     const { width, height } = await sharp(join(folder, file)).metadata();
-    if (file.includes("-symbol"))
-      assert.deepEqual([width, height], [1024, 1024], file);
-    else assert.equal(height, 400, file);
+    assert.deepEqual(
+      [width, height],
+      file.includes("-symbol") ? [1024, 1024] : [3072, 1024],
+      file,
+    );
   }
 });
 

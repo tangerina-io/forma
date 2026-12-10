@@ -353,11 +353,17 @@ const words =
       transition:
         color var(--hover-duration) var(--hover-ease),
         background-color var(--hover-duration) var(--hover-ease);
-      /* In the text color, not the bar's see-through gray, and faded whole */
+      /* In the text color, not the bar's see-through gray, and faded whole. Faded by its color, not its opacity: Safari
+         draws an icon at a fractional position about a pixel lower while its opacity changes, so Copy's icon jumped
+         under the pointer. */
       & > .icon {
-        color: var(--text);
-        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
-        transition: opacity var(--hover-duration) var(--hover-ease);
+        color: color-mix(
+          in lab,
+          var(--text)
+            calc(var(--_icon-opacity, var(--icon-faded-opacity)) * 100%),
+          transparent
+        );
+        transition: color var(--hover-duration) var(--hover-ease);
       }
       /* Once copied, a check takes the copy icon's place for as long as the label says Copied */
       &:not([data-copied]) .code_copied-icon,
