@@ -1,0 +1,269 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Notice from "../content/Notice.astro";
+import { slotContent } from "../../utils/slots.ts";
+
+interface Props extends HTMLAttributes<"form"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Form name. */
+  name?: string;
+  /** Form endpoint. Omit to skip submission. */
+  action?: string;
+  /** Message shown after submission. */
+  successMessage?: string;
+  /** Message shown after an error. */
+  errorMessage?: string;
+  /**
+   * Submit as a normal page request: the server answers with a page or a
+   * redirect, so the messages above are not used. The browser does not fill
+   * in the fields from what it remembers.
+   */
+  native?: boolean;
+  /**
+   * Mistake to show above the fields after a native submission. A script
+   * shows one later by dispatching a `problem` CustomEvent on the form, with
+   * the text as its `detail`.
+   */
+  problem?: string;
+  /** Keep the submit button off until every required field is filled or ticked. */
+  submitWhenValid?: boolean;
+}
+
+const {
+  render = true,
+  name,
+  action,
+  successMessage = "Sent.",
+  errorMessage = "That did not send. Try again.",
+  native = false,
+  problem,
+  submitWhenValid = false,
+  method = "post",
+  autocomplete = native ? "off" : undefined,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && name && content && (
+    <div
+      class:list={["form_wrap", className]}
+      data-state={native && problem ? "failed" : "idle"}
+      data-endpoint={action}
+      data-native={native || undefined}
+      data-submit-when-valid={submitWhenValid || undefined}
+    >
+      {native && (
+        <div class="form_note form_note-failed">
+          <Notice
+            variant="main"
+            tone="error"
+            keepEmpty
+            id={`${name}-problem`}
+            tabindex="-1"
+          >
+            {problem}
+          </Notice>
+        </div>
+      )}
+      <form
+        class="form_fields"
+        name={name}
+        action={action}
+        method={method}
+        autocomplete={autocomplete}
+        {...rest}
+      >
+        <Fragment set:html={content} />
+      </form>
+
+      {!native && (
+        <Fragment>
+          <div class="form_note form_note-sent">
+            <Notice variant="main" tone="info" keepEmpty>
+              {successMessage}
+            </Notice>
+          </div>
+          <div class="form_note form_note-failed">
+            <Notice variant="main" tone="error" keepEmpty>
+              {errorMessage}
+            </Notice>
+          </div>
+        </Fragment>
+      )}
+    </div>
+  )
+}
+
+<script>
+  import { markBusy } from "../../utils/busy.ts";
+
+  const SUBMIT_BUTTONS =
+    'button:not([type]), button[type="submit"], input[type="submit"]';
+
+  document
+    .querySelector<HTMLElement>(
+      '.form_wrap[data-native][data-state="failed"] .form_note-failed [role="alert"]',
+    )
+    ?.focus();
+
+  // A native form sends once: its submit button stays off until the next page, or until the browser brings this page
+  // back from its history. With submitWhenValid, it is also off while a required field is empty or unticked. The button
+  // that sent it shows its spinner until then, unless a script took the submission over (preventDefault) to send it
+  // its own way: that script marks its own buttons busy.
+  for (const fields of document.querySelectorAll<HTMLFormElement>(
+    ".form_wrap[data-native] .form_fields",
+  )) {
+    const whenValid = fields.parentElement?.hasAttribute(
+      "data-submit-when-valid",
+    );
+    const buttons = () =>
+      fields.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+        SUBMIT_BUTTONS,
+      );
+    const enable = () => {
+      // `:invalid` asks without firing `invalid` on each field, which a field's script takes for a stopped submission.
+      const on = !whenValid || !fields.matches(":invalid");
+      for (const button of buttons()) button.disabled = !on;
+    };
+    // Once sent, an edit while the next page loads turns nothing back on, which would end the spinner and let a
+    // second click send it again.
+    let sending = false;
+    if (whenValid) {
+      enable();
+      const edited = () => {
+        if (!sending) enable();
+      };
+      fields.addEventListener("input", edited);
+      fields.addEventListener("change", edited);
+    }
+    fields.addEventListener("submit", (event) => {
+      for (const button of buttons()) button.disabled = true;
+      // Every listener has run once the event is out, so whether one took the submission over is known only then.
+      setTimeout(() => {
+        if (event.defaultPrevented) return;
+        sending = true;
+        markBusy(event.submitter, true);
+      });
+    });
+    window.addEventListener("pageshow", () => {
+      sending = false;
+      for (const button of buttons()) markBusy(button, false);
+      enable();
+    });
+
+    // A problem found in the browser, such as a canceled passkey prompt, shows where a submission's would.
+    const wrap = fields.parentElement;
+    const note = wrap?.querySelector<HTMLElement>(
+      '.form_note-failed [role="alert"]',
+    );
+    fields.addEventListener("problem", (event) => {
+      if (!wrap || !note || !(event instanceof CustomEvent)) return;
+      note.textContent = String(event.detail);
+      wrap.dataset.state = "failed";
+      note.focus();
+    });
+  }
+
+  // A field with showWhen shows only while the control it names has that value; hidden, it is also disabled, so the
+  // browser neither checks nor sends it.
+  for (const fields of document.querySelectorAll<HTMLFormElement>(
+    ".form_fields",
+  )) {
+    for (const field of fields.querySelectorAll<HTMLElement>(
+      "[data-show-when]",
+    )) {
+      const [name, value] = (field.dataset.showWhen ?? "").split("=");
+      const sync = () => {
+        const shown = new FormData(fields).get(name ?? "") === value;
+        field.hidden = !shown;
+        for (const control of field.querySelectorAll<HTMLInputElement>(
+          "input, select, textarea",
+        )) {
+          control.disabled = !shown;
+        }
+      };
+      sync();
+      fields.addEventListener("change", sync);
+    }
+  }
+
+  for (const form of document.querySelectorAll<HTMLElement>(
+    ".form_wrap:not([data-native])",
+  )) {
+    const fields = form.querySelector<HTMLFormElement>(".form_fields");
+    if (!fields) continue;
+
+    const submit = fields.querySelector<HTMLButtonElement | HTMLInputElement>(
+      SUBMIT_BUTTONS,
+    );
+
+    fields.addEventListener("submit", async (event) => {
+      const endpoint = form.dataset.endpoint;
+
+      if (!fields.checkValidity()) return;
+
+      event.preventDefault();
+      form.dataset.state = "sending";
+      if (submit) submit.disabled = true;
+      markBusy(submit, true);
+
+      try {
+        if (endpoint) {
+          const answer = await fetch(endpoint, {
+            method: fields.method || "post",
+            body: new FormData(fields),
+            headers: { Accept: "application/json" },
+          });
+          if (!answer.ok) throw new Error(String(answer.status));
+        }
+        form.dataset.state = "sent";
+        fields.reset();
+      } catch {
+        form.dataset.state = "failed";
+        if (submit) submit.disabled = false;
+      }
+      markBusy(submit, false);
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .form_wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      width: 100%;
+      max-width: var(--max-width-form);
+    }
+
+    .form_fields {
+      display: flex;
+      flex-direction: column;
+      row-gap: var(--space-5);
+      column-gap: var(--space-8);
+    }
+
+    .form_note {
+      display: none;
+    }
+
+    .form_wrap[data-state="sent"] {
+      & .form_fields {
+        display: none;
+      }
+      & .form_note-sent {
+        display: block;
+      }
+    }
+
+    .form_wrap[data-state="failed"] .form_note-failed {
+      display: block;
+    }
+  }
+</style>

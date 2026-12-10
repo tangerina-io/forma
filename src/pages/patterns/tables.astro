@@ -1,0 +1,34 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import Example from "../../site/Example.astro";
+import RichText from "../../components/typography/RichText.astro";
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      <code>table-frame</code> puts a table in an outlined frame and scrolls it sideways
+      when its columns outgrow the frame. <code>data-table</code> holds one-line cells
+      and folds each row into lines of text when the table is narrow. It reads its
+      own width, not the screen's.
+    </p>
+  </RichText>
+
+  <section class="flex-vertical-nowrap align-items-stretch gap-7">
+    <RichText document>
+      <h2>Examples</h2>
+    </RichText>
+    <Example name="patterns/data-table" heading="Data table">
+      A <code>data-table-row</code> lights under the pointer, and its
+      <code>data-table-link</code> covers the row. <code>data-table-dot</code>
+      sets a cell apart with a dot when the row folds. <code
+        >data-table-actions</code
+      >
+      ends the row.
+    </Example>
+    <Example name="patterns/data-table-medium-lead" heading="Medium lead">
+      <code>medium</code> beside <code>data-table-lead</code> sets the lead in medium
+      weight, for a row with no link whose lead names it.
+    </Example>
+  </section>
+</DocsLayout>

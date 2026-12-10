@@ -1,0 +1,96 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import TokenTable from "../../site/TokenTable.astro";
+import RichText from "../../components/typography/RichText.astro";
+import css from "../../styles/base.css?raw";
+import { groupTokens, tokenGroups } from "../../site/tokens.ts";
+
+const groups = tokenGroups(css);
+const spacing = groupTokens(groups, "Spacing");
+const isSection = (name: string) => name.startsWith("--section-space-");
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      Like the type, most spaces are fluid: they grow with the window, so a
+      phone and a wide screen keep the same proportions. Pick a step, not a
+      length. The utilities <code>gap-4</code>, <code>padding-6</code> or
+      <code>margin-top-3</code> name the same steps, and components take them as properties,
+      such as <code>Section</code>'s <code>gap</code>.
+    </p>
+  </RichText>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Space</h2>
+      <p>Eight steps, from a label's gap to the space above a heading.</p>
+    </RichText>
+    <TokenTable
+      tokens={spacing.filter(
+        (token) => !isSection(token.name) && !isSection(token.bounds ?? ""),
+      )}
+      preview="length"
+    />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Section space</h2>
+      <p>
+        The room above and below a <code>Section</code>, picked with its
+        <code>paddingTop</code> and <code>paddingBottom</code>. The nav overlap
+        clears a bar fixed over the first section.
+      </p>
+    </RichText>
+    <TokenTable
+      tokens={spacing.filter(
+        (token) => isSection(token.name) || isSection(token.bounds ?? ""),
+      )}
+      preview="length"
+    />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Page layout</h2>
+      <p>
+        The margin at the page's sides, the gutter between columns, and the
+        widest a container, a form or a column of reading text grows.
+      </p>
+    </RichText>
+    <TokenTable tokens={groupTokens(groups, "Site layout")} preview="length" />
+    <TokenTable tokens={groupTokens(groups, "Max width")} />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Fluid scale</h2>
+      <p>
+        The window widths, in pixels, between which every fluid size grows. At
+        the first it takes its smallest, from the second its largest.
+      </p>
+    </RichText>
+    <TokenTable tokens={groupTokens(groups, "Fluid scale range")} />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Control sizes</h2>
+      <p>
+        The heights of the controls and bars, and the smallest target a finger
+        can hit. A button and a one-line field share one height, set by their
+        text size.
+      </p>
+    </RichText>
+    <TokenTable
+      tokens={groupTokens(
+        groups,
+        "Field",
+        (token) => token.name !== "--disabled-opacity",
+      )}
+      preview="length"
+    />
+    <TokenTable tokens={groupTokens(groups, "Nav")} preview="length" />
+  </section>
+</DocsLayout>

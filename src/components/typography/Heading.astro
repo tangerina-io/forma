@@ -1,0 +1,75 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots.ts";
+import { anchorLink, headingId } from "../../utils/anchor.ts";
+
+type HeadingStyle =
+  | "inherit"
+  | "display"
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "large"
+  | "main"
+  | "small";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Heading level. */
+  tag?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  /** Type style. */
+  variant?: HeadingStyle;
+  /**
+   * Maximum line length in characters.
+   *
+   * @min 1
+   * @int
+   */
+  maxWidth?: number;
+  /**
+   * The link shown beside the heading on hover. An h2 links to itself, by
+   * `id` or else an id from its text; a string links to that id elsewhere,
+   * such as its section's; `false` shows none.
+   */
+  anchor?: string | false;
+}
+
+const {
+  render = true,
+  tag: Tag = "h2",
+  variant = Tag,
+  maxWidth,
+  anchor,
+  id,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+const linked = anchor === undefined && Tag === "h2";
+const ownId = linked && content ? (id ?? headingId(content)) : id;
+const target = typeof anchor === "string" ? anchor : linked ? ownId : null;
+---
+
+{
+  render && content && (
+    <Tag
+      class:list={[
+        "heading",
+        variant !== "inherit" && `text-style-${variant}`,
+        className,
+      ]}
+      style={maxWidth ? `--_mw: ${maxWidth}ch;` : undefined}
+      id={ownId}
+      {...rest}
+    >
+      <Fragment
+        set:html={target ? content + anchorLink(target, content) : content}
+      />
+    </Tag>
+  )
+}

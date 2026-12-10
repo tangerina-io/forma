@@ -1,0 +1,9 @@
+---
+import Range from "../../../../components/form/Range.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-6">
+  <Range label="Seats" min={1} max={25} value={3} />
+  <Range label="Damping" unit="%" value={20} />
+  <Range label="Substeps" min={2} max={32} step={2} value={8} required />
+</div>

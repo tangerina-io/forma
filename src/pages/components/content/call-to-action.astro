@@ -1,0 +1,47 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="content/CallToAction">
+  <Example name="content/call-to-action/brand" heading="Brand">
+    By default the band is drawn in the <code>brand</code> theme, on the brand surface.
+    Its buttons go in the default slot, the first one primary.
+  </Example>
+  <Example name="content/call-to-action/themes" heading="Other themes">
+    With <code>theme="inherit"</code> the band is filled like a card in the theme
+    around it, for a quieter close. <code>light</code> and <code>dark</code> draw
+    it in that theme on any page, and <code>invert</code> in the theme opposite the
+    page's.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Use <code>CallToAction</code> once, at the end of a page that sells or explains
+        a product, for the step a reader takes after reading it.
+      </li>
+      <li>
+        Keep the title short and the text to one line. One or two buttons: the
+        step itself, and a way to learn more.
+      </li>
+      <li>
+        For a choice in the middle of a page, use a <code>Card</code> or a
+        <code>ButtonWrapper</code> instead.
+      </li>
+    </ul>
+    <h2>Behavior</h2>
+    <ul>
+      <li>
+        The band draws nothing without a <code>heading</code>. Its title is an
+        h2 and its words are centered.
+      </li>
+      <li>
+        <code>heading</code> and <code>text</code> take inline markup, such as
+        <code>&lt;strong&gt;</code>; never put text a reader typed in them.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

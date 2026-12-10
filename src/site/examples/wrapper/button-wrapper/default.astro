@@ -1,0 +1,20 @@
+---
+import ButtonWrapper from "../../../../components/wrapper/ButtonWrapper.astro";
+import ContentWrapper from "../../../../components/wrapper/ContentWrapper.astro";
+import Heading from "../../../../components/typography/Heading.astro";
+import Paragraph from "../../../../components/typography/Paragraph.astro";
+import Button from "../../../../components/interactive/Button.astro";
+---
+
+<ContentWrapper>
+  <Heading variant="h4" anchor={false}>Get Deformable</Heading>
+  <Paragraph maxWidth={44}>
+    Every feature is free up to 2,500 tetrahedrons per scene.
+  </Paragraph>
+  <ButtonWrapper>
+    <Button element="link" href="/get-started">Download</Button>
+    <Button element="link" href="/components" emphasis="secondary">
+      View pricing
+    </Button>
+  </ButtonWrapper>
+</ContentWrapper>

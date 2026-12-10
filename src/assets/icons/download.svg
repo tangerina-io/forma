@@ -1,0 +1,5 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="12" cy="12" r="10" stroke="currentColor" vector-effect="non-scaling-stroke" style="stroke-width: var(--border-width)"/>
+<path d="M12 8v8" stroke="currentColor" vector-effect="non-scaling-stroke" style="stroke-width: var(--border-width)"/>
+<path d="m8 12 4 4 4-4" stroke="currentColor" vector-effect="non-scaling-stroke" style="stroke-width: var(--border-width)"/>
+</svg>

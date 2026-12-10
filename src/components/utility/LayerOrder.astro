@@ -1,0 +1,8 @@
+---
+/* The cascade layers' order, written before any stylesheet so every page's layers rank the same. BaseHead writes it
+   from `utils/head.ts` instead when the site hashes its inline tags. */
+---
+
+<style is:inline>
+  @layer base, patterns, components, utilities;
+</style>

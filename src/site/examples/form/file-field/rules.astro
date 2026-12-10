@@ -1,0 +1,37 @@
+---
+import Form from "../../../../components/form/Form.astro";
+import FileField from "../../../../components/form/FileField.astro";
+import ButtonWrapper from "../../../../components/wrapper/ButtonWrapper.astro";
+import Button from "../../../../components/interactive/Button.astro";
+---
+
+<Form name="case" successMessage="The files are attached to the case.">
+  <FileField
+    name="case-files"
+    help="Any file but executable programs."
+    rules="support"
+  />
+  <ButtonWrapper>
+    <Button type="submit">Attach</Button>
+  </ButtonWrapper>
+</Form>
+
+<script>
+  import { bindFileField } from "../../../../utils/file-field.ts";
+
+  const EXECUTABLE = /\.(app|bat|cmd|com|dll|exe|msi|sh)$/i;
+
+  for (const wrap of document.querySelectorAll<HTMLElement>(
+    '[data-file-rules="support"]',
+  )) {
+    bindFileField(wrap, {
+      refusal: (name) =>
+        EXECUTABLE.test(name)
+          ? {
+              reason: "Executable programs are not taken.",
+              problem: "is an executable program. Remove it.",
+            }
+          : undefined,
+    });
+  }
+</script>

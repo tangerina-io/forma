@@ -1,0 +1,11 @@
+---
+import Icon from "../../../../components/media/Icon.astro";
+import Grid from "../../../../components/wrapper/Grid.astro";
+import shieldCheck from "../../../../assets/icons/shield-check.svg";
+import deformable from "../../../../assets/icons/deformable.svg";
+---
+
+<Grid xsmall={2} medium={4} class="align-items-center">
+  <Icon src={shieldCheck} aria-label="Verified" />
+  <Icon src={deformable} variant="full-width" class="color-accent" />
+</Grid>

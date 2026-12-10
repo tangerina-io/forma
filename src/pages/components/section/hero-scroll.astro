@@ -1,0 +1,48 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import FrameExample from "../../../site/FrameExample.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="section/HeroScroll">
+  <FrameExample
+    name="section/hero-scroll/default"
+    heading="Scrolled video"
+    height={32}
+  >
+    Scroll inside the frame. The section stays pinned for three screens while
+    the video plays forward with the page and a ring in the corner fills; the
+    words fade over the pinned part. The page then moves on as the video ends.
+  </FrameExample>
+
+  <RichText slot="guidance" document>
+    <h2>Accessibility and behavior</h2>
+    <ul>
+      <li>
+        <code>label</code> names the video for screen readers. The video never plays
+        with sound and has no controls: the scroll drives it.
+      </li>
+      <li>
+        The video is loaded whole into memory, so every seek is instant and
+        phones that need byte ranges still show it. It is primed on the first
+        touch where the phone asks for one.
+      </li>
+      <li>
+        <code>theme</code> is <code>dark</code> by default, so the words read over
+        the video and its shade. <code>paddingTop</code> and
+        <code>paddingBottom</code> pass to its <code>Section</code>.
+      </li>
+      <li>
+        Nothing renders without <code>src</code>, or with an empty default slot.
+      </li>
+    </ul>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Only as the first section of a page, under a <code>Nav</code> with
+        <code>overlap</code>.
+      </li>
+      <li>Keep the video short and small: it loads in full before it shows.</li>
+    </ul>
+  </RichText>
+</ComponentPage>

@@ -1,0 +1,16 @@
+---
+import DetailList from "../../../../components/content/DetailList.astro";
+import DetailListItem from "../../../../components/content/DetailListItem.astro";
+
+const billing = {
+  name: "Ada Lovelace",
+  company: "",
+  country: "United Kingdom",
+};
+---
+
+<DetailList>
+  <DetailListItem term="Name">{billing.name}</DetailListItem>
+  <DetailListItem term="Company">{billing.company}</DetailListItem>
+  <DetailListItem term="Country">{billing.country}</DetailListItem>
+</DetailList>

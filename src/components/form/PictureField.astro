@@ -1,0 +1,660 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import Avatar from "../media/Avatar.astro";
+import Range from "./Range.astro";
+import Form from "./Form.astro";
+import ButtonWrapper from "../wrapper/ButtonWrapper.astro";
+import Modal from "../interactive/Modal.astro";
+import Button from "../interactive/Button.astro";
+import pencil from "../../assets/icons/pencil.svg";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Name of the account. */
+  name?: string | null;
+  /** Email of the account, whose first letter stands in for an empty name. Required. */
+  email?: string | null;
+  /** Address of the account's current picture; omit when it has none. */
+  image?: string | null;
+  /** Mistake to show above the field after a submission. */
+  problem?: string;
+  /** Field label. */
+  label?: string;
+  /** Hint shown under the field, such as the types and the largest size the server takes. */
+  help?: string;
+  /** Text of the submit button. */
+  submitText?: string;
+  /** Page the Cancel button opens; omit to show no Cancel button. */
+  cancelHref?: string;
+  /** Page that removes the current picture, which its dialog posts to; omit to show no Remove button. */
+  removeHref?: string;
+  /** Text of the Remove button, and the question its dialog asks. */
+  removeLabel?: string;
+  /** Faded text in the Remove dialog, saying what removing does. Plain text. */
+  removeText?: string;
+  /**
+   * Submitted name of the file field, also its id and the start of the other parts' ids, so two on one page need
+   * different names.
+   */
+  fieldName?: string;
+  /** Types of picture the field takes, which the browser reads to show the editor. Any other file goes as chosen. */
+  types?: string[];
+  /**
+   * Side of the square picture sent, in pixels.
+   * @min 1
+   * @int
+   */
+  outputSide?: number;
+  /** Types to send the square picture in, best first; a browser that can save none of them sends the file as chosen. */
+  outputTypes?: string[];
+};
+
+const {
+  render = true,
+  name,
+  email,
+  image,
+  problem,
+  label = "Picture",
+  help,
+  submitText = "Save picture",
+  cancelHref,
+  removeHref,
+  removeLabel = "Remove picture",
+  removeText,
+  fieldName = "picture",
+  types = ["image/png", "image/jpeg", "image/webp"],
+  outputSide = 512,
+  outputTypes = ["image/webp", "image/png"],
+  class: className,
+  ...rest
+} = Astro.props;
+
+const formName = `change-${fieldName}`;
+const helpId = help ? `${fieldName}-help` : undefined;
+const removeId = `remove-${fieldName}-modal`;
+const removable = Boolean(image && removeHref);
+const description =
+  [problem && `${formName}-problem`, helpId].filter(Boolean).join(" ") ||
+  undefined;
+---
+
+{
+  render && email && (
+    <div
+      class:list={["picture-field_wrap", className]}
+      data-output-side={outputSide}
+      data-output-types={outputTypes.join(",")}
+      {...rest}
+    >
+      <label class="picture-field_frame picture-field_picker" for={fieldName}>
+        <Avatar name={name} email={email} image={image} variant="huge" />
+        <span class="picture-field_cue">
+          <Icon src={pencil} />
+        </span>
+      </label>
+      <div
+        class="picture-field_frame picture-field_editor"
+        tabindex="0"
+        role="application"
+        aria-label="Picture position. Drag or use the arrow keys to move it, and pinch or + or - to zoom."
+        hidden
+      >
+        <img class="picture-field_chosen" alt="" draggable="false" />
+        <span class="picture-field_mask" aria-hidden="true" />
+      </div>
+      <div class="picture-field_controls" hidden>
+        <div class="picture-field_zoom">
+          <Button
+            variant="minus"
+            emphasis="secondary"
+            class="radius-small"
+            data-picture-zoom-out
+          />
+          <Range
+            label="Zoom"
+            id={`${fieldName}-zoom`}
+            min={100}
+            max={400}
+            value={100}
+            labelHidden
+            valueHidden
+            data-picture-zoom
+          />
+          <Button
+            variant="plus"
+            emphasis="secondary"
+            class="radius-small"
+            data-picture-zoom-in
+          />
+        </div>
+        <ButtonWrapper marginTop="0">
+          <Button emphasis="secondary" data-picture-choose spinner>
+            Choose another picture
+          </Button>
+          <Button emphasis="secondary" data-picture-reset spinner>
+            Reset
+          </Button>
+        </ButtonWrapper>
+      </div>
+      <Form
+        name={formName}
+        native
+        problem={problem}
+        submitWhenValid
+        enctype="multipart/form-data"
+      >
+        <div class="field picture-field_field">
+          <label
+            class="field-label text-style-main picture-field_label"
+            for={fieldName}
+          >
+            <span>{label}</span>
+            <span class="field-star" aria-hidden="true">
+              *
+            </span>
+          </label>
+          <input
+            class="field-control text-style-main picture-field_input"
+            id={fieldName}
+            name={fieldName}
+            type="file"
+            accept={types.join(",")}
+            required
+            aria-invalid={problem ? "true" : undefined}
+            aria-describedby={description}
+          />
+          {help && (
+            <span class="text-style-small color-faded" id={helpId}>
+              {help}
+            </span>
+          )}
+        </div>
+        <ButtonWrapper>
+          <Button type="submit" spinner>
+            {submitText}
+          </Button>
+          <Button
+            element="link"
+            emphasis="danger"
+            href={removeHref}
+            render={removable}
+            data-modal-open={removeId}
+          >
+            {removeLabel}
+          </Button>
+          <Button
+            element="link"
+            emphasis="secondary"
+            href={cancelHref}
+            render={Boolean(cancelHref)}
+          >
+            Cancel
+          </Button>
+        </ButtonWrapper>
+      </Form>
+      {/* The Remove dialog sits outside the upload form, since a form cannot hold another. */}
+      <Modal
+        id={removeId}
+        label={removeLabel}
+        render={removable}
+        heading={`${removeLabel}?`}
+        text={removeText}
+      >
+        <Form name={`remove-${fieldName}`} action={removeHref} native>
+          <ButtonWrapper>
+            <Button type="submit" emphasis="danger" spinner>
+              {removeLabel}
+            </Button>
+            <Button emphasis="secondary" data-modal-close autofocus spinner>
+              Cancel
+            </Button>
+          </ButtonWrapper>
+        </Form>
+      </Modal>
+    </div>
+  )
+}
+
+<script>
+  import { markBusy } from "../../utils/busy.ts";
+  import { bitmapBlob } from "../../utils/image.ts";
+
+  /** How far one press of + or - zooms, in percent. */
+  const ZOOM_STEP = 25;
+
+  /** How far one arrow key moves the picture, as a share of the frame; Shift moves five times as far. */
+  const MOVE_STEP = 0.02;
+
+  /** What the frame shows: its center as a share of the picture's width and height, and the zoom, 1 when the picture
+   * just covers the frame. */
+  type View = { x: number; y: number; zoom: number };
+
+  /**
+   * The frame's square, which is the one around the circle, `side` pixels on a side, in the first of `types` the
+   * browser can save, named after the field.
+   */
+  async function square(
+    file: File,
+    view: View,
+    side: number,
+    types: string[],
+    name: string,
+  ): Promise<File> {
+    const bitmap = await createImageBitmap(file);
+    const across = Math.min(bitmap.width, bitmap.height) / view.zoom;
+    const blob = await bitmapBlob(bitmap, {
+      width: side,
+      height: side,
+      area: {
+        x: view.x * bitmap.width - across / 2,
+        y: view.y * bitmap.height - across / 2,
+        width: across,
+        height: across,
+      },
+      types,
+      quality: 0.9,
+    });
+    if (!blob) throw new Error("not saved");
+    const extension = blob.type.split("/")[1];
+    return new File([blob], `${name}.${extension}`, { type: blob.type });
+  }
+
+  const clamp = (value: number, low: number, high: number) =>
+    Math.min(Math.max(value, low), high);
+
+  for (const wrap of document.querySelectorAll<HTMLElement>(
+    ".picture-field_wrap",
+  )) {
+    const input = wrap.querySelector<HTMLInputElement>(".picture-field_input");
+    const label = wrap.querySelector<HTMLElement>(".picture-field_label");
+    const picker = wrap.querySelector<HTMLElement>(".picture-field_picker");
+    const editor = wrap.querySelector<HTMLElement>(".picture-field_editor");
+    const shown = wrap.querySelector<HTMLImageElement>(".picture-field_chosen");
+    const controls = wrap.querySelector<HTMLElement>(".picture-field_controls");
+    const zoom = wrap.querySelector<HTMLInputElement>("[data-picture-zoom]");
+    const zoomOut = wrap.querySelector<HTMLButtonElement>(
+      "[data-picture-zoom-out]",
+    );
+    const zoomIn = wrap.querySelector<HTMLButtonElement>(
+      "[data-picture-zoom-in]",
+    );
+    const choose = wrap.querySelector<HTMLButtonElement>(
+      "[data-picture-choose]",
+    );
+    const reset = wrap.querySelector<HTMLButtonElement>("[data-picture-reset]");
+    const form = input?.form;
+    if (
+      !input ||
+      !label ||
+      !picker ||
+      !editor ||
+      !shown ||
+      !controls ||
+      !zoom ||
+      !zoomOut ||
+      !zoomIn ||
+      !choose ||
+      !reset ||
+      !form
+    ) {
+      continue;
+    }
+
+    // The types the browser reads; any other file goes as chosen, and the server says what is wrong with it.
+    const readable = new Set(input.accept.split(","));
+    const side = Number(wrap.dataset.outputSide);
+    const types = (wrap.dataset.outputTypes ?? "").split(",");
+
+    // `Button` leaves `type` out for a submit button, as `Form` matches it, so both selectors are needed.
+    const submits = () =>
+      form.querySelectorAll<HTMLButtonElement>(
+        'button:not([type]), button[type="submit"]',
+      );
+    // While a picture is read or drawn the input still holds the file as chosen, which a submission would send as is.
+    // Choose another picture stays on, since `latest` drops a read a later choice overtook, and disabling it while it has
+    // focus would drop that focus to the page. Hiding it does the same, so `mode` hands that focus on.
+    // Only a submission marks a button busy, since while a picture is read the buttons wait for it but none works on it.
+    // The field is invalid while busy, so `Form`'s `submitWhenValid`, which runs on the same change, keeps the buttons
+    // off too; with no file chosen it is invalid anyway, as it is required.
+    const hold = (busy: boolean) => {
+      input.setCustomValidity(busy ? "Wait while the picture is read." : "");
+      // `:invalid` asks without firing `invalid`, as `Form` does.
+      const off = busy || form.matches(":invalid");
+      for (const button of submits()) {
+        button.disabled = off;
+        if (!busy) markBusy(button, false);
+      }
+    };
+
+    // "picker": the frame opens the file chooser. "editor": the frame moves and zooms the chosen picture. "plain": a
+    // file this page cannot show goes as chosen, so the browser's own file field shows it.
+    const mode = (to: "picker" | "editor" | "plain") => {
+      const stranded =
+        to !== "editor" && controls.contains(document.activeElement);
+      picker.hidden = to === "editor";
+      editor.hidden = to !== "editor";
+      controls.hidden = to !== "editor";
+      input.classList.toggle("sr-only", to !== "plain");
+      label.classList.toggle("sr-only", to !== "plain");
+      // While editing, Choose another picture is the one way to the chooser in the tab order.
+      if (to === "editor") input.tabIndex = -1;
+      else input.removeAttribute("tabindex");
+      // The field is what stays of the chooser once the controls hide.
+      if (stranded) input.focus();
+    };
+
+    let width = 1;
+    let height = 1;
+    const view: View = { x: 0.5, y: 0.5, zoom: 1 };
+
+    // The picture always covers the whole frame.
+    const draw = () => {
+      const shortest = Math.min(width, height);
+      const half = shortest / view.zoom / 2;
+      view.x = clamp(view.x, half / width, 1 - half / width);
+      view.y = clamp(view.y, half / height, 1 - half / height);
+      const scale = view.zoom / shortest;
+      shown.style.width = `${width * scale * 100}%`;
+      shown.style.height = `${height * scale * 100}%`;
+      shown.style.left = `${(0.5 - view.x * width * scale) * 100}%`;
+      shown.style.top = `${(0.5 - view.y * height * scale) * 100}%`;
+    };
+
+    /** Moves the picture by shares of the frame's width. */
+    const shift = (across: number, down: number) => {
+      const shortest = Math.min(width, height);
+      view.x -= (across * shortest) / view.zoom / width;
+      view.y -= (down * shortest) / view.zoom / height;
+      draw();
+    };
+
+    // `Range` redraws its fill on input, so every change of the zoom goes through that event.
+    const zoomTo = (percent: number) => {
+      zoom.value = String(percent);
+      zoom.dispatchEvent(new Event("input"));
+    };
+    zoom.addEventListener("input", () => {
+      const at = Number(zoom.value);
+      view.zoom = at / 100;
+      // A step button that reaches its limit while focused would drop that focus to the page, so the other one takes it.
+      const focused = document.activeElement;
+      zoomOut.disabled = at <= Number(zoom.min);
+      zoomIn.disabled = at >= Number(zoom.max);
+      if (focused === zoomOut && zoomOut.disabled) zoomIn.focus();
+      if (focused === zoomIn && zoomIn.disabled) zoomOut.focus();
+      draw();
+    });
+    const step = (button: HTMLButtonElement, by: number) =>
+      button.addEventListener("click", () => zoomTo(Number(zoom.value) + by));
+    step(zoomOut, -ZOOM_STEP);
+    step(zoomIn, ZOOM_STEP);
+
+    const center = () => {
+      view.x = 0.5;
+      view.y = 0.5;
+      zoomTo(100);
+    };
+
+    // The file the editor shows, drawn from on submit; unset while there is none.
+    let chosen: File | undefined;
+    let address: string | undefined;
+    // Counts the files chosen, so a read that ends after a later choice is dropped instead of showing it.
+    let latest = 0;
+
+    // Setting the input's files on submit fires no change event, so this runs once per file chosen.
+    const pick = async () => {
+      const choice = ++latest;
+      const file = input.files?.[0];
+      chosen = undefined;
+      if (address) URL.revokeObjectURL(address);
+      address = undefined;
+      if (!file || !readable.has(file.type)) {
+        mode(file ? "plain" : "picker");
+        hold(false);
+        return;
+      }
+      hold(true);
+      address = URL.createObjectURL(file);
+      try {
+        shown.src = address;
+        await shown.decode();
+        if (choice !== latest) return;
+        width = shown.naturalWidth;
+        height = shown.naturalHeight;
+        chosen = file;
+        center();
+        // Whoever opened the chooser from the field or Choose another picture lands on the picture just chosen, which
+        // names itself to screen readers.
+        const focused =
+          document.activeElement === input || document.activeElement === choose;
+        mode("editor");
+        if (focused) editor.focus();
+      } catch {
+        // The browser could not read it: the file goes as chosen, and the server says what is wrong with it.
+        if (choice === latest) mode("plain");
+      } finally {
+        if (choice === latest) hold(false);
+      }
+    };
+    input.addEventListener("change", pick);
+    pick();
+
+    choose.addEventListener("click", () => input.click());
+    reset.addEventListener("click", center);
+
+    /** Zooms to `percent` and keeps the point of the picture under the given place on the screen where it was. */
+    const zoomAround = (percent: number, atX: number, atY: number) => {
+      const at = clamp(Math.round(percent), Number(zoom.min), Number(zoom.max));
+      const frame = editor.getBoundingClientRect();
+      const grow = Math.min(width, height) * (1 / view.zoom - 100 / at);
+      view.x +=
+        (((atX - frame.left) / (frame.width || 1) - 0.5) * grow) / width;
+      view.y +=
+        (((atY - frame.top) / (frame.height || 1) - 0.5) * grow) / height;
+      zoomTo(at);
+    };
+
+    // Each pointer down on the frame, where it was last: one drags the picture, two pinch it, and a third is left out.
+    const pointers = new Map<number, { x: number; y: number }>();
+    // The zoom and the gap between the two fingers when the pinch began, so the zoom follows the fingers without the
+    // rounding of each small step adding up.
+    let pinch: { zoom: number; gap: number } | undefined;
+    const pair = () => {
+      const [first, second] = [...pointers.values()];
+      return {
+        x: (first.x + second.x) / 2,
+        y: (first.y + second.y) / 2,
+        gap: Math.hypot(first.x - second.x, first.y - second.y) || 1,
+      };
+    };
+
+    editor.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || pointers.size >= 2) return;
+      editor.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 2) {
+        pinch = { zoom: Number(zoom.value), gap: pair().gap };
+      }
+    });
+    editor.addEventListener("pointermove", (event) => {
+      const pointer = pointers.get(event.pointerId);
+      if (!pointer) return;
+      const side = editor.clientWidth || 1;
+      if (pointers.size === 1) {
+        shift(
+          (event.clientX - pointer.x) / side,
+          (event.clientY - pointer.y) / side,
+        );
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        return;
+      }
+      // Two fingers move the picture with their middle and zoom it around that middle as their gap changes.
+      const before = pair();
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      const after = pair();
+      shift((after.x - before.x) / side, (after.y - before.y) / side);
+      if (pinch) {
+        zoomAround((pinch.zoom * after.gap) / pinch.gap, after.x, after.y);
+      }
+    });
+    const drop = (event: PointerEvent) => {
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinch = undefined;
+    };
+    editor.addEventListener("pointerup", drop);
+    editor.addEventListener("pointercancel", drop);
+    editor.addEventListener("lostpointercapture", drop);
+
+    editor.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const step = event.shiftKey ? MOVE_STEP * 5 : MOVE_STEP;
+      const at = Number(zoom.value);
+      if (event.key === "ArrowLeft") shift(-step, 0);
+      else if (event.key === "ArrowRight") shift(step, 0);
+      else if (event.key === "ArrowUp") shift(0, -step);
+      else if (event.key === "ArrowDown") shift(0, step);
+      else if (event.key === "+" || event.key === "=") zoomTo(at + ZOOM_STEP);
+      else if (event.key === "-" || event.key === "_") zoomTo(at - ZOOM_STEP);
+      else return;
+      event.preventDefault();
+    });
+
+    // The square is drawn once, on submit, from the view as it is then; the submission waits for it.
+    form.addEventListener("submit", async (event) => {
+      const file = chosen;
+      if (!file) return;
+      event.preventDefault();
+      const choice = latest;
+      hold(true);
+      // `Form` leaves a submission taken over to the script that took it, and `form.submit()` fires no submit event of
+      // its own, so the button that sent it is marked here, until the next page.
+      markBusy(event.submitter, true);
+      let sent = file;
+      try {
+        sent = await square(file, { ...view }, side, types, input.name);
+      } catch {
+        // The browser could not draw it: the file goes as chosen, and the server says what is wrong with it.
+      }
+      if (choice !== latest) {
+        hold(false);
+        return;
+      }
+      const transfer = new DataTransfer();
+      transfer.items.add(sent);
+      input.files = transfer.files;
+      form.submit();
+    });
+
+    // `Form` turns the submit buttons back on when the browser brings the page back from its history; this does the rest.
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) hold(false);
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .picture-field_wrap {
+      /* Avatar's `huge` size, so the editor matches the picture it replaces. */
+      --_side: 16rem;
+      display: grid;
+      gap: var(--space-6);
+    }
+
+    .picture-field_frame {
+      position: relative;
+      display: flex;
+      width: min(var(--_side), 100%);
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background-color: var(--background-2);
+      border-radius: var(--radius-small);
+      container-type: inline-size;
+    }
+
+    /* Outside editing only the circle shows, with no square around it, and its focus ring follows the circle. */
+    .picture-field_picker {
+      cursor: pointer;
+      background-color: transparent;
+      border-radius: var(--radius-round);
+      /* Only the circle takes the pointer, not the corners of its square; the clip leaves room for the focus ring. */
+      clip-path: circle(calc(50% + var(--focus-offset) + var(--focus-width)));
+    }
+
+    /* While editing only, darkens the corners, which are kept but never shown in the circle, in both themes, so even a
+       light picture shows them apart. */
+    .picture-field_mask {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-round);
+      box-shadow: 0 0 0 100cqi color-mix(in lab, black 50%, transparent);
+      pointer-events: none;
+    }
+
+    /* Always shown, on every device, since a touch screen never hovers and nothing else says the circle opens the
+       chooser. */
+    .picture-field_cue {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--light-100);
+      background-color: color-mix(in lab, black 50%, transparent);
+      border-radius: var(--radius-round);
+      transition: background-color var(--hover-duration) var(--hover-ease);
+    }
+
+    @media (hover: hover) {
+      .picture-field_picker:hover .picture-field_cue {
+        background-color: color-mix(in lab, black 60%, transparent);
+      }
+    }
+
+    /* The field is the keyboard's way to the chooser, so the frame shows its focus. */
+    .picture-field_wrap:has(.picture-field_input:focus-visible)
+      .picture-field_picker {
+      outline: var(--focus-width) solid var(--text);
+      outline-offset: var(--focus-offset);
+    }
+
+    .picture-field_editor {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      &:active {
+        cursor: grabbing;
+      }
+    }
+
+    .picture-field_chosen {
+      position: absolute;
+      max-width: none;
+      object-fit: fill;
+      pointer-events: none;
+    }
+
+    .picture-field_controls {
+      display: grid;
+      gap: var(--space-4);
+      max-width: var(--max-width-form);
+    }
+
+    .picture-field_zoom {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      width: min(var(--_side), 100%);
+    }
+
+    /* Holds the field where it shows only to screen readers, so the browser's note on an empty field points here. */
+    .picture-field_field {
+      position: relative;
+    }
+  }
+</style>

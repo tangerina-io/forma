@@ -1,0 +1,13 @@
+---
+import Fieldset from "../../../../components/form/Fieldset.astro";
+import Select from "../../../../components/form/Select.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-6">
+  <Fieldset legend="Date of birth" variant="thirds" legendStyle="label">
+    <Select variant="month" labelHidden />
+    <Select variant="day" labelHidden />
+    <Select variant="year" labelHidden to={2010} />
+  </Fieldset>
+  <Select variant="state" value="CA" />
+</div>

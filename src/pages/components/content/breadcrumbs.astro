@@ -1,0 +1,48 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="content/Breadcrumbs">
+  <Example name="content/breadcrumbs/trail" heading="A trail">
+    Each page above the one shown is a link. The last item is the current page:
+    it takes no <code>href</code> and reads a little stronger.
+  </Example>
+  <Example name="content/breadcrumbs/long" heading="A long trail">
+    The trail stays on one line and never scrolls the page sideways. When room
+    runs out, the earlier crumbs shrink first, down to an arrow and a few
+    letters, so the current page keeps its name the longest. Narrow the window
+    to watch it.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Use <code>Breadcrumbs</code> on a page that sits inside another, such as a
+        device inside a license, so the reader can go back up in one press.
+      </li>
+      <li>
+        Start at the top page of the area, such as Licenses, not at the home
+        page, and end at the page shown. Write each crumb as the title of its
+        page.
+      </li>
+      <li>
+        Leave them off that top page, and off a guide that has a sidebar and
+        <code>PageSequence</code> to move between pages.
+      </li>
+    </ul>
+    <h2>Accessibility</h2>
+    <ul>
+      <li>
+        The trail is a <code>nav</code> named "Breadcrumb", holding an ordered list,
+        so a screen reader announces it and counts its pages.
+      </li>
+      <li>
+        The current page carries <code>aria-current="page"</code>. The arrows
+        between crumbs are hidden from screen readers.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

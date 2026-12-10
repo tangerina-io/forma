@@ -1,0 +1,61 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="form/FileField">
+  <Example name="form/file-field/limits" heading="Limits">
+    <code>maximumFiles</code> and <code>maximumBytes</code> cap the files and their
+    size together. The line under the list counts both, and turns red past a limit.
+  </Example>
+  <Example name="form/file-field/paste" heading="Pasted pictures">
+    With <code>pasteFrom</code>, a picture pasted into another field of the
+    form, such as a screenshot pasted into the message, becomes an attachment.
+  </Example>
+  <Example name="form/file-field/rules" heading="A site's own rules">
+    A field with <code>rules</code> is left to the site's script, which binds it with
+    <code>bindFileField</code> from <code>utils/file-field.ts</code> and the rules
+    its server keeps, so the browser refuses what the server would. Try a file ending
+    in <code>.exe</code>.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Use a file field for files that go with a form, such as a support case's
+        attachments. For an account's picture, use <code>PictureField</code>.
+      </li>
+      <li>
+        Say the limits in <code>help</code>, in the same words and numbers as
+        the server's.
+      </li>
+      <li>
+        Put the field inside a form: its script sends the files through it.
+      </li>
+    </ul>
+    <h2>Behavior and accessibility</h2>
+    <ul>
+      <li>
+        Files come in by the chooser, by a drop anywhere on the field, or by a
+        paste. Each shows as a row with its name, its size and a button that
+        removes it. The same file chosen twice is listed once.
+      </li>
+      <li>
+        The native file input always holds the files shown, so the form's own
+        post sends them.
+      </li>
+      <li>
+        A file past a limit, refused by the rules or no longer readable stops
+        the form from sending, and the focus goes to the first problem, with no
+        note from the browser.
+      </li>
+      <li>
+        The input is out of sight but still takes the focus, so the keyboard
+        reaches the chooser and the box shows the focus. A screen reader hears
+        each file added and removed.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

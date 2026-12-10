@@ -1,0 +1,74 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"p"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Type style: `main` on an action page, above its form; `small` in the header of an overview page. */
+  variant?: "small" | "main";
+  /**
+   * Color, by what the reader must do: `note` (gray) for a state that stays, often one someone chose, such as archived
+   * or ended; `info` (blue) for news of what just happened; `warning` (yellow) for a risk to act on before it goes
+   * wrong; `error` (red) for something that failed, to fix or try again.
+   */
+  tone?: "note" | "info" | "warning" | "error";
+  /** Render the box even with no content, for a script that fills it in later. */
+  keepEmpty?: boolean;
+};
+
+const {
+  render = true,
+  variant = "small",
+  tone = "note",
+  keepEmpty = false,
+  role: givenRole,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+const role = tone === "error" ? "alert" : tone === "info" ? "status" : "note";
+---
+
+{
+  render && (content || keepEmpty) && (
+    <p
+      class:list={[
+        "notice_wrap",
+        `text-style-${variant}`,
+        tone !== "note" && tone,
+        className,
+      ]}
+      role={givenRole ?? role}
+      {...rest}
+    >
+      <Fragment set:html={content} />
+    </p>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .notice_wrap {
+      width: 100%;
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--background-2);
+      border-radius: var(--radius-small);
+      color: var(--text);
+
+      &.info {
+        background-color: var(--info-background);
+      }
+
+      &.warning {
+        background-color: var(--warning-background);
+      }
+
+      &.error {
+        background-color: var(--error-background);
+      }
+    }
+  }
+</style>

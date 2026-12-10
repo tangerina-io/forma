@@ -1,0 +1,66 @@
+---
+import type { SvgComponent } from "astro/types";
+import DocsLayout from "../site/DocsLayout.astro";
+import IconGrid from "../site/IconGrid.astro";
+import RichText from "../components/typography/RichText.astro";
+import HighlightedCode from "../site/HighlightedCode.astro";
+
+const BRAND_MARKS = ["tangerina", "deformable"];
+const LOGOS = [
+  "claude",
+  "github",
+  "instagram",
+  "linkedin",
+  "mcp",
+  "openai",
+  "youtube",
+];
+
+const icons = Object.entries(
+  import.meta.glob<{ default: SvgComponent }>("../assets/icons/*.svg", {
+    eager: true,
+  }),
+).map(([path, module]) => {
+  const name = path.replace(/^.*\/|\.svg$/g, "");
+  return {
+    name,
+    src: module.default,
+    kind: BRAND_MARKS.includes(name)
+      ? ("brand" as const)
+      : LOGOS.includes(name)
+        ? ("logo" as const)
+        : ("icon" as const),
+  };
+});
+
+const usage = `---
+import Icon from "@tangerina-io/design/components/media/Icon.astro";
+import download from "@tangerina-io/design/assets/icons/download.svg";
+---
+
+<Icon src={download} variant="small" />`;
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      Import an icon as an SVG component and draw it with <code>Icon</code>,
+      which sets its size and takes the color of the text around it. Components
+      that show an icon, such as <code>Button</code> and <code>Card</code>, take
+      the import itself in their <code>icon</code> property.
+    </p>
+  </RichText>
+  <HighlightedCode code={usage} language="astro" />
+
+  <section class="flex-vertical-nowrap align-items-stretch gap-5">
+    <RichText document>
+      <h2>All icons</h2>
+      <p>
+        The outlined icons draw their lines at the border's width at any size.
+        Brand marks are Tangerina's own; logos belong to the companies they name
+        and only link to them.
+      </p>
+    </RichText>
+    <IconGrid icons={icons} />
+  </section>
+</DocsLayout>

@@ -1,0 +1,17 @@
+---
+import FileList from "../../../../components/content/FileList.astro";
+import Paragraph from "../../../../components/typography/Paragraph.astro";
+import link from "../../../../assets/icons/link.svg";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-2">
+  <Paragraph variant="small" class="margin-block-0">Sources</Paragraph>
+  <FileList
+    variant="compact"
+    icon={link}
+    items={[
+      { name: "Materials and breaking", href: "/components", newTab: true },
+      { name: "Tetrahedron size", href: "/components", newTab: true },
+    ]}
+  />
+</div>

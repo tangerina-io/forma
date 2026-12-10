@@ -1,0 +1,100 @@
+# Publishing a GitHub Release with the tag vX.Y.Z releases version X.Y.Z of @tangerina-io/design. package.json stays
+# at 0.0.0 in the repository; this workflow writes X.Y.Z into it inside CI only, then:
+#
+#   1. skips the rest when npm already has that version;
+#   2. type-checks the package and builds the design website, which compiles every component its pages show, so a
+#      package that does not build is never published;
+#   3. publishes the package to npm, public, with the repository secret NPM_TOKEN and a provenance statement that ties
+#      the release to this workflow run.
+#
+# Nothing is attached to the GitHub Release, and a pre-release publishes nothing. A failed run can be re-run, and a
+# release can be published again: a published version never changes, so a version that is already there is skipped.
+# README.md "Releasing" says how the sites then take the new version.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  # Signs the provenance statement npm publishes with the package.
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    name: publish
+    # A pre-release would otherwise become the newest version, which every site's ^ range takes on its next update.
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Writes an .npmrc that publishes to npm with NODE_AUTH_TOKEN.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Read the version from the tag
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          case "$TAG" in
+            v*) version="${TAG#v}" ;;
+            *) echo "::error::the release tag $TAG does not start with v: name it vX.Y.Z"; exit 1 ;;
+          esac
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::the release tag $TAG is not vX.Y.Z with three numbers"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # npm view fails for a package that was never published, the first release's case, and prints nothing for a
+      # version that is not there; both go on to publish. Any other failure goes on too, and npm publish then refuses
+      # a version that already exists, so nothing is published twice.
+      - name: Check whether the version is already published
+        id: published
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          found="$(npm view "@tangerina-io/design@$VERSION" version 2>/dev/null || true)"
+          if [ "$found" = "$VERSION" ]; then
+            echo "::notice::@tangerina-io/design $VERSION is already published; nothing to do"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install the dependencies
+        if: steps.published.outputs.published == 'false'
+        run: npm ci
+
+      - name: Type-check
+        if: steps.published.outputs.published == 'false'
+        run: npm run check
+
+      - name: Build the design website
+        if: steps.published.outputs.published == 'false'
+        run: npm run build
+
+      - name: Write the version into package.json
+        if: steps.published.outputs.published == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version
+
+      - name: Publish to npm
+        if: steps.published.outputs.published == 'false'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public

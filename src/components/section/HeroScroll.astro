@@ -1,0 +1,298 @@
+---
+import type { ComponentProps } from "astro/types";
+import Section from "../wrapper/Section.astro";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = Pick<
+  ComponentProps<typeof Section>,
+  "render" | "theme" | "paddingTop" | "paddingBottom"
+> & {
+  /** Video URL. Omit to render nothing. */
+  src?: string;
+  /** Poster image URL. */
+  poster?: string;
+  /** Accessible label. */
+  label?: string;
+  [key: string]: unknown;
+};
+
+const {
+  render = true,
+  src,
+  poster,
+  label,
+  theme = "dark",
+  paddingTop,
+  paddingBottom,
+  ...rest
+} = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && src && content && (
+    <div class="hero-scroll_wrap">
+      <div class="hero-scroll_frame">
+        <Section
+          theme={theme}
+          paddingTop={paddingTop}
+          paddingBottom={paddingBottom}
+          class="height-full overflow-clip"
+          {...rest}
+        >
+          <video
+            slot="background"
+            class="hero-scroll_media"
+            data-src={src}
+            poster={poster}
+            aria-label={label}
+            muted
+            playsinline
+          />
+          <div slot="background" class="hero-scroll_shade" />
+          <svg
+            slot="background"
+            class="hero-scroll_progress"
+            viewBox="0 0 48 48"
+            aria-hidden="true"
+          >
+            <circle class="hero-scroll_track" cx="24" cy="24" r="23" />
+            <circle
+              class="hero-scroll_fill"
+              cx="24"
+              cy="24"
+              r="23"
+              pathLength="1"
+            />
+          </svg>
+          <div class="hero-scroll_content">
+            <Fragment set:html={content} />
+          </div>
+        </Section>
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .hero-scroll_wrap {
+      position: relative;
+      height: 300svh;
+    }
+
+    /* Fills the screen, under the nav when the page lays it over the top. */
+    .hero-scroll_frame {
+      --_bleed: 0px;
+      position: sticky;
+      top: 0;
+      height: calc(100svh + var(--_bleed));
+    }
+
+    /* iOS 26 Safari paints a sticky element's background into its toolbar
+       instead of drawing the element under it, and keeps that color after the
+       element leaves. There the frame is pinned by a scroll animation instead,
+       and on phones in portrait bleeds under the bottom toolbar so the video
+       shows through the glass. */
+    @supports (-webkit-touch-callout: none) and (animation-timeline: view()) {
+      .hero-scroll_wrap {
+        view-timeline: --hero-scroll block;
+      }
+
+      .hero-scroll_frame {
+        position: relative;
+        animation: hero-scroll-pin linear both;
+        animation-timeline: --hero-scroll;
+        animation-range: contain 0% contain calc(100% - var(--_bleed));
+
+        @media (width < 48rem) {
+          --_bleed: 8rem;
+        }
+      }
+    }
+
+    @keyframes hero-scroll-pin {
+      to {
+        translate: 0 calc(300svh - 100%);
+      }
+    }
+
+    .hero-scroll_media {
+      object-fit: cover;
+    }
+
+    .hero-scroll_shade {
+      background: radial-gradient(
+        ellipse at center,
+        rgb(0 0 0 / 0.75),
+        rgb(0 0 0 / 0.35) 70%
+      );
+      opacity: var(--_fade, 1);
+    }
+
+    .hero-scroll_progress {
+      inset: auto var(--site-margin) calc(var(--site-margin) + var(--_bleed))
+        auto;
+      width: calc(2.5em + 2 * var(--border-width));
+      height: auto;
+      aspect-ratio: 1;
+      rotate: -90deg;
+      fill: none;
+      stroke-width: 2;
+      opacity: 0;
+      transition: opacity var(--hover-duration) var(--hover-ease);
+      /* Its own layer: iOS Safari stops drawing it inside the frame while the
+         scroll animation moves the frame. */
+      will-change: transform;
+    }
+
+    /* Shown only while the video is between its first and last frame. */
+    .hero-scroll_frame.scrubbing .hero-scroll_progress {
+      opacity: 1;
+    }
+
+    .hero-scroll_track {
+      stroke: var(--border);
+    }
+
+    .hero-scroll_fill {
+      stroke: currentcolor;
+      stroke-dasharray: 1;
+      stroke-dashoffset: calc(1 - var(--_progress, 0));
+      stroke-linecap: round;
+    }
+
+    .hero-scroll_content {
+      width: 100%;
+      opacity: var(--_fade, 1);
+      translate: 0 calc((1 - var(--_fade, 1)) * -2rem);
+    }
+
+    /* Phones in landscape are too short for the hero at full size. */
+    @media (height < 30rem) {
+      .hero-scroll_frame > .section {
+        padding-block: calc(var(--nav-height) + var(--space-3)) var(--space-3);
+      }
+
+      .hero-scroll_content {
+        --h1: 2.25rem;
+        --h1-margin-bottom: var(--space-3);
+        --text-large: 1rem;
+      }
+    }
+  }
+</style>
+
+<script>
+  const heroes = [
+    ...document.querySelectorAll<HTMLElement>(".hero-scroll_wrap"),
+  ].flatMap((wrap) => {
+    const frame = wrap.querySelector<HTMLElement>(".hero-scroll_frame");
+    const video = wrap.querySelector<HTMLVideoElement>(".hero-scroll_media");
+    return frame && video ? [{ wrap, frame, video, sought: 0 }] : [];
+  });
+
+  /** Milliseconds a seek from memory may take before it counts as stranded. */
+  const STRANDED = 1000;
+
+  const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
+
+  const update = () => {
+    for (const hero of heroes) {
+      const { wrap, frame, video } = hero;
+      const pinned = parseFloat(getComputedStyle(frame).top) || 0;
+      const { top, height } = wrap.getBoundingClientRect();
+      const scrolled = pinned - top;
+      // The video runs on while the frame scrolls away, so the page moves on
+      // without a stop at the last frame. The text fades over the pinned part.
+      const progress = clamp(scrolled / height);
+      const fade = clamp(1 - (scrolled / (height - frame.offsetHeight)) * 4);
+
+      frame.classList.toggle("scrubbing", progress > 0 && progress < 1);
+      frame.style.setProperty("--_progress", String(progress));
+      frame.style.setProperty("--_fade", String(fade));
+
+      // A seek issued while another is pending stalls iOS Safari; the
+      // "seeked" listener catches up once the current one lands. Safari on
+      // macOS can strand a seek across a tab switch, and every later seek
+      // waits behind it, so one that never lands is cleared by a reload.
+      if (!video.duration) continue;
+      if (video.seeking) {
+        if (performance.now() - hero.sought > STRANDED) reload(video);
+        continue;
+      }
+      const time = progress * video.duration;
+      if (Math.abs(video.currentTime - time) > 0.01) {
+        video.currentTime = time;
+        hero.sought = performance.now();
+      }
+    }
+  };
+
+  let frame = 0;
+  const schedule = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(update);
+  };
+
+  // iOS Safari only buffers and paints seeked frames after a video has
+  // played once, and Low Power Mode refuses that until the first touch.
+  // Paused as playback starts, Safari can play on to the end while it
+  // reports paused, so the pause waits for the first frame on screen.
+  const prime = (video: HTMLVideoElement) =>
+    video
+      .play()
+      .then(() => {
+        const pause = () => {
+          video.pause();
+          schedule();
+        };
+        if ("requestVideoFrameCallback" in video)
+          video.requestVideoFrameCallback(pause);
+        else pause();
+      })
+      .catch(() =>
+        addEventListener("touchstart", () => prime(video), {
+          once: true,
+          passive: true,
+        }),
+      );
+
+  // The host answers byte-range requests with the whole file, and iOS Safari
+  // shows a black video without them. A blob is served from memory instead,
+  // which also keeps every seek off the network.
+  const load = async (video: HTMLVideoElement) => {
+    const response = await fetch(video.dataset.src!);
+    video.src = URL.createObjectURL(await response.blob());
+    prime(video);
+  };
+
+  const reload = (video: HTMLVideoElement) => {
+    video.load();
+    prime(video);
+  };
+
+  for (const { video } of heroes) {
+    video.addEventListener("loadedmetadata", schedule);
+    video.addEventListener("seeked", schedule);
+    load(video);
+  }
+
+  // iOS Safari drops the decoded video while the page is hidden (phone locked,
+  // app switched) and can leave a seek pending forever. On return a fresh seek
+  // replaces the stuck one and the video is primed again.
+  const wake = () => {
+    if (document.visibilityState !== "visible") return;
+    for (const { video } of heroes) {
+      if (!video.src) continue;
+      video.currentTime = video.currentTime;
+      prime(video);
+    }
+  };
+  document.addEventListener("visibilitychange", wake);
+  addEventListener("pageshow", wake);
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  schedule();
+</script>

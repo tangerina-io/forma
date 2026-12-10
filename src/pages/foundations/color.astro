@@ -1,0 +1,113 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import TokenTable from "../../site/TokenTable.astro";
+import ThemeTokenTable from "../../site/ThemeTokenTable.astro";
+import RichText from "../../components/typography/RichText.astro";
+import css from "../../styles/base.css?raw";
+import {
+  groupTokens,
+  THEME_SELECTORS,
+  themeTokens,
+  tokenGroups,
+} from "../../site/tokens.ts";
+
+const groups = tokenGroups(css);
+const light = themeTokens(css, THEME_SELECTORS.light);
+const dark = themeTokens(css, THEME_SELECTORS.dark);
+const brand = themeTokens(css, THEME_SELECTORS.brand);
+
+const valuesOf = (theme: typeof light) =>
+  new Map(theme.runs.flat().map(({ name, value }) => [name, value]));
+const themes = [
+  { label: "Light", className: "theme-light", values: valuesOf(light) },
+  { label: "Dark", className: "theme-dark", values: valuesOf(dark) },
+  { label: "Brand", className: "theme-brand", values: valuesOf(brand) },
+];
+
+// The stylesheet sets each theme's colors in the same runs, in the same order.
+const runs = [
+  {
+    heading: "Surfaces and text",
+    text: "The backgrounds from the page to a raised box; the text and the faded text; the borders; and the notices' backgrounds.",
+  },
+  {
+    heading: "Selection",
+    text: "Text the reader selects takes the theme's text and background, swapped.",
+  },
+  {
+    heading: "Primary button",
+    text: "The filled button, at rest and under the pointer.",
+  },
+  {
+    heading: "Secondary button",
+    text: "The outlined button, at rest and under the pointer.",
+  },
+  {
+    heading: "Links",
+    text: "A link in a line of text, underlined, and its underline under the pointer.",
+  },
+].map((run, index) => ({
+  ...run,
+  names: (light.runs[index] ?? []).map(({ name }) => name),
+}));
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      A component never names a swatch. It names a role, such as
+      <code>--background-2</code> or <code>--button-text</code>, and the theme
+      around it picks the color. So a component works in every theme unchanged.
+    </p>
+    <ul>
+      <li>
+        A page follows the reader's system setting, light or dark, until the
+        reader picks one with the theme switch in the footer.
+      </li>
+      <li>
+        A class sets a theme for an element and everything in it:
+        <code>theme-light</code>, <code>theme-dark</code> or
+        <code>theme-brand</code>. Components with a <code>theme</code> property, such
+        as <code>Section</code> and <code>Card</code>, set it for you.
+      </li>
+      <li>
+        <code>theme-invert</code> flips to the other of light and dark, for a box
+        that should stand out from the page around it.
+      </li>
+    </ul>
+  </RichText>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Swatches</h2>
+      <p>
+        Use a swatch only to define a theme's roles. Everywhere else, use a
+        role.
+      </p>
+    </RichText>
+    <TokenTable tokens={groupTokens(groups, "Swatches")} preview="color" />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Theme colors</h2>
+      <p>
+        Each role, drawn on each theme's own background.
+        <code>currentcolor</code> in a value is the text color around it, so a faded
+        text or a hover shade follows the text it sits in.
+      </p>
+    </RichText>
+  </section>
+
+  {
+    runs.map((run) => (
+      <section class="flex-vertical-nowrap gap-5">
+        <RichText document>
+          <h3>{run.heading}</h3>
+          <p>{run.text}</p>
+        </RichText>
+        <ThemeTokenTable names={run.names} themes={themes} />
+      </section>
+    ))
+  }
+</DocsLayout>

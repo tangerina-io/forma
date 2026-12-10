@@ -1,0 +1,85 @@
+---
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+
+interface Props extends HTMLAttributes<"svg"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Imported SVG. Omit to render nothing. */
+  src?: SvgComponent;
+  /** Icon size. */
+  variant?: "small" | "medium" | "large" | "full-width" | "inline";
+  /** Draws the frame's middle four fifths across the whole size, in the same room, for marks that reach its edges,
+   *  such as arrows and checks beside text. `inline` always bleeds. */
+  bleed?: boolean;
+}
+
+const {
+  render = true,
+  src: Svg,
+  variant = "medium",
+  bleed = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const labelled = Boolean(rest["aria-label"] ?? rest["aria-labelledby"]);
+
+if (import.meta.env.DEV && render && !Svg) {
+  console.warn("[lumos] <Icon> rendered without a `src`; nothing was output.");
+}
+---
+
+{
+  render && Svg && (
+    <Svg
+      class:list={["icon", variant, bleed && "bleed", className]}
+      aria-hidden={labelled ? undefined : "true"}
+      {...rest}
+    />
+  )
+}
+
+<style is:global>
+  @layer components {
+    .icon {
+      --_size: 1.5em;
+      flex: none;
+      display: block;
+      width: var(--_size);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      max-width: 100%;
+
+      &.small {
+        --_size: 1em;
+      }
+
+      &.large {
+        --_size: 2em;
+      }
+
+      &.full-width {
+        width: 100%;
+        aspect-ratio: unset;
+      }
+
+      &.inline {
+        --_size: 0.7em;
+        display: inline-block;
+        margin-inline-start: 0.25em;
+        vertical-align: baseline;
+      }
+
+      /* Every icon is drawn in the middle four fifths of a 24-unit frame. A bleeding one grows a quarter, so that
+         area spans its size; its box keeps its own top-left corner, which browsers round to a whole pixel, and the
+         negative end margins and the translate put its room and drawing where an unbled box of that size has them. */
+      &:is(.bleed, .inline) {
+        width: calc(var(--_size) * 1.25);
+        max-width: none;
+        margin-inline-end: calc(var(--_size) * -0.25);
+        margin-block-end: calc(var(--_size) * -0.25);
+        translate: calc(var(--_size) * -0.125) calc(var(--_size) * -0.125);
+      }
+    }
+  }
+</style>

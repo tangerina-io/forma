@@ -1,0 +1,158 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Heading from "../typography/Heading.astro";
+import Paragraph from "../typography/Paragraph.astro";
+import ButtonWrapper from "../wrapper/ButtonWrapper.astro";
+import Button from "../interactive/Button.astro";
+import Icon from "../media/Icon.astro";
+import check from "../../assets/icons/check.svg";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Plan name. */
+  heading?: string;
+  /** Heading level. */
+  headingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  /** Price as shown, with its currency sign. */
+  price?: string;
+  /** Short line beside the price, such as how often it is paid. */
+  priceNote?: string;
+  /** Body text. Supports inline markup. */
+  text?: string;
+  /** What the plan includes, one line each. Supports inline markup. */
+  features?: string[];
+  /** Button label. Omit to hide the button. The default slot replaces the button, for a plan with several. */
+  buttonLabel?: string;
+  /** Button destination. */
+  buttonHref?: string;
+  /** Plan style. `featured` outlines the plan and gives it the primary button. */
+  variant?: "default" | "featured";
+};
+
+const {
+  render = true,
+  heading,
+  headingTag = "h3",
+  price,
+  priceNote,
+  text,
+  features = [],
+  buttonLabel,
+  buttonHref,
+  variant = "default",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const actions = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && heading && price && (
+    <div
+      class:list={[
+        "pricing-plan_wrap filled-surface",
+        variant !== "default" && variant,
+        className,
+      ]}
+      {...rest}
+    >
+      <div class="pricing-plan_head margin-trim">
+        <Heading anchor={false} tag={headingTag} variant="h5">
+          {heading}
+        </Heading>
+        <p class="pricing-plan_price price-row">
+          <span class="pricing-plan_amount text-style-h2">{price}</span>
+          {priceNote && (
+            <span class="pricing-plan_note text-style-small">{priceNote}</span>
+          )}
+        </p>
+        <Paragraph>
+          <Fragment set:html={text} />
+        </Paragraph>
+      </div>
+      {features.length > 0 && (
+        <ul class="pricing-plan_list">
+          {features.map((feature) => (
+            <li class="pricing-plan_item">
+              <span class="pricing-plan_mark">
+                <Icon src={check} variant="small" bleed />
+              </span>
+              <span set:html={feature} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {actions ? (
+        <div class="pricing-plan_actions">
+          <Fragment set:html={actions} />
+        </div>
+      ) : (
+        buttonLabel && (
+          <ButtonWrapper marginTop="auto">
+            <Button
+              element="link"
+              href={buttonHref}
+              emphasis={variant === "featured" ? "primary" : "secondary"}
+            >
+              {buttonLabel}
+            </Button>
+          </ButtonWrapper>
+        )
+      )}
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .pricing-plan_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      border: var(--featured-border-width) solid transparent;
+
+      &.featured {
+        border-color: var(--brand-500);
+      }
+    }
+
+    .pricing-plan_price {
+      row-gap: var(--space-2);
+      margin-block: var(--space-5);
+    }
+
+    .pricing-plan_note {
+      color: var(--text-2);
+    }
+
+    .pricing-plan_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-top: var(--space-6);
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .pricing-plan_item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+
+    .pricing-plan_mark {
+      flex: none;
+      display: flex;
+      align-items: center;
+      height: 1lh;
+      color: var(--heading-accent);
+    }
+
+    .pricing-plan_actions {
+      margin-top: auto;
+    }
+  }
+</style>

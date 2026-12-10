@@ -1,0 +1,94 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Heading from "../typography/Heading.astro";
+import Paragraph from "../typography/Paragraph.astro";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Page title, shown as the h1. The default slot takes its place for a title that holds markup, such as a `Spinner`. */
+  heading?: string;
+  /** Lead sentence under the title. The `text` slot takes its place for a sentence that holds markup, such as a link. */
+  text?: string;
+  /** Title size. `large` for the first page of a site; `medium` for every other page. */
+  variant?: "medium" | "large";
+  /**
+   * Content alignment. Omit to follow the content around it, such as a centered `ContentWrapper`. `center` also keeps
+   * the title to a short block, as on an error page.
+   */
+  align?: "start" | "center";
+  /** Heading attributes. */
+  headingAttrs?: HTMLAttributes<"h1">;
+  /** Text attributes. */
+  textAttrs?: HTMLAttributes<"p">;
+};
+
+const {
+  render = true,
+  heading,
+  text,
+  variant = "medium",
+  align,
+  headingAttrs = {},
+  textAttrs = {},
+  class: className,
+  ...rest
+} = Astro.props;
+
+const headingMarkup = render ? await slotContent(Astro.slots) : "";
+const textMarkup = render ? await slotContent(Astro.slots, "text") : "";
+
+// A large title and a centered title stand alone over the page, so they break into a short block instead of running
+// the width of the column.
+const headingWidth =
+  variant === "large" ? 16 : align === "center" ? 17 : undefined;
+---
+
+{
+  render && (headingMarkup || heading) && (
+    <div
+      class:list={[
+        "page-header_wrap",
+        "margin-trim",
+        variant === "large" && "large",
+        align && `alignment-${align}`,
+        className,
+      ]}
+      {...rest}
+    >
+      <Heading
+        tag="h1"
+        variant={variant === "large" ? "h2" : "h3"}
+        maxWidth={headingWidth}
+        {...headingAttrs}
+      >
+        {headingMarkup ? <Fragment set:html={headingMarkup} /> : heading}
+      </Heading>
+      <Paragraph variant="large" {...textAttrs}>
+        {textMarkup ? <Fragment set:html={textMarkup} /> : text}
+      </Paragraph>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .page-header_wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: var(--_alignment, start);
+      margin-top: var(--h3-margin-top);
+
+      &.large {
+        margin-top: var(--h2-margin-top);
+      }
+
+      /* The title's space above moves to the block, so breadcrumbs over the header keep it; the cascade layer puts
+         this rule over the trim of a column's first child, so the trim is restated here */
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+  }
+</style>

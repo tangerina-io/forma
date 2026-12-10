@@ -1,0 +1,756 @@
+.heading:has(+ .text) {
+  margin-bottom: var(--_margin-bottom);
+}
+
+.heading,
+.text {
+  margin-top: var(--_margin-top);
+  max-width: var(--_mw, none);
+}
+
+.heading + .text {
+  margin-top: 0;
+}
+
+.section {
+  padding-top: var(--section-space-medium);
+  padding-bottom: var(--section-space-medium);
+  background-color: var(--background);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  position: relative;
+}
+
+.container {
+  width: var(--site-width);
+  max-width: var(--max-width-main);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: var(--_alignment, start);
+  gap: var(--space-8);
+  position: relative;
+  margin-inline: auto;
+  & > [class] {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
+
+.button-wrapper {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-flow: wrap;
+  align-items: center;
+  justify-content: var(--_alignment, start);
+  grid-column-gap: var(--space-2);
+  grid-row-gap: var(--space-2);
+}
+
+.image {
+  background-color: var(--background-skeleton);
+
+  &.densities {
+    width: auto;
+    max-width: 100%;
+  }
+
+  &.transparent {
+    background-color: transparent;
+    object-fit: contain;
+  }
+}
+
+.video {
+  background-color: var(--background-skeleton);
+  height: auto;
+
+  &.transparent {
+    background-color: transparent;
+    object-fit: contain;
+  }
+}
+/* Section background children */
+.section > :where(:not(.container)) {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Flex */
+.flex-horizontal-wrap {
+  display: flex;
+  flex-flow: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: var(--_alignment, start);
+}
+
+.flex-horizontal-nowrap {
+  display: flex;
+  flex-flow: row;
+  align-content: center;
+  align-items: center;
+  justify-content: var(--_alignment, start);
+}
+
+.flex-vertical-wrap {
+  display: flex;
+  flex-flow: column wrap;
+  justify-content: center;
+  align-items: var(--_alignment, start);
+}
+
+.flex-vertical-nowrap {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  align-items: var(--_alignment, start);
+}
+
+/* Grid */
+.grid-autofit {
+  --_gap-size: var(--site-gutter);
+  --_column-count: 12;
+  display: grid;
+  grid-column-gap: var(--_gap-size);
+  grid-row-gap: var(--_gap-size);
+  grid-template-rows: auto;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(max(8rem, (100% - ((var(--_column-count) - 1) * var(--_gap-size))) / var(--_column-count)), 100%), 1fr));
+}
+
+.grid-autofill {
+  --_gap-size: var(--site-gutter);
+  --_column-count: 12;
+  display: grid;
+  grid-column-gap: var(--_gap-size);
+  grid-row-gap: var(--_gap-size);
+  grid-template-rows: auto;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(max(8rem, (100% - ((var(--_column-count) - 1) * var(--_gap-size))) / var(--_column-count)), 100%), 1fr));
+}
+
+/* Trim, clamp & cover */
+:is(.margin-trim, .heading, .text, .layout > *) {
+  & > :first-child {
+    margin-top: 0;
+  }
+  & > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+[class*="line-clamp"] {
+  display: -webkit-box;
+  line-clamp: 1;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cover-absolute {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0%;
+}
+
+/* The accent words sit on yellow tiles, in italic. The tiles are light in
+   every theme, so their text stays dark. A plain background would fill the
+   font's whole height, taller than a heading's tight line, so the tile is
+   drawn one line high less a gap, centered on the line, and tiles on two lines
+   never meet. The right side is wider for the italic's lean. A tile clones on
+   each line, so a wrapped tile stays whole. */
+.heading-accent strong {
+  --_tile: #ffe9a9;
+  margin-inline: 0.04em;
+  padding-inline: 0.06em 0.12em;
+  color: var(--dark-900);
+  font-weight: inherit;
+  font-style: italic;
+  background: linear-gradient(var(--_tile), var(--_tile)) center / 100% calc(1lh - 0.08em) no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.display-contents {
+  display: contents;
+  align-items: inherit;
+  justify-content: inherit;
+  text-align: inherit;
+}
+
+/* Surfaces */
+/* The card's fill, corners and room, shared with a box that cannot be a Card, such as a price card, a timeline or a
+   message. One with an edge-to-edge picture keeps the fill and drops the room. */
+.filled-surface {
+  padding: var(--space-6);
+  background-color: var(--background-2);
+  border-radius: var(--radius-large);
+}
+
+/* The brand surface warms toward yellow at its far corner, so it reads as a card and not as a button. */
+.brand-surface {
+  background-image: linear-gradient(135deg, var(--brand-500), var(--warning-500));
+}
+
+:is(.outlined-frame, .table-frame, .data-table) {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-large);
+}
+
+/* Prices */
+/* An amount with its terms, such as `per month`, on one baseline. Terms too long for the line wrap under the amount. */
+.price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+/* Tables */
+/* A table in the outlined frame, scrolled sideways when its columns outgrow it. Each site sets its cells' block
+   padding and alignment, since they follow what the cells hold: lines of prose or one-line values. */
+:is(.table-frame, .data-table) {
+  width: 100%;
+  overflow-x: auto;
+
+  & table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+  }
+
+  & :is(th, td) {
+    padding: var(--space-3);
+    text-align: start;
+    line-height: var(--line-height-large);
+    border-bottom: var(--border-width) solid var(--border);
+    /* No heavier than a cell, so a narrow layout's reset of every cell reaches these too. */
+    &:where(:first-child) {
+      padding-inline-start: var(--space-4);
+    }
+    &:where(:last-child) {
+      padding-inline-end: var(--space-4);
+    }
+  }
+
+  & th {
+    font-weight: var(--primary-medium);
+    background-color: var(--background-2);
+  }
+
+  /* The last row shown, not the last row, so a search that hides the rows below leaves no line above the frame's. */
+  & tbody tr:not(:has(~ tr:not([hidden]))) td {
+    border-bottom: 0;
+  }
+}
+
+/* A table of one-line cells. Narrow, each row becomes a block of cells flowing as lines of text: the table orders its
+   cells, and marks the one that leads the first line and the ones a dot sets apart. It reads its own width, not the
+   screen's, so a list fits a full page and a narrower column alike. */
+.data-table {
+  container-type: inline-size;
+
+  & :is(th, td) {
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  /* A row's links or buttons end it. Written with td, so it outweighs the cells' start above. */
+  & td.data-table-actions {
+    text-align: end;
+  }
+
+  /* A lead that names its row, such as a person or a device, stands out from the details after it. */
+  & .data-table-lead.medium {
+    font-weight: var(--primary-medium);
+  }
+
+  @container (width < 48rem) {
+    & thead {
+      display: none;
+    }
+
+    & tbody {
+      display: block;
+    }
+
+    & tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      /* Each separator sits in the space before its item, so a wrapped item's falls outside the clip at the start of
+         its line. The side space is a transparent border past the clip, less room for focus rings. */
+      --_separator: 1.25em;
+      --_clearance: calc(var(--focus-width) + var(--focus-offset));
+      gap: var(--space-1) var(--_separator);
+      padding: var(--space-3) var(--_clearance);
+      border-inline: calc(var(--space-4) - var(--_clearance)) solid transparent;
+      overflow: hidden;
+      /* Drawn, not a border, so the line runs under the transparent sides instead of tapering into them. */
+      background-image: linear-gradient(var(--border), var(--border));
+      background-origin: border-box;
+      background-position: bottom;
+      background-repeat: no-repeat;
+      background-size: 100% var(--border-width);
+      color: var(--text-2);
+      &:not(:has(~ tr:not([hidden]))) {
+        background-image: none;
+      }
+    }
+
+    /* A line break: the cells ordered after it start a new line. */
+    & tbody tr::before {
+      content: "";
+      flex-basis: 100%;
+      order: 2;
+    }
+
+    /* Text may wrap here, unlike the wide table's one-line cells: a long cell held on one line made the whole table
+       wider than the screen. A word longer than the line, such as a session id, breaks too. A link or button stays
+       whole, so an action never breaks across lines. */
+    & td {
+      display: block;
+      padding: 0;
+      border-bottom: 0;
+      min-width: 0;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      & :is(a, button) {
+        white-space: nowrap;
+      }
+    }
+
+    & td:empty {
+      display: none;
+    }
+
+    /* The column's name, which the hidden header gave it, before the value. */
+    & td[data-label]::before {
+      content: attr(data-label) " ";
+    }
+
+    & .data-table-lead {
+      flex: 1 1 0;
+      color: var(--text);
+    }
+
+    /* Written with td, so it outweighs the cells' reset above and keeps its padding. */
+    & td.data-table-dot {
+      margin-inline-start: calc(var(--_separator) * -1);
+      padding-inline-start: var(--_separator);
+      background: radial-gradient(closest-side, currentColor 75%, transparent) no-repeat calc((var(--_separator) - 0.2em) / 2) 50% / 0.2em 0.2em;
+    }
+
+    /* The links on their own last line, under the details, a little apart from them and in the text's color, not
+       their faded one; a row with none keeps no empty line. */
+    & td.data-table-actions {
+      order: 9;
+      flex-basis: 100%;
+      text-align: start;
+      margin-block-start: var(--space-2);
+      color: var(--text);
+      &:not(:has(a, button)) {
+        display: none;
+      }
+    }
+
+    /* The spinner's room only while busy: kept at the start of its own line, it would indent the links. */
+    & .data-table-action:not([aria-busy="true"]) {
+      padding-inline-start: 0;
+    }
+  }
+}
+
+/* A row's link or button, plain: the Button link variant's sweeping underline is too busy in a row. */
+.data-table-action {
+  color: inherit;
+  text-decoration: underline;
+
+  /* Room kept before the label at all times for its busy spinner, its width and the gap of a busy Button, so a busy
+     row widens no column and shifts no other cell, and no underlined space opens between the spinner and the label. */
+  &:has(> .data-table-action_busy) {
+    position: relative;
+    padding-inline-start: 1.5em;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
+  }
+
+  /* The one leaving shows its spinner before its label and stays solid, with the plain arrow pointer even when turned
+     off; the rows it turned off fade. */
+  &[aria-busy="true"] {
+    cursor: default;
+    opacity: 1;
+
+    & .data-table-action_busy {
+      visibility: visible;
+    }
+  }
+}
+
+.data-table-action_busy {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  display: flex;
+  translate: 0 -50%;
+  visibility: hidden;
+}
+
+.data-table-row {
+  position: relative;
+  transition: background-color var(--hover-duration) var(--hover-ease);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--background-2);
+    }
+  }
+}
+
+/* Stretched over its row, which is positioned, so the whole row is the target and the focus ring circles it. */
+.data-table-link {
+  font-weight: var(--primary-medium);
+  text-decoration: underline;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  &:focus-visible {
+    outline: 0;
+    &::after {
+      outline: var(--focus-width) solid var(--text);
+      outline-offset: var(--focus-offset-inner);
+      border-radius: inherit;
+    }
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.field-label {
+  display: flex;
+}
+
+.field-star {
+  color: var(--text-2);
+}
+
+.field-control {
+  --_field-pad-block: 0.75em;
+  --_field-pad-inline: 1em;
+  width: 100%;
+  min-height: calc(1lh + var(--_field-pad-block) * 2 + var(--border-width) * 2);
+  padding: var(--_field-pad-block) var(--_field-pad-inline);
+  background-color: var(--background-2);
+  color: inherit;
+  border: var(--border-width) solid var(--field-border);
+  border-radius: var(--radius-small);
+  /* Never trimmed to its letters, as text styles are: trimmed, the box clips descenders and underscores */
+  text-box: normal;
+  transition:
+    background-color var(--hover-duration) var(--hover-ease),
+    border-color var(--hover-duration) var(--hover-ease);
+  &::placeholder {
+    color: var(--text-2);
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--background-3);
+    }
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--error-text);
+  }
+  &:focus-visible {
+    border-color: var(--text);
+    outline-offset: var(--focus-offset-inner);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
+  }
+}
+
+/* A field of one line takes the button formula, so it is as tall as a button with words of the same size; the browser
+   centers its words in place of the padding. A text area keeps its padding and grows with its lines; a file field is
+   left as it is. */
+.field-control:is(input:not([type="file"]), select) {
+  min-height: 0;
+  height: var(--field-height);
+  padding-block: 0;
+}
+
+/* The highlighted field: a gray box without a border, for a field that leads its page, such as a search. The box is
+   the field, so icons and buttons sit inside it beside a bare `.field-box-input`. A button drawn as one, which opens
+   a search, shows its focus only to the keyboard, as other buttons do. Its icon is faded whole, not drawn in the
+   see-through --text-2 of its words, so crossing strokes do not darken. */
+.field-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: var(--field-box-height);
+  padding-inline: 1.125em;
+  font-size: var(--text-main);
+  color: var(--text-2);
+  background-color: var(--background-2);
+  border-radius: var(--radius-medium);
+  cursor: text;
+  transition: background-color var(--hover-duration) var(--hover-ease);
+  & > .icon {
+    color: var(--text);
+    opacity: var(--icon-faded-opacity);
+  }
+  &:is(:focus-visible, :has(:focus)) {
+    color: var(--text);
+    outline: var(--focus-width) solid var(--text);
+    outline-offset: var(--focus-offset-inner);
+    & > .icon {
+      opacity: 1;
+    }
+  }
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--background-hover);
+    }
+  }
+}
+
+.field-box-input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: 0;
+  &::placeholder {
+    color: var(--text-2);
+  }
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+/* A small icon button inside a field or a row, such as clear, show password or remove. Its icon is faded whole, not
+   drawn in the see-through --text-2, so the crossing strokes of a cross do not darken. A finger gets a larger target,
+   and the negative margins keep the field or row as tall as before. */
+.field-icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  color: var(--text);
+  border-radius: var(--radius-small);
+  & > .icon {
+    opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+    transition: opacity var(--hover-duration) var(--hover-ease);
+  }
+  @media (hover: hover) {
+    &:hover {
+      --_icon-opacity: 1;
+    }
+  }
+  @media (pointer: coarse) {
+    width: var(--touch-size);
+    height: var(--touch-size);
+    margin-block: calc((1.75em - var(--touch-size)) / 2);
+    margin-inline-end: calc((1.75em - var(--touch-size)) / 2);
+  }
+}
+
+/* Round in a highlighted field, like the field's other round buttons */
+.field-box > .field-icon-button {
+  border-radius: var(--radius-round);
+}
+
+/* Shown only while the field before it holds text */
+.field-clear {
+  display: none;
+  :is(input, textarea):not(:placeholder-shown) ~ & {
+    display: grid;
+  }
+}
+
+/* Chips */
+/* A value the user put in, such as a file to send or what a search keeps to, as a gray tag. A `.field-icon-button` at
+   its end removes it; the tag then ends close to the button, and an icon before its words keeps their gap. That icon
+   is faded whole, as the button's is, not drawn in the see-through --text-2. */
+.input-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.25em 0.75em;
+  color: var(--text);
+  background-color: var(--background-2);
+  border-radius: var(--radius-small);
+  & > .icon {
+    opacity: var(--icon-faded-opacity);
+  }
+  &:has(> .field-icon-button) {
+    gap: 0.25em;
+    padding-inline-end: 0.25em;
+    & > .icon {
+      margin-inline-end: 0.25em;
+    }
+  }
+}
+
+/* In a highlighted field, whose own gray it sits on, the hover shade over that gray so it stands out */
+.field-box .input-chip {
+  background-color: var(--background-hover);
+}
+
+/* Menus */
+/* The rows of a menu panel, in a Dropdown or a menu a site opens itself: an optional mark, a title and a line of
+   text under it. A pattern rather than Dropdown's own, so a panel that is not a Dropdown can show the same rows. */
+.menu-list {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.menu-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.75em;
+  row-gap: 0.2em;
+  width: 100%;
+  padding: 0.6em 0.75em;
+  color: var(--text);
+  text-align: start;
+  text-decoration: none;
+  border-radius: var(--radius-small);
+  transition: background-color var(--hover-duration) var(--hover-ease);
+  @media (hover: hover) {
+    &:hover:not([aria-disabled="true"]) {
+      background-color: var(--background-hover);
+    }
+  }
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
+  }
+  &[aria-current] .menu-item-title {
+    color: var(--heading-accent);
+  }
+}
+
+/* Without a mark, the text goes under the title instead of beside it */
+.menu-item:not(:has(> .menu-item-mark)) {
+  grid-template-columns: 1fr;
+}
+
+/* Beside both lines only when there is a second, or the empty second row would add its gap under a lone title */
+.menu-item:has(> .menu-item-text) > .menu-item-mark {
+  grid-row: span 2;
+}
+
+.menu-item-title {
+  font-weight: var(--primary-medium);
+}
+
+.menu-item-text {
+  color: var(--text-2);
+}
+
+/* A menu's floating panel that a script opens, as `bindMenu` does: hidden until the element around it has the class
+   `open`. Which edge of the toggle it hangs from and its least width belong to the menu that uses it. */
+.menu-panel {
+  --_leaving: calc(var(--open-duration) * 0.7);
+  position: absolute;
+  top: calc(100% + var(--space-2) - 0.5rem);
+  width: max-content;
+  max-width: min(22rem, calc(100vw - var(--site-margin) * 2));
+  visibility: hidden;
+  opacity: 0;
+  color: var(--text);
+  background-color: var(--background-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-floating);
+  font-size: var(--text-small);
+  line-height: 1.2;
+  translate: 0 -0.5rem;
+  scale: 0.98;
+  transition:
+    opacity var(--_leaving) var(--open-ease),
+    translate var(--_leaving) var(--open-ease),
+    scale var(--_leaving) var(--open-ease),
+    visibility 0s var(--_leaving);
+}
+
+/* Visible at once on opening, so a key can move focus into it straight away; hidden only once it has faded. */
+.open > .menu-panel {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition:
+    opacity var(--open-duration) var(--open-ease),
+    translate var(--open-duration) var(--open-ease),
+    scale var(--open-duration) var(--open-ease);
+}
+
+/* The gap before the icon is the link's own padding, so the pointer never leaves the link on the way to it, and a negative margin of the same width keeps it out of the line's width, so a centered heading stays centered */
+.heading-anchor {
+  display: inline-flex;
+  vertical-align: middle;
+  padding-inline-start: 0.35em;
+  margin-inline-end: -1.1em;
+  color: var(--text);
+  opacity: 0;
+  transition:
+    opacity var(--hover-duration) var(--hover-ease),
+    color var(--hover-duration) var(--hover-ease);
+
+  :hover > &,
+  &:focus-visible {
+    opacity: 1;
+  }
+  /* A touch screen always shows the icon, so it counts in the line width and wraps with the heading instead of hanging past the screen edge */
+  @media (hover: none) {
+    opacity: 0.5;
+    margin-inline-end: 0;
+  }
+  /* In a narrow window a heading can fill the line, and the icon hanging past it would let the page scroll sideways */
+  @media (width < 48rem) {
+    margin-inline-end: 0;
+  }
+  @media (hover: hover) {
+    &:hover {
+      --_icon-opacity: 1;
+      color: var(--brand-500);
+    }
+  }
+}
+
+/* Faded whole rather than drawn in the see-through --text-2, and only the icon, so the link's focus ring stays full */
+.heading-anchor_icon {
+  width: 0.75em;
+  height: 0.75em;
+  opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+}

@@ -1,0 +1,369 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import arrow from "../../assets/icons/arrow.svg";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Trigger text. Omit with `toggleLabel` to show only the arrow. */
+  label?: string;
+  /** Accessible name of the trigger, when its text needs context. Must contain the trigger text. */
+  toggleLabel?: string;
+  /**
+   * Dropdown style. `nav` reads as a navigation link and opens in the flow
+   * below 48rem, as inside a mobile menu. `stretch` spans the nearest
+   * positioned ancestor below 48rem, such as a sticky nav. `menu` opens a
+   * list of actions under the trigger's end.
+   */
+  variant?: "default" | "nav" | "stretch" | "menu";
+  /** Open the panel while a mouse is over it, from 48rem up. Touch and keyboard still use the trigger. */
+  hover?: boolean;
+  /** Keep the panel open in design mode. */
+  preview?: boolean;
+};
+
+const {
+  render = true,
+  label,
+  toggleLabel,
+  variant = "default",
+  hover = false,
+  preview = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && (label || toggleLabel) && content && (
+    <details
+      class:list={[
+        "dropdown_wrap",
+        variant !== "default" && variant,
+        hover && "hover",
+        preview && "preview",
+        className,
+      ]}
+      {...rest}
+    >
+      <summary class="dropdown_toggle" aria-label={toggleLabel}>
+        {label && <span class="dropdown_label text-style-trim">{label}</span>}
+        <Icon class="dropdown_icon" src={arrow} variant="small" bleed />
+      </summary>
+
+      <div class="dropdown_content">
+        <div class="dropdown_body margin-trim">
+          <Fragment set:html={content} />
+        </div>
+      </div>
+    </details>
+  )
+}
+
+<script>
+  for (const dropdown of document.querySelectorAll<HTMLDetailsElement>(
+    ".dropdown_wrap",
+  )) {
+    const summary = dropdown.querySelector<HTMLElement>(".dropdown_toggle");
+    const content = dropdown.querySelector<HTMLElement>(".dropdown_content");
+    if (!summary || !content) continue;
+
+    document.addEventListener("keydown", (event) => {
+      if (!dropdown.open) return;
+
+      if (event.key === "Escape") {
+        dropdown.open = false;
+        summary.focus();
+        return;
+      }
+
+      const forward = event.key === "ArrowDown";
+      if (!forward && event.key !== "ArrowUp") return;
+      if (!dropdown.contains(document.activeElement)) return;
+
+      const items = [
+        ...content.querySelectorAll<HTMLElement>(
+          "a[href], button:not(:disabled)",
+        ),
+      ];
+      if (items.length === 0) return;
+
+      event.preventDefault();
+      const from = items.indexOf(document.activeElement as HTMLElement);
+      const step = forward ? 1 : -1;
+      const next =
+        from === -1
+          ? forward
+            ? 0
+            : items.length - 1
+          : (from + step + items.length) % items.length;
+      items[next].focus();
+    });
+
+    if (dropdown.classList.contains("hover")) {
+      const hoverable = window.matchMedia(
+        "(hover: hover) and (width >= 48rem)",
+      );
+      let leaving: number | undefined;
+
+      dropdown.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch" || !hoverable.matches) return;
+        window.clearTimeout(leaving);
+        dropdown.open = true;
+      });
+
+      dropdown.addEventListener("pointerleave", (event) => {
+        if (event.pointerType === "touch" || !hoverable.matches) return;
+        window.clearTimeout(leaving);
+        leaving = window.setTimeout(() => {
+          dropdown.open = false;
+        }, 150);
+      });
+
+      // A click on the trigger keeps the panel open instead of closing what the hover just opened.
+      summary.addEventListener("click", (event) => {
+        if (!hoverable.matches || event.detail === 0) return;
+        event.preventDefault();
+        dropdown.open = true;
+      });
+    }
+
+    // Safari focuses no button or link on click, but the nearest focusable ancestor, such as `main`: focus moving
+    // to an ancestor is a click inside, which would otherwise close the panel before the click lands.
+    dropdown.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (
+        dropdown.open &&
+        next instanceof Node &&
+        !dropdown.contains(next) &&
+        !next.contains(dropdown)
+      )
+        dropdown.open = false;
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!dropdown.open || !(target instanceof Node)) return;
+      if (!dropdown.contains(target)) dropdown.open = false;
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .dropdown_wrap {
+      --_control-pad: 0.75em;
+      --_leaving: calc(var(--open-duration) * 0.7);
+      position: relative;
+      z-index: 10;
+      display: inline-block;
+    }
+
+    /* Block-level, not inline: an inline box would sit on a line of its own
+       inside the `details`, and the leading around it would push the control
+       off the centre its neighbours are aligned to. */
+    .dropdown_toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      padding: var(--_control-pad) 0;
+      color: inherit;
+      list-style: none;
+      cursor: pointer;
+      transition: color var(--hover-duration) var(--hover-ease);
+      &::-webkit-details-marker {
+        display: none;
+      }
+      @media (hover: hover) {
+        &:hover {
+          color: color-mix(in lab, currentcolor 60%, transparent);
+        }
+      }
+    }
+
+    .dropdown_icon {
+      flex: none;
+      rotate: 90deg;
+      transition: rotate var(--open-duration) var(--open-ease);
+    }
+
+    /* The builder cannot set the `open` attribute, so its own classes dress
+       the control as open alongside it, as `Modal` does. */
+    .dropdown_wrap:is([open], .stacki-opened) .dropdown_icon,
+    .stacki-designer .dropdown_wrap.preview .dropdown_icon {
+      rotate: -90deg;
+    }
+
+    .dropdown_wrap::details-content {
+      opacity: 0;
+      content-visibility: hidden;
+      transition:
+        opacity var(--_leaving) var(--open-ease),
+        content-visibility var(--_leaving) var(--open-ease) allow-discrete;
+    }
+
+    .dropdown_wrap:is([open], .stacki-opened)::details-content,
+    .stacki-designer .dropdown_wrap.preview::details-content {
+      opacity: 1;
+      content-visibility: visible;
+      transition:
+        opacity var(--open-duration) var(--open-ease),
+        content-visibility var(--open-duration) var(--open-ease) allow-discrete;
+    }
+
+    .dropdown_content {
+      position: absolute;
+      top: calc(100% + var(--space-2) - 0.5rem);
+      inset-inline-start: 0;
+      /* From 48rem up the panel sits left of its trigger by its padding, so the text inside lines up with the
+         trigger's own text. */
+      @media (width >= 48rem) {
+        inset-inline-start: calc(var(--space-5) * -1);
+      }
+      width: max-content;
+      min-width: 100%;
+      max-width: min(22rem, calc(100vw - var(--site-margin) * 2));
+      background-color: var(--background-2);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-small);
+      box-shadow: var(--shadow-floating);
+      transform-origin: top left;
+      translate: 0 -0.5rem;
+
+      /* Bridges the gap to the trigger, so the pointer can cross it without closing the panel. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: 100%;
+        height: var(--space-2);
+      }
+      scale: 0.98;
+      transition:
+        translate var(--_leaving) var(--open-ease),
+        scale var(--_leaving) var(--open-ease);
+    }
+
+    .dropdown_wrap:is([open], .stacki-opened) .dropdown_content,
+    .stacki-designer .dropdown_wrap.preview .dropdown_content {
+      translate: 0 0;
+      scale: 1;
+      transition:
+        translate var(--open-duration) var(--open-ease),
+        scale var(--open-duration) var(--open-ease);
+    }
+
+    .dropdown_body {
+      padding: var(--space-5);
+    }
+
+    /* Menu rows bring their own room, so the panel keeps only a thin edge around their hover boxes. */
+    .dropdown_body:has(> .menu-list) {
+      padding: var(--space-2);
+    }
+
+    /* Nav: quiet like the links beside it, and in the flow on narrow screens. Its arrow is drawn in the text color,
+       not the words' see-through gray, and faded whole. */
+    .dropdown_wrap.nav {
+      .dropdown_toggle {
+        color: color-mix(in lab, currentcolor 60%, transparent);
+        @media (hover: hover) {
+          &:hover {
+            --_icon-opacity: 1;
+            color: var(--text);
+          }
+        }
+      }
+
+      & .dropdown_icon {
+        color: var(--text);
+        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+        transition:
+          rotate var(--open-duration) var(--open-ease),
+          opacity var(--hover-duration) var(--hover-ease);
+      }
+
+      &:is([open], .stacki-opened) .dropdown_toggle {
+        --_icon-opacity: 1;
+        color: var(--text);
+      }
+
+      @media (width < 48rem) {
+        display: block;
+
+        .dropdown_toggle {
+          justify-content: space-between;
+          padding-block: var(--space-3);
+        }
+
+        .dropdown_content {
+          position: static;
+          width: auto;
+          max-width: none;
+          background-color: transparent;
+          border: 0;
+          box-shadow: none;
+          translate: none;
+          scale: none;
+        }
+
+        .dropdown_body {
+          padding: 0 0 var(--space-3);
+        }
+
+        /* The rows' text lines up with the links above and below the menu. */
+        .dropdown_body > .menu-list {
+          margin-inline: -0.75em;
+        }
+      }
+    }
+
+    .dropdown_wrap.stretch {
+      @media (width < 48rem) {
+        position: static;
+        & .dropdown_content {
+          top: calc(100% + var(--space-2));
+          inset-inline: var(--site-margin);
+          width: auto;
+          min-width: 0;
+          max-width: none;
+        }
+      }
+    }
+
+    /* The trigger rounds its end corners, so its fill fits the end of a bordered control such as a split button. */
+    .dropdown_wrap.menu {
+      & .dropdown_toggle {
+        height: 100%;
+        padding: 0.5em 0.6em;
+        border-start-end-radius: var(--radius-small);
+        border-end-end-radius: var(--radius-small);
+        transition: background-color var(--hover-duration) var(--hover-ease);
+        @media (hover: hover) {
+          &:hover {
+            color: inherit;
+            background-color: var(--background-hover);
+          }
+        }
+      }
+      &:is([open], .stacki-opened) .dropdown_toggle {
+        background-color: var(--background-hover);
+      }
+      & .dropdown_icon {
+        --_size: 0.75em;
+      }
+      & .dropdown_content {
+        inset-inline: auto 0;
+        max-width: calc(100vw - var(--site-margin) * 2);
+        transform-origin: top right;
+      }
+      & .dropdown_body {
+        padding: var(--space-2);
+      }
+    }
+  }
+</style>

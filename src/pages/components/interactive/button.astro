@@ -1,0 +1,49 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="interactive/Button">
+  <Example name="interactive/button/emphasis" heading="Emphasis">
+    One primary button per view, for the step most readers take next. The others
+    are secondary. A danger button takes something away for good.
+  </Example>
+  <Example name="interactive/button/icon" heading="With an icon">
+    An icon before the words. With <code>compact</code>, a phone shows the icon
+    alone and a screen reader still reads the words.
+  </Example>
+  <Example name="interactive/button/link" heading="Links">
+    With <code>element="link"</code> the button is a link: use it whenever the press
+    opens a page. A link to another site shows an arrow. The
+    <code>link</code> variant is the quietest choice, such as Cancel beside a form's
+    button.
+  </Example>
+  <Example name="interactive/button/marks" heading="Marks">
+    A round button with a mark in place of words, for media, steps and lists.
+    Each has an accessible label of its own, which <code>label</code> changes.
+  </Example>
+  <Example name="interactive/button/states" heading="Busy and disabled">
+    With <code>spinner</code>, <code>markBusy</code> from
+    <code>utils/busy.ts</code> shows the spinner before the words while the page waits,
+    and the words never change. A disabled button fades whole.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Write what the button does, as a verb: "Download", "Remove device".
+        Write "Create", never "Make", and "View", never "See".
+      </li>
+      <li>
+        A button that opens a page is a link. A button that changes something on
+        the page, or sends a form, is a button.
+      </li>
+      <li>
+        Keep the primary button for one action per view. Two primary buttons
+        side by side leave the reader to guess.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

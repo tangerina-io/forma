@@ -1,0 +1,20 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import Example from "../../site/Example.astro";
+import RichText from "../../components/typography/RichText.astro";
+---
+
+<DocsLayout>
+  <section class="flex-vertical-nowrap align-items-stretch gap-7">
+    <RichText document>
+      <h2>Examples</h2>
+    </RichText>
+    <Example name="patterns/text" heading="Accent, cut-off text and prices">
+      <code>heading-accent</code> sets a heading's <code>strong</code> words on yellow
+      tiles. <code>truncate</code> keeps text to one line; add
+      <code>data-tooltip-overflow</code> to show all of it in a tooltip.
+      <code>line-clamp-2</code> to <code>line-clamp-4</code> keep it to a few lines.
+      <code>price-row</code> sets an amount and its terms on one baseline.
+    </Example>
+  </section>
+</DocsLayout>

@@ -1,0 +1,87 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Dropdown from "./Dropdown.astro";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Text of the main button. Omit when the `button` slot fills it, as for words that change with what it did. */
+  label?: string;
+  /** Accessible name of the button that opens the menu. Required. */
+  toggleLabel?: string;
+  /** Attributes for the main button, such as a `data-` hook its script finds it by. */
+  buttonAttrs?: HTMLAttributes<"button">;
+};
+
+const {
+  render = true,
+  label,
+  toggleLabel,
+  buttonAttrs = {},
+  class: className,
+  ...rest
+} = Astro.props;
+
+const menu = render ? await slotContent(Astro.slots) : "";
+const button = render ? await slotContent(Astro.slots, "button") : "";
+---
+
+{
+  render && toggleLabel && menu && (button || label) && (
+    <div class:list={["split-button_wrap", className]} {...rest}>
+      <button class="split-button_button" type="button" {...buttonAttrs}>
+        {button ? <Fragment set:html={button} /> : label}
+      </button>
+      <Dropdown variant="menu" toggleLabel={toggleLabel}>
+        <Fragment set:html={menu} />
+      </Dropdown>
+    </div>
+  )
+}
+
+<script>
+  for (const wrap of document.querySelectorAll<HTMLElement>(
+    ".split-button_wrap",
+  )) {
+    const menu = wrap.querySelector("details");
+    if (!menu) continue;
+    // A link opened in another tab leaves this page as it was, so the menu would still be open on coming back.
+    for (const link of menu.querySelectorAll("a"))
+      link.addEventListener("click", () => (menu.open = false));
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    /* As tall as a button with words this size, borders included; both buttons stretch to fill it. */
+    .split-button_wrap {
+      display: inline-flex;
+      align-items: stretch;
+      flex: none;
+      height: var(--field-height);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-small);
+      font-size: var(--text-small);
+      line-height: 1.2;
+    }
+
+    .split-button_button {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      padding-inline: 0.75em;
+      border-inline-end: var(--border-width) solid var(--border);
+      border-start-start-radius: inherit;
+      border-end-start-radius: inherit;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color var(--hover-duration) var(--hover-ease);
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--background-hover);
+        }
+      }
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import Fieldset from "../../../../components/form/Fieldset.astro";
+import Input from "../../../../components/form/Input.astro";
+import Select from "../../../../components/form/Select.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-7">
+  <Fieldset legend="Company" variant="columns">
+    <Input label="Company name" />
+    <Input label="Tax number" />
+  </Fieldset>
+  <Fieldset legend="Billing address" variant="thirds">
+    <Input label="City" />
+    <Select variant="state" />
+    <Input variant="zip-code" />
+  </Fieldset>
+</div>

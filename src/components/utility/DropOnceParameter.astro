@@ -1,0 +1,30 @@
+---
+type Props = {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The address's query parameter that carries news to show once. */
+  parameter?: string;
+};
+
+const { render = true, parameter = "made" } = Astro.props;
+
+/* News a page shows once leaves the address, so a reload or a shared link does not show it again. Put it in the head:
+   Astro writes a component's script where it first renders, and a part that shows the news may first render inside
+   `<noscript>`. The parameter rides on a template, since the script is bundled and reads no properties. */
+---
+
+{render && parameter && <template data-drop-once-parameter={parameter} />}
+
+<script>
+  const address = new URL(location.href);
+  let dropped = false;
+  for (const carrier of document.querySelectorAll<HTMLElement>(
+    "[data-drop-once-parameter]",
+  )) {
+    const parameter = carrier.dataset.dropOnceParameter ?? "";
+    if (!address.searchParams.has(parameter)) continue;
+    address.searchParams.delete(parameter);
+    dropped = true;
+  }
+  if (dropped) history.replaceState(history.state, "", address);
+</script>

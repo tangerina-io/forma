@@ -1,0 +1,32 @@
+---
+import ResultList from "../../../../components/content/ResultList.astro";
+import Input from "../../../../components/form/Input.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-2">
+  <Input
+    variant="search"
+    label="Search the documentation"
+    labelHidden
+    highlighted
+    value="toughness"
+  />
+  <ResultList
+    variant="compact"
+    items={[
+      {
+        href: "/components",
+        place: ["Deformable", "Materials"],
+        title: ["Breaking"],
+        excerpt:
+          "Raise the <mark>toughness</mark> so an object cracks less at the same speed.",
+      },
+      {
+        href: "/components",
+        place: ["Deformable", "Presets"],
+        title: ["Wood"],
+        excerpt: "Wood has a high <mark>toughness</mark> along its grain.",
+      },
+    ]}
+  />
+</div>

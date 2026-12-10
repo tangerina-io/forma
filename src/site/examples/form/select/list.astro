@@ -1,0 +1,20 @@
+---
+import Select from "../../../../components/form/Select.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-5">
+  <Select
+    label="License"
+    options={["Standalone", "Application"]}
+    value="Standalone"
+  />
+  <Select
+    label="Host"
+    options={[
+      { value: "blender", label: "Blender" },
+      { value: "maya", label: "Maya" },
+    ]}
+    placeholder="Choose a host…"
+    required
+  />
+</div>

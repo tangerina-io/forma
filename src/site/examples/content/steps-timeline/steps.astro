@@ -1,0 +1,27 @@
+---
+import StepsTimeline from "../../../../components/content/StepsTimeline.astro";
+import download from "../../../../assets/icons/download.svg";
+import puzzle from "../../../../assets/icons/puzzle.svg";
+import deformable from "../../../../assets/icons/deformable.svg";
+---
+
+<StepsTimeline
+  headingTag="h4"
+  steps={[
+    {
+      icon: download,
+      heading: "Download",
+      text: "Get the plugin for your version of Blender or Maya.",
+    },
+    {
+      icon: puzzle,
+      heading: "Install",
+      text: "Add it from the preferences, then restart.",
+    },
+    {
+      icon: deformable,
+      heading: "Simulate",
+      text: "Press <strong>Play</strong> and watch the object bend.",
+    },
+  ]}
+/>

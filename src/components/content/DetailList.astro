@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"dl"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+};
+
+const { render = true, class: className, ...rest } = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && content && (
+    <dl class:list={["detail-list_wrap", className]} {...rest}>
+      <Fragment set:html={content} />
+    </dl>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .detail-list_wrap {
+      width: 100%;
+      border-top: var(--border-width) solid var(--border);
+    }
+  }
+</style>

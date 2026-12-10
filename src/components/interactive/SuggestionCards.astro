@@ -1,0 +1,100 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"ul">, "style"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /**
+   * What a person can pick, each a card of its words under a short label, such as a question under its topic. A
+   * card's button carries its words in `data-suggestion`, for the site's script to act on.
+   */
+  items: { label?: string; text: string }[];
+  /**
+   * How many cards show at a time, picked at random as the page opens.
+   * @min 1
+   * @int
+   */
+  shown?: number;
+  /** Accessible label of the list. */
+  label?: string;
+}
+
+const {
+  render = true,
+  items,
+  shown = 3,
+  label = "Suggested questions",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && items.length > 0 && (
+    <ul
+      class:list={["suggestion-cards_wrap", className]}
+      aria-label={label}
+      style={`--_columns: ${Math.min(shown, items.length)}`}
+      {...rest}
+    >
+      {/* The first ones show until the script picks at random, so what follows does not move when it runs */}
+      {items.map(({ label: itemLabel, text }, index) => (
+        <li hidden={index >= shown}>
+          <button
+            class="suggestion-cards_card"
+            type="button"
+            data-suggestion={text}
+          >
+            {itemLabel && (
+              <span class="text-style-small color-faded">{itemLabel}</span>
+            )}
+            <span>{text}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<script>
+  import { pickSuggestions } from "../../utils/suggestions.ts";
+
+  for (const list of document.querySelectorAll<HTMLElement>(
+    ".suggestion-cards_wrap",
+  ))
+    pickSuggestions(list);
+</script>
+
+<style is:global>
+  @layer components {
+    /* A row of cards in a field's gray, stacked on a phone */
+    .suggestion-cards_wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(var(--_columns), minmax(0, 1fr));
+      }
+    }
+
+    .suggestion-cards_card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      width: 100%;
+      height: 100%;
+      padding: var(--space-4);
+      color: var(--text);
+      text-align: left;
+      background-color: var(--background-2);
+      border-radius: var(--radius-large);
+      transition: background-color var(--hover-duration) var(--hover-ease);
+      /* A field's own hover shade */
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--background-hover);
+        }
+      }
+    }
+  }
+</style>

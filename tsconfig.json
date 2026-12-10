@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  // The tests run under `node --test`, whose own types are no dependency of the package.
+  "exclude": ["dist", "src/**/*.test.ts"]
+}

@@ -1,0 +1,40 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import RichText from "../../components/typography/RichText.astro";
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      <code>Section</code> and <code>ButtonWrapper</code> draw their boxes with the
+      pattern classes <code>section</code>, <code>container</code> and
+      <code>button-wrapper</code>. For plain HTML inside a custom component, use
+      these:
+    </p>
+    <ul>
+      <li>
+        <code>flex-horizontal-wrap</code>,
+        <code>flex-horizontal-nowrap</code>,
+        <code>flex-vertical-wrap</code> and
+        <code>flex-vertical-nowrap</code>: a flex row or column, aligned by an
+        <code>alignment-start</code>, <code>alignment-center</code> or
+        <code>alignment-end</code> class on it or around it.
+      </li>
+      <li>
+        <code>grid-autofit</code> and <code>grid-autofill</code>: as many
+        columns as fit, up to twelve, each at least 8rem wide.
+      </li>
+      <li>
+        <code>margin-trim</code>: no margin above the first child or below the
+        last.
+      </li>
+      <li>
+        <code>cover-absolute</code>: fills the positioned box around it.
+      </li>
+      <li>
+        <code>display-contents</code>: lets its children take its place in the
+        layout.
+      </li>
+    </ul>
+  </RichText>
+</DocsLayout>

@@ -1,0 +1,39 @@
+---
+import HeroScroll from "../../../../components/section/HeroScroll.astro";
+import Section from "../../../../components/wrapper/Section.astro";
+import ContentWrapper from "../../../../components/wrapper/ContentWrapper.astro";
+import ButtonWrapper from "../../../../components/wrapper/ButtonWrapper.astro";
+import Heading from "../../../../components/typography/Heading.astro";
+import Paragraph from "../../../../components/typography/Paragraph.astro";
+import Button from "../../../../components/interactive/Button.astro";
+import sampleVideo from "../../../../preview/sample.mp4";
+import sampleImage from "../../../../preview/sample.jpg";
+---
+
+<main id="main">
+  <HeroScroll
+    src={sampleVideo}
+    poster={sampleImage.src}
+    label="Red, orange and yellow light folds slowly"
+  >
+    <ContentWrapper centered>
+      <Heading tag="h1" variant="h1" maxWidth={18} class="heading-accent">
+        Objects that <strong>bend</strong> and break
+      </Heading>
+      <Paragraph variant="large" maxWidth={44}>
+        Scroll, and the colors drift with the page.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button element="link" href="/get-started">Get started</Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </HeroScroll>
+  <Section>
+    <ContentWrapper>
+      <Heading variant="h4">After the hero</Heading>
+      <Paragraph maxWidth={52}>
+        The page goes on once the video has played to its end.
+      </Paragraph>
+    </ContentWrapper>
+  </Section>
+</main>

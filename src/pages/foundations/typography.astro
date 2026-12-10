@@ -1,0 +1,112 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import TokenTable from "../../site/TokenTable.astro";
+import RichText from "../../components/typography/RichText.astro";
+import Heading from "../../components/typography/Heading.astro";
+import css from "../../styles/base.css?raw";
+import { groupTokens, tokenGroups } from "../../site/tokens.ts";
+import { slug } from "../../utils/slug.ts";
+
+const groups = tokenGroups(css);
+const primitives = groupTokens(groups, "Typography primitives");
+const styleTokens = groupTokens(groups, "Typography styles");
+
+const styles = [
+  { token: "display", name: "Display", className: "text-style-display" },
+  { token: "h1", name: "Heading 1", className: "text-style-h1" },
+  { token: "h2", name: "Heading 2", className: "text-style-h2" },
+  { token: "h3", name: "Heading 3", className: "text-style-h3" },
+  { token: "h4", name: "Heading 4", className: "text-style-h4" },
+  { token: "h5", name: "Heading 5", className: "text-style-h5" },
+  { token: "h6", name: "Heading 6", className: "text-style-h6" },
+  { token: "text-large", name: "Large", className: "text-style-large" },
+  { token: "text-main", name: "Main", className: "text-style-main" },
+  { token: "text-small", name: "Small", className: "text-style-small" },
+].map((style) => ({
+  ...style,
+  id: slug(`style ${style.name}`),
+  tokens: styleTokens.filter(
+    (token) =>
+      token.name === `--${style.token}` ||
+      token.name.startsWith(`--${style.token}-`),
+  ),
+}));
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      Each type style is a class, such as <code>text-style-h3</code>, and the
+      headings <code>h1</code> to <code>h6</code> take theirs by default. A style
+      sets the size, the line height, the letter spacing, the weight and the room
+      above and below. Components pick a style with their
+      <code>variant</code> property, so a heading's level and its look stay apart:
+      an
+      <code>h2</code> may look like Heading 4.
+    </p>
+  </RichText>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Families and weights</h2>
+      <p>
+        Code takes the system's monospaced font. Three weights: regular for
+        text, medium for headings and bold for emphasis.
+      </p>
+    </RichText>
+    <TokenTable
+      tokens={primitives.filter((token) => token.name.endsWith("-family"))}
+      preview="family"
+    />
+    <TokenTable
+      tokens={primitives.filter((token) => !token.name.endsWith("-family"))}
+      preview="weight"
+    />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Letter spacing</h2>
+      <p>Headings are set tight; text keeps the font's own spacing.</p>
+    </RichText>
+    <TokenTable
+      tokens={groupTokens(groups, "Letter spacing")}
+      preview="letter-spacing"
+    />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Line height</h2>
+      <p>Large headings sit close; reading text gets room between its lines.</p>
+    </RichText>
+    <TokenTable
+      tokens={groupTokens(groups, "Line height")}
+      preview="line-height"
+    />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Type styles</h2>
+      <p>
+        Each style, largest first, with its tokens. A size is written as its
+        range: the first number at 320 pixels wide, the second from 1440.
+      </p>
+    </RichText>
+  </section>
+
+  {
+    styles.map((style) => (
+      <section class="flex-vertical-nowrap gap-4">
+        <Heading tag="h3" variant="h6" id={style.id} anchor={style.id}>
+          {style.name}
+        </Heading>
+        <p class:list={[style.className, "margin-block-0"]}>
+          Rubber bounces, metal dents
+        </p>
+        <TokenTable tokens={style.tokens} />
+      </section>
+    ))
+  }
+</DocsLayout>

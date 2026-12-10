@@ -1,0 +1,138 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import arrow from "../../assets/icons/arrow.svg";
+
+/** A page the links lead to. */
+interface Page {
+  /** Address of the page. */
+  href: string;
+  /** Title shown in the link. */
+  title: string;
+}
+
+interface Props extends HTMLAttributes<"nav"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Page before this one. Omit on the first page. */
+  previous?: Page;
+  /** Page after this one. Omit on the last page. */
+  next?: Page;
+  /** Accessible label of the links. */
+  label?: string;
+  /** Word over the link to the page before. */
+  previousLabel?: string;
+  /** Word over the link to the page after. */
+  nextLabel?: string;
+}
+
+const {
+  render = true,
+  previous,
+  next,
+  label = "Previous and next page",
+  previousLabel = "Previous",
+  nextLabel = "Next",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && (previous || next) && (
+    <nav
+      class:list={["page-sequence_wrap", className]}
+      aria-label={label}
+      {...rest}
+    >
+      {previous && (
+        <a
+          class="page-sequence_link outlined-frame"
+          href={previous.href}
+          rel="prev"
+        >
+          <span class="page-sequence_hint">
+            <span class="page-sequence_arrow back">
+              <Icon src={arrow} variant="small" bleed />
+            </span>
+            {previousLabel}
+          </span>
+          <span class="page-sequence_title">{previous.title}</span>
+        </a>
+      )}
+      {next && (
+        <a
+          class="page-sequence_link outlined-frame next"
+          href={next.href}
+          rel="next"
+        >
+          <span class="page-sequence_hint">
+            {nextLabel}
+            <span class="page-sequence_arrow">
+              <Icon src={arrow} variant="small" bleed />
+            </span>
+          </span>
+          <span class="page-sequence_title">{next.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .page-sequence_wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+      margin-top: var(--space-8);
+      padding-top: var(--space-6);
+      border-top: var(--border-width) solid var(--border);
+
+      @media (width >= 30rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .page-sequence_link {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-4);
+      transition: border-color var(--hover-duration) var(--hover-ease);
+
+      &.next {
+        grid-column: -2 / -1;
+        align-items: end;
+        text-align: end;
+      }
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--brand-500);
+        }
+      }
+    }
+
+    .page-sequence_hint {
+      display: flex;
+      align-items: center;
+      gap: 0.375em;
+      font-size: var(--text-small);
+      color: var(--text-2);
+    }
+
+    /* In the text color, not the hint's see-through gray, and faded whole */
+    .page-sequence_arrow {
+      display: flex;
+      color: var(--text);
+      opacity: var(--icon-faded-opacity);
+      &.back {
+        rotate: 180deg;
+      }
+    }
+
+    .page-sequence_title {
+      font-weight: var(--primary-medium);
+    }
+  }
+</style>

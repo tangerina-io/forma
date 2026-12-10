@@ -1,0 +1,248 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Button from "../interactive/Button.astro";
+import { slug } from "../../utils/slug.ts";
+import { ADDRESS_LENGTH, EMAIL_LENGTH } from "../../utils/field-limits.ts";
+
+interface Props extends Omit<
+  HTMLAttributes<"input">,
+  "type" | "value" | "id" | "maxlength" | "inputmode"
+> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Field label. */
+  label?: string;
+  /** Initial values, one field each. */
+  values?: readonly string[];
+  /** One value in a sentence, such as `redirect URI`: it words the Add and Delete buttons and each field's accessible label. */
+  item?: string;
+  /** Submitted name, sent once per field. Defaults to the label slug. */
+  name?: string;
+  /** Empty-field hint. */
+  placeholder?: string;
+  /** Kind of value each field takes; the on-screen keyboard follows it. Defaults to `text`. */
+  type?: "text" | "url" | "email";
+  /** Longest value a field takes. Defaults to the field limit of `url` or `email`, and to none for `text`.
+   *
+   * @min 1
+   * @int */
+  maxLength?: number;
+  /** Maximum fields. Defaults to `10`.
+   *
+   * @min 1
+   * @int */
+  maxFields?: number;
+  /** Require at least one value and mark the label. */
+  required?: boolean;
+  /** Hint shown under the field. */
+  help?: string;
+}
+
+const {
+  render = true,
+  label,
+  values = [],
+  item,
+  name,
+  placeholder,
+  type = "text",
+  maxLength = type === "url"
+    ? ADDRESS_LENGTH
+    : type === "email"
+      ? EMAIL_LENGTH
+      : undefined,
+  maxFields = 10,
+  required = false,
+  help,
+  class: className,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
+  ...rest
+} = Astro.props;
+
+const fieldName = name ?? (label ? slug(label) : "");
+const labelId = `${fieldName}-label`;
+const helpId = help ? `${fieldName}-help` : undefined;
+const description =
+  [describedBy, helpId].filter(Boolean).join(" ") || undefined;
+const itemName = item ? item.charAt(0).toUpperCase() + item.slice(1) : "";
+// A crafted post may hold more values than the most fields; the page never shows more.
+const filled = values.length > 0 ? values.slice(0, maxFields) : [""];
+// A problem names the values sent, so only their fields are marked; a new field never is.
+const sent = (index: number) => index < values.length;
+const control = {
+  class: "field-control text-style-main",
+  type,
+  name: fieldName,
+  placeholder,
+  inputmode: type,
+  autocomplete: "off",
+  spellcheck: "false",
+  maxlength: maxLength,
+  ...rest,
+} as const;
+---
+
+{
+  render && label && item && (
+    <div
+      class:list={["field", "form-input-list_wrap", className]}
+      role="group"
+      aria-labelledby={labelId}
+      data-max-fields={maxFields}
+      data-required={required || undefined}
+    >
+      <span class="field-label text-style-main" id={labelId}>
+        <span>{label}</span>
+        {required && (
+          <span class="field-star" aria-hidden="true">
+            *
+          </span>
+        )}
+      </span>
+      <div class="form-input-list_body">
+        <ul class="form-input-list_list">
+          {filled.map((value, index) => (
+            <li class="form-input-list_row">
+              <input
+                {...control}
+                value={value}
+                required={
+                  (required && filled.length === 1 && index === 0) || undefined
+                }
+                aria-label={`${itemName} ${index + 1}`}
+                aria-invalid={sent(index) ? invalid : undefined}
+                aria-describedby={sent(index) ? description : helpId}
+              />
+              <Button
+                variant="delete"
+                emphasis="secondary"
+                label={`Delete ${item} ${index + 1}`}
+                hidden
+                data-input-list-remove
+              />
+            </li>
+          ))}
+        </ul>
+        <template class="form-input-list_blank">
+          <li class="form-input-list_row">
+            <input
+              {...control}
+              aria-label={itemName}
+              aria-describedby={helpId}
+            />
+            <Button
+              variant="delete"
+              emphasis="secondary"
+              label={`Delete ${item}`}
+              data-input-list-remove
+            />
+          </li>
+        </template>
+        <Button
+          emphasis="secondary"
+          class="align-self-start"
+          hidden
+          data-input-list-add
+          spinner
+        >
+          Add {item}
+        </Button>
+        {help && (
+          <span class="text-style-small color-faded" id={helpId}>
+            {help}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<script>
+  // Adds and removes fields, from one up to the most. Add and the last field's Delete are turned off natively at those
+  // limits, and the focus always lands on a field: the new one, or the one that took a removed field's place. The
+  // buttons start hidden, so they never show before this script runs. Only a lone field is required: `required` asks
+  // for one value, and a required first field would stop a person clearing it to keep the second.
+  for (const wrap of document.querySelectorAll<HTMLElement>(
+    ".form-input-list_wrap",
+  )) {
+    const list = wrap.querySelector<HTMLUListElement>(".form-input-list_list");
+    const blank = wrap.querySelector<HTMLTemplateElement>(
+      ".form-input-list_blank",
+    );
+    const add = wrap.querySelector<HTMLButtonElement>("[data-input-list-add]");
+    if (!list || !blank || !add) continue;
+    const maxFields = Number(wrap.dataset.maxFields);
+    const required = wrap.hasAttribute("data-required");
+
+    const rows = () =>
+      Array.from(list.querySelectorAll<HTMLLIElement>(".form-input-list_row"));
+    const field = (row: Element | null | undefined) =>
+      row?.querySelector<HTMLInputElement>("input") ?? null;
+    const label = (element: Element | null, number: string) =>
+      element?.setAttribute(
+        "aria-label",
+        `${element.getAttribute("aria-label")?.replace(/ \d+$/, "")} ${number}`,
+      );
+
+    const sync = () => {
+      const all = rows();
+      all.forEach((row, index) => {
+        const number = String(index + 1);
+        const input = field(row);
+        const remove = row.querySelector<HTMLButtonElement>(
+          "[data-input-list-remove]",
+        );
+        label(input, number);
+        label(remove, number);
+        if (input) input.required = required && all.length === 1;
+        if (remove) {
+          remove.disabled = all.length === 1;
+          remove.hidden = false;
+        }
+      });
+      add.disabled = all.length >= maxFields;
+      add.hidden = false;
+    };
+
+    add.addEventListener("click", () => {
+      if (rows().length >= maxFields) return;
+      const row = blank.content.firstElementChild?.cloneNode(true);
+      if (!(row instanceof HTMLLIElement)) return;
+      list.appendChild(row);
+      sync();
+      field(row)?.focus();
+    });
+
+    list.addEventListener("click", (event) => {
+      const remove = (event.target as Element).closest<HTMLButtonElement>(
+        "[data-input-list-remove]",
+      );
+      const row = remove?.closest<HTMLLIElement>(".form-input-list_row");
+      if (!row || rows().length === 1) return;
+      const next = row.nextElementSibling ?? row.previousElementSibling;
+      row.remove();
+      sync();
+      field(next)?.focus();
+    });
+
+    sync();
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .form-input-list_body,
+    .form-input-list_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .form-input-list_row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+  }
+</style>

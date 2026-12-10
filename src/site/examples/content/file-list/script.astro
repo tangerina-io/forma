@@ -1,0 +1,16 @@
+---
+import FileList from "../../../../components/content/FileList.astro";
+---
+
+<FileList id="invoice-files" />
+
+<script>
+  import { fileItem } from "../../../../utils/file-list.ts";
+
+  const list = document.getElementById("invoice-files");
+  const invoices = [
+    { name: "invoice-2026-11.pdf", href: "/license", size: 82_944 },
+    { name: "invoice-2026-12.pdf", href: "/license", size: 84_120 },
+  ];
+  for (const invoice of invoices) list?.append(fileItem(invoice));
+</script>

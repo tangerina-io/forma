@@ -1,0 +1,93 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import RichText from "../../../components/typography/RichText.astro";
+import Heading from "../../../components/typography/Heading.astro";
+import Paragraph from "../../../components/typography/Paragraph.astro";
+import Notice from "../../../components/content/Notice.astro";
+import HighlightedCode from "../../../site/HighlightedCode.astro";
+
+const SECTION = `<main id="main">
+  <NoScriptNotice />
+  <slot />
+</main>`;
+
+const PINNED = `<Nav siteName="Tangerina" overlap topTheme="dark" />
+<main id="main">
+  <NoScriptNotice variant="pinned" />
+  <slot />
+</main>`;
+
+const INLINE = `<SidebarLayout heading="Licenses">
+  <NoScriptNotice variant="inline" />
+  <slot />
+</SidebarLayout>`;
+---
+
+<ComponentPage component="content/NoScriptNotice">
+  <section class="flex-vertical-nowrap align-items-stretch gap-3">
+    <Heading tag="h3" variant="h6" id="what-it-shows" anchor="what-it-shows">
+      What it shows
+    </Heading>
+    <Paragraph class="margin-block-0">
+      The notice sits inside <code>noscript</code>, so it shows only while
+      JavaScript is off and a live sample would show nothing. Below is what it
+      draws: a <code>main</code> warning <code>Notice</code>. This page has one
+      too: turn JavaScript off and reload to view it.
+    </Paragraph>
+    <div class="outlined-frame padding-6">
+      <Notice variant="main" tone="warning">
+        Your Tangerina account needs JavaScript. Turn it on in your browser and
+        reload this page.
+      </Notice>
+    </div>
+  </section>
+  <section class="flex-vertical-nowrap align-items-stretch gap-3">
+    <Heading tag="h3" variant="h6" id="a-section" anchor="a-section">
+      A section
+    </Heading>
+    <Paragraph class="margin-block-0">
+      By default the notice opens the page's <code>main</code> as a
+      <code>Section</code> of its own, above everything else. Put it first in the
+      layout.
+    </Paragraph>
+    <HighlightedCode code={SECTION} language="astro" />
+  </section>
+  <section class="flex-vertical-nowrap align-items-stretch gap-3">
+    <Heading tag="h3" variant="h6" id="pinned" anchor="pinned">Pinned</Heading>
+    <Paragraph class="margin-block-0">
+      On a page whose <code>Nav</code> overlaps its first section, a notice at the
+      top would sit under the bar. <code>pinned</code> holds it at the foot of the
+      screen instead.
+    </Paragraph>
+    <HighlightedCode code={PINNED} language="astro" />
+  </section>
+  <section class="flex-vertical-nowrap align-items-stretch gap-3">
+    <Heading tag="h3" variant="h6" id="inline" anchor="inline">Inline</Heading>
+    <Paragraph class="margin-block-0">
+      <code>inline</code> is the notice alone, with no section around it, for a layout
+      that places it itself, such as at the top of an article.
+    </Paragraph>
+    <HighlightedCode code={INLINE} language="astro" />
+  </section>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Use <code>NoScriptNotice</code> in the layout of every page that needs JavaScript
+        to work, once per page.
+      </li>
+      <li>
+        A page that works without JavaScript, such as a guide, needs none. A
+        page that only loses a nicety, such as a copy button, needs none either.
+      </li>
+    </ul>
+    <h2>Accessibility</h2>
+    <ul>
+      <li>
+        The notice is a <code>Notice</code> with the <code>warning</code> tone, so
+        a screen reader reads it as a note in the page's flow.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

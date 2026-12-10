@@ -1,0 +1,85 @@
+---
+import Mark from "../../assets/icons/tangerina.svg";
+
+type Props = {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Word after the name that names the site, such as `Help`. */
+  suffix?: string;
+} & (
+  | {
+      /** Makes the logo a link home: set at the logo size, dimming on hover. */
+      href: string;
+      /** The link's name, read out in place of the logo, such as the site's name. */
+      label: string;
+    }
+  | { href?: never; label?: never }
+) & {
+    /** `collapse` hides the name on narrow screens, keeping the mark and suffix. */
+    variant?: "full" | "collapse";
+  };
+
+const { render = true, suffix, href, label, variant = "full" } = Astro.props;
+const Element = href ? "a" : "span";
+---
+
+{
+  render && (
+    <Element
+      class:list={["logo_wrap", href && "link", variant]}
+      href={href}
+      aria-label={label}
+    >
+      <Mark class="logo_mark" aria-hidden="true" />
+      <span class="logo_text">Tangerina</span>
+      {suffix && <span class="logo_suffix">{suffix}</span>}
+    </Element>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .logo_wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25em;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+
+      &.link {
+        font-size: var(--logo-size);
+        transition: opacity var(--hover-duration) var(--hover-ease);
+        @media (hover: hover) {
+          &:hover {
+            opacity: 0.6;
+          }
+        }
+      }
+    }
+
+    /* The mark is drawn 0.8 of its frame tall, so a 1em frame draws it 0.8em tall. The box keeps its own top-left
+       corner, which browsers round to a whole pixel, and the negative end margins and the translate give it a room
+       0.8em tall and 0.75em wide with the mark centered in it. */
+    .logo_mark {
+      flex: none;
+      width: 1em;
+      height: 1em;
+      margin-inline-end: -0.25em;
+      margin-block-end: -0.2em;
+      translate: -0.125em -0.1em;
+    }
+
+    .logo_text,
+    .logo_suffix {
+      text-box: trim-both cap alphabetic;
+    }
+
+    .logo_wrap.collapse .logo_text {
+      @media (width < 64rem) {
+        display: none;
+      }
+    }
+  }
+</style>

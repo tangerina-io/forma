@@ -1,0 +1,72 @@
+---
+import Button from "../interactive/Button.astro";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Target ID, without `#`. */
+  target?: string;
+  /** Link text. */
+  label?: string;
+}
+
+const {
+  render = true,
+  target = "main",
+  label = "Skip to main content",
+} = Astro.props;
+---
+
+{
+  render && (
+    <Button element="link" href={`#${target}`} class="skip-link">
+      {label}
+    </Button>
+  )
+}
+
+<script>
+  // The target takes focus only while the link sends it there; with a lasting tabindex, every click on the page would focus it.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    ".skip-link",
+  )) {
+    link.addEventListener("click", (event) => {
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      target.setAttribute("tabindex", "-1");
+      target.classList.add("skip-link_target");
+      target.focus();
+      target.addEventListener(
+        "blur",
+        () => {
+          target.removeAttribute("tabindex");
+          target.classList.remove("skip-link_target");
+        },
+        { once: true },
+      );
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .skip-link {
+      position: fixed;
+      top: var(--space-2);
+      inset-inline-start: var(--space-2);
+      /* One above the header, which comes later in the page at the same level and would cover it */
+      z-index: 101;
+      translate: 0 calc(-100% - var(--space-2) * 2);
+
+      &:focus {
+        translate: 0 0;
+      }
+    }
+
+    /* The main content is not a control, so it moves the starting point for Tab without a ring around it */
+    .skip-link_target:focus {
+      outline: none;
+    }
+  }
+</style>

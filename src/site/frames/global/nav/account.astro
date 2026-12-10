@@ -1,0 +1,30 @@
+---
+import Nav from "../../../../components/global/Nav.astro";
+import UserMenu from "../../../../components/global/UserMenu.astro";
+import Section from "../../../../components/wrapper/Section.astro";
+import ContentWrapper from "../../../../components/wrapper/ContentWrapper.astro";
+import Heading from "../../../../components/typography/Heading.astro";
+import Paragraph from "../../../../components/typography/Paragraph.astro";
+import user from "../../../../assets/icons/user.svg";
+---
+
+<Nav siteName="Tangerina Account" suffix="Account">
+  <UserMenu
+    slot="bar"
+    name="Ada Lovelace"
+    email="ada@example.com"
+    links={[{ label: "Manage account", href: "/get-started", icon: user }]}
+    signOutHref="/get-started"
+    variant="nav"
+  />
+</Nav>
+<main id="main">
+  <Section paddingTop="small">
+    <ContentWrapper>
+      <Heading tag="h1" variant="h3">Licenses</Heading>
+      <Paragraph maxWidth={44}>
+        Your subscriptions and licenses, and the devices each one runs on.
+      </Paragraph>
+    </ContentWrapper>
+  </Section>
+</main>

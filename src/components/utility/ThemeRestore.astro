@@ -1,0 +1,16 @@
+---
+import { THEME_COOKIE } from "../../consts.ts";
+
+/* The saved theme, applied before the first paint so a page never flashes the other one. BaseHead writes it from
+   `utils/head.ts` instead when the site hashes its inline tags. */
+---
+
+<script is:inline define:vars={{ cookie: THEME_COOKIE }}>
+  const theme = new RegExp(`(?:^|; )${cookie}=(light|dark)(?:;|$)`).exec(
+    document.cookie,
+  )?.[1];
+  const root = document.documentElement;
+  if (theme && !/\btheme-/.test(root.className)) {
+    root.classList.add(`theme-${theme}`);
+  }
+</script>

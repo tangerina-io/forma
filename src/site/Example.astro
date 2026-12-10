@@ -1,0 +1,98 @@
+---
+import Heading from "../components/typography/Heading.astro";
+import Paragraph from "../components/typography/Paragraph.astro";
+import RichText from "../components/typography/RichText.astro";
+import HighlightedCode from "./HighlightedCode.astro";
+import { slug } from "../utils/slug.ts";
+import { SAMPLE_END, SAMPLE_START } from "./headings.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The example's file under `src/site/examples/`, without `.astro`, such as `interactive/button/emphasis`. */
+  name: string;
+  /** Title over the example. */
+  heading: string;
+  /** `padded` sets the sample in room of its own; `full` lets it reach the frame's edges, as a wide section does. */
+  variant?: "padded" | "full";
+}
+
+const { render = true, name, heading, variant = "padded" } = Astro.props;
+
+type ExampleModule = { default: (props: Record<string, unknown>) => unknown };
+const modules = import.meta.glob<ExampleModule>("./examples/**/*.astro", {
+  eager: true,
+});
+const sources = import.meta.glob<string>("./examples/**/*.astro", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+const key = `./examples/${name}.astro`;
+const Sample = modules[key]?.default;
+if (render && !Sample)
+  throw new Error(`No example at src/site/examples/${name}.astro`);
+
+// The example imports the package's files by relative path, as every file here does; a reader's site imports them by
+// the package's name.
+const source = (sources[key] ?? "")
+  .replace(
+    /(["'])(?:\.\.\/)+(components|assets|utils|styles)\//g,
+    "$1@tangerina-io/design/$2/",
+  )
+  .trim();
+const id = slug(heading);
+---
+
+{
+  render && Sample && (
+    <section class="example_wrap">
+      <Heading tag="h3" variant="h6" id={id} anchor={id}>
+        {heading}
+      </Heading>
+      {/* Prose, so its code words look like the page's other text; still a paragraph, so its lines keep their trim */}
+      <Paragraph class="rich-text margin-block-0">
+        <slot />
+      </Paragraph>
+      <div class:list={["example_frame", variant]}>
+        <div class="example_stage">
+          <Fragment set:html={SAMPLE_START} />
+          <Sample />
+          <Fragment set:html={SAMPLE_END} />
+        </div>
+        <HighlightedCode code={source} language="astro" />
+      </div>
+    </section>
+  )
+}
+{/* Brings the prose look the text above takes */}
+<RichText render={false} />
+
+<style is:global>
+  @layer components {
+    .example_wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    /* The sample and its source read as one box: the sample above, the source's block closing it */
+    .example_frame {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .example_stage {
+      padding: var(--space-6) var(--space-5);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-large);
+
+      .example_frame.full & {
+        padding: 0;
+        overflow: clip;
+      }
+    }
+  }
+</style>

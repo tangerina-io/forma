@@ -1,0 +1,22 @@
+---
+import Icon from "../../../components/media/Icon.astro";
+import deformable from "../../../assets/icons/deformable.svg";
+import download from "../../../assets/icons/download.svg";
+---
+
+<div class="menu-list outlined-frame padding-2 text-style-small">
+  <a class="menu-item" href="/patterns/menus" aria-current="page">
+    <span class="menu-item-mark"><Icon src={deformable} /></span>
+    <span class="menu-item-title">Deformable</span>
+    <span class="menu-item-text"
+      >Deformation and fracture for Blender and Maya.</span
+    >
+  </a>
+  <a class="menu-item" href="/icons">
+    <span class="menu-item-mark"><Icon src={download} /></span>
+    <span class="menu-item-title">Downloads</span>
+    <span class="menu-item-text"
+      >The plugins and the SDKs for every platform.</span
+    >
+  </a>
+</div>

@@ -1,0 +1,304 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots.ts";
+import { anchorHeadings } from "../../utils/anchor.ts";
+
+type RichTextStyle =
+  | "inherit"
+  | "display"
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "large"
+  | "main"
+  | "small";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Type style. */
+  variant?: RichTextStyle;
+  /**
+   * Maximum line length in characters.
+   *
+   * @min 1
+   * @int
+   */
+  maxWidth?: number;
+  /** Set to `false` for HTML whose headings bring their own links. Otherwise each h2 and h3 gets an id and a link. */
+  anchors?: boolean;
+  /** Set the scale and spacing of a long document, such as a guide or legal terms: smaller headings, more room. */
+  document?: boolean;
+}
+
+const {
+  render = true,
+  variant = "inherit",
+  maxWidth,
+  anchors = true,
+  document = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && content && (
+    <div
+      class:list={[
+        "text",
+        "rich-text",
+        variant !== "inherit" && `text-style-${variant}`,
+        document && "document",
+        className,
+      ]}
+      style={maxWidth ? `--_mw: ${maxWidth}ch;` : undefined}
+      {...rest}
+    >
+      <Fragment set:html={anchors ? anchorHeadings(content) : content} />
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .rich-text {
+      & :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, figure, pre, table) {
+        margin-top: var(--_margin-top);
+        margin-bottom: var(--_margin-bottom);
+      }
+
+      /* A framed table leaves its spacing to the frame, or it would open a gap inside it. */
+      & .table-frame > table {
+        margin: 0;
+      }
+
+      & > :first-child,
+      & :is(blockquote, li) > :first-child:not(:is(ul, ol)) {
+        margin-top: 0;
+      }
+      & > :last-child,
+      & :is(blockquote, li) > :last-child {
+        margin-bottom: 0;
+      }
+
+      & :is(ul, ol) {
+        padding-left: 1.5em;
+      }
+      & ul {
+        list-style-type: disc;
+      }
+      & ul ul {
+        list-style-type: circle;
+      }
+      & ul ul ul {
+        list-style-type: square;
+      }
+      & ol {
+        list-style-type: decimal;
+      }
+      & li::marker {
+        color: color-mix(in lab, currentcolor 60%, transparent);
+      }
+      & li + li {
+        margin-top: var(--space-2);
+      }
+      & ol > li + li {
+        margin-top: var(--space-5);
+      }
+
+      & li > :is(ul, ol) {
+        margin-block: var(--space-2);
+      }
+
+      & blockquote {
+        padding: var(--space-3) var(--space-4);
+        background-color: var(--background-2);
+        border-radius: var(--radius-small);
+      }
+
+      /* Inline code in written HTML takes the inline Code look. Kept weak, so a site's prose can size it. */
+      & :where(:not(pre) > code) {
+        padding: 0.1em 0.35em;
+        background-color: var(--background);
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-text);
+        font-size: 0.875em;
+        overflow-wrap: anywhere;
+      }
+
+      /* A key to press, drawn in the text's own color so it reads in either theme; the thicker bottom edge makes it a keycap */
+      & kbd {
+        padding: 0.1em 0.4em;
+        font: inherit;
+        font-size: 0.85em;
+        font-weight: var(--primary-medium);
+        white-space: nowrap;
+        background: color-mix(in lab, currentcolor 6%, var(--background));
+        border: var(--border-width) solid
+          color-mix(in lab, currentcolor 25%, transparent);
+        border-bottom-width: calc(var(--border-width) * 2);
+        border-radius: var(--radius-text);
+      }
+    }
+
+    /* A long document. A heading that names its own text style keeps it. Kept weak, so a site's prose can change a
+       heading for its own kind of page. */
+    :where(.rich-text.document) {
+      & :where(h2:not([class*="text-style-"])) {
+        font-size: var(--h4);
+        line-height: var(--h4-line-height);
+        letter-spacing: var(--h4-letter-spacing);
+        font-weight: var(--h4-font-weight);
+        --_margin-top: var(--space-8);
+        --_margin-bottom: var(--space-4);
+      }
+
+      & :where(h3:not([class*="text-style-"])) {
+        font-size: var(--h6);
+        line-height: var(--h6-line-height);
+        letter-spacing: var(--letter-spacing-normal);
+        font-weight: var(--primary-bold);
+        --_margin-top: var(--space-6);
+        --_margin-bottom: var(--space-3);
+      }
+
+      & :where(h4:not([class*="text-style-"])) {
+        font-size: var(--text-main);
+        line-height: var(--line-height-large);
+        font-weight: var(--primary-bold);
+        --_margin-top: var(--space-5);
+        --_margin-bottom: var(--space-2);
+      }
+
+      /* A table or a code block right under a heading starts close under it; text keeps its space */
+      & :where(:is(h2, h3, h4) + *) {
+        --_margin-top: 0;
+      }
+
+      & :where(p, ul, ol, blockquote) {
+        --_margin-top: var(--space-5);
+        --_margin-bottom: var(--space-5);
+      }
+    }
+
+    /* Strong enough to beat the block's own space under the text before it */
+    .rich-text.document .code_wrap:not(.inline) {
+      margin-block: var(--space-5);
+    }
+
+    .rich-text.document {
+      overflow-wrap: break-word;
+
+      /* Numbered steps sit as close as the other lists' items */
+      & ol > li + li {
+        margin-top: var(--space-2);
+      }
+
+      & hr {
+        margin-block: var(--space-7);
+        border: 0;
+        border-top: var(--border-width) solid var(--border);
+      }
+
+      & :is(h2, h3, h4) > code {
+        font-size: 0.85em;
+      }
+    }
+
+    /* Framed tables (`frameTables` in utils/tables.ts). A shade marks the edge that has more to scroll to. */
+    .rich-text_table {
+      --_shade: color-mix(in lab, var(--text) 14%, transparent);
+      margin-block: var(--space-5);
+      font-size: var(--text-small);
+      background:
+        linear-gradient(to right, var(--background) 40%, transparent) left /
+          2rem 100% no-repeat local,
+        linear-gradient(to left, var(--background) 40%, transparent) right /
+          2rem 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, var(--_shade), transparent)
+          left / 0.75rem 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, var(--_shade), transparent)
+          right / 0.75rem 100% no-repeat scroll,
+        var(--background);
+
+      & :is(th, td) {
+        padding-block: var(--space-2);
+        vertical-align: top;
+      }
+
+      & th {
+        white-space: nowrap;
+      }
+
+      & td {
+        min-width: 6rem;
+        &:last-child {
+          min-width: 14rem;
+        }
+      }
+
+      & :not(pre) > code {
+        overflow-wrap: normal;
+        white-space: nowrap;
+        & wbr {
+          display: none;
+        }
+      }
+
+      /* A phone has no room for the columns: each row reads as a card, each cell under its column's name */
+      &.stack {
+        @media (width < 48rem) {
+          & thead {
+            display: none;
+          }
+
+          & :is(table, tbody, tr, td) {
+            display: block;
+          }
+
+          & tr {
+            padding: var(--space-3) var(--space-4);
+            border-bottom: var(--border-width) solid var(--border);
+            &:last-child {
+              border-bottom: 0;
+            }
+          }
+
+          & td:nth-child(n) {
+            min-width: 0;
+            padding: 0;
+            border-bottom: 0;
+          }
+
+          & :not(pre) > code {
+            white-space: normal;
+            & wbr {
+              display: revert;
+            }
+          }
+
+          & td:first-child {
+            font-weight: var(--primary-medium);
+          }
+
+          & td + td {
+            margin-top: var(--space-2);
+            &::before {
+              content: attr(data-label);
+              display: block;
+              margin-bottom: 0.125em;
+              font-size: 0.8125em;
+              color: var(--text-2);
+            }
+          }
+        }
+      }
+    }
+  }
+</style>

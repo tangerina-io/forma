@@ -1,0 +1,71 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Range shown, such as `1–10 of 24 items`. A page's script can write it into `.pager_range` as the reader pages. */
+  range?: string;
+  /** Accessible label of the back button. Defaults to `Previous page`. */
+  previousLabel?: string;
+  /** Accessible label of the next button. Defaults to `Next page`. */
+  nextLabel?: string;
+  /** Read the range out when it changes, for a page that says nothing else when it pages. */
+  live?: boolean;
+};
+
+const {
+  render = true,
+  range,
+  previousLabel = "Previous page",
+  nextLabel = "Next page",
+  live = false,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && (
+    <div class:list={["pager_wrap", className]} {...rest}>
+      <p
+        class="pager_range text-style-small color-faded"
+        aria-live={live ? "polite" : undefined}
+      >
+        {range}
+      </p>
+      <div class="pager_buttons">
+        <Button
+          variant="chevron"
+          emphasis="secondary"
+          direction="back"
+          label={previousLabel}
+          data-pager="previous"
+        />
+        <Button
+          variant="chevron"
+          emphasis="secondary"
+          label={nextLabel}
+          data-pager="next"
+        />
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .pager_wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-3);
+    }
+
+    .pager_buttons {
+      display: flex;
+      gap: var(--space-2);
+    }
+  }
+</style>

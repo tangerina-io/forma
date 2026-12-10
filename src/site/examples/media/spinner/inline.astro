@@ -1,0 +1,15 @@
+---
+import Spinner from "../../../../components/media/Spinner.astro";
+import Paragraph from "../../../../components/typography/Paragraph.astro";
+import Button from "../../../../components/interactive/Button.astro";
+import ButtonWrapper from "../../../../components/wrapper/ButtonWrapper.astro";
+---
+
+<div class="flex-vertical-nowrap gap-4">
+  <Paragraph>
+    Loading your devices <Spinner label="Loading your devices" />
+  </Paragraph>
+  <ButtonWrapper marginTop="0">
+    <Button spinner aria-busy="true">Download</Button>
+  </ButtonWrapper>
+</div>

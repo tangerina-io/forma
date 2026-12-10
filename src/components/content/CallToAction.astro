@@ -1,0 +1,69 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Heading from "../typography/Heading.astro";
+import Paragraph from "../typography/Paragraph.astro";
+import ButtonWrapper from "../wrapper/ButtonWrapper.astro";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Band title. Supports inline markup. */
+  heading?: string;
+  /** Body text. Supports inline markup. */
+  text?: string;
+  /** Color theme of element and its children. `inherit` fills the band like a card in the theme around it. */
+  theme?: "inherit" | "light" | "dark" | "brand" | "invert";
+};
+
+const {
+  render = true,
+  heading,
+  text,
+  theme = "brand",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const buttons = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && heading && (
+    <div
+      class:list={[
+        "call-to-action_wrap",
+        theme !== "inherit" && `theme-${theme}`,
+        theme === "brand" ? "brand-surface" : "filled-surface",
+        "margin-trim",
+        className,
+      ]}
+      {...rest}
+    >
+      <Heading anchor={false} variant="h2" maxWidth={20}>
+        <Fragment set:html={heading} />
+      </Heading>
+      <Paragraph variant="large" maxWidth={46}>
+        <Fragment set:html={text} />
+      </Paragraph>
+      <ButtonWrapper>
+        <Fragment set:html={buttons} />
+      </ButtonWrapper>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .call-to-action_wrap {
+      --_alignment: center;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: var(--section-space-small) var(--space-5);
+      border-radius: var(--radius-large);
+    }
+  }
+</style>

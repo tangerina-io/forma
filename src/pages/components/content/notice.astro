@@ -1,0 +1,50 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="content/Notice">
+  <Example name="content/notice/tones" heading="Tones">
+    The <code>tone</code> says what the reader must do. <code>note</code> is gray,
+    for a state that stays, often one someone chose. <code>info</code> is blue, for
+    news of what just happened. <code>warning</code> is yellow, for a risk to act
+    on before it goes wrong. <code>error</code> is red, for something that failed.
+  </Example>
+  <Example name="content/notice/main" heading="Above a form">
+    The <code>main</code> variant sets the notice in the main text size, on an action
+    page above its form. The <code>small</code> default fits the header of an overview
+    page.
+  </Example>
+  <Example name="content/notice/script" heading="Filled by a script">
+    With <code>keepEmpty</code>, the box is drawn with no content, for a script
+    that fills it later. Here it starts hidden and shows once the button is
+    pressed.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Never draw a box of your own for a message: use a <code>Notice</code>.
+      </li>
+      <li>
+        Pick the tone by what the reader must do, not by how the news feels. An
+        archived license is a <code>note</code>, not a <code>warning</code>.
+      </li>
+      <li>Write one or two plain sentences: what happened, then what to do.</li>
+    </ul>
+    <h2>Accessibility</h2>
+    <ul>
+      <li>
+        The role follows the tone: <code>error</code> is an <code>alert</code>,
+        read out at once; <code>info</code> is a <code>status</code>, read out
+        when the reader pauses; <code>note</code> and <code>warning</code> are a
+        <code>note</code>. A <code>role</code> of your own wins.
+      </li>
+      <li>
+        Color is never the only sign: the words say what kind of news it is.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

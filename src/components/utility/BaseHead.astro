@@ -1,0 +1,80 @@
+---
+import { Font } from "astro:assets";
+import { THEME_COOKIE } from "../../consts.ts";
+import { LAYER_STYLE, themeScript } from "../../utils/head.ts";
+import { isNoindexRoute, pagePath, type SeoProps } from "../../utils/seo.ts";
+import LayerOrder from "./LayerOrder.astro";
+import ThemeRestore from "./ThemeRestore.astro";
+
+interface Props extends SeoProps {
+  /** The site's name, after every page title and as the social site name. */
+  siteName: string;
+  /** The site's description, for pages that give none. */
+  siteDescription: string;
+  /** Routes hidden from search. Each site keeps its own list. */
+  noindexRoutes?: string[];
+  /** Tells the browser the page draws both color schemes, so its own controls and scroll bars follow the theme. */
+  colorScheme?: boolean;
+  /**
+   * Write the inline layer style and theme script as the exact text of `utils/head.ts`, so a site with a Content
+   * Security Policy can hash the same text.
+   */
+  hashable?: boolean;
+}
+
+const {
+  siteName,
+  siteDescription,
+  noindexRoutes = [],
+  title,
+  description = siteDescription,
+  image = "/og-image.png",
+  type = "website",
+  noindex,
+  canonical: canonicalPath,
+  colorScheme = true,
+  hashable = false,
+} = Astro.props;
+
+const path = pagePath(Astro.url.pathname);
+const isNoindex = noindex ?? isNoindexRoute(path, noindexRoutes);
+
+const pageTitle = title ? `${title} | ${siteName}` : siteName;
+const canonical = new URL(canonicalPath ?? path, Astro.site);
+const socialImage = new URL(image, Astro.site);
+---
+
+<meta charset="utf-8" />
+{hashable ? <style is:inline set:html={LAYER_STYLE} /> : <LayerOrder />}
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+/>
+{colorScheme && <meta name="color-scheme" content="light dark" />}
+{
+  hashable ? (
+    <script is:inline set:html={themeScript(THEME_COOKIE)} />
+  ) : (
+    <ThemeRestore />
+  )
+}
+<Font cssVariable="--font-inter" preload />
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{isNoindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={socialImage} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={socialImage} />
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="generator" content={Astro.generator} />

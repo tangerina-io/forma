@@ -1,0 +1,55 @@
+---
+import Nav from "../../../../components/global/Nav.astro";
+import SidebarNav from "../../../../components/global/SidebarNav.astro";
+import SidebarLayout from "../../../../components/wrapper/SidebarLayout.astro";
+import RichText from "../../../../components/typography/RichText.astro";
+---
+
+<Nav siteName="Tangerina Help" suffix="Help" />
+<main id="main">
+  <SidebarLayout
+    eyebrow="Getting started"
+    heading="Your first scene"
+    text="Add a ground and one dynamic body, then press Play."
+  >
+    <SidebarNav
+      slot="sidebar"
+      label="Documentation"
+      current="/components"
+      trail={["Guides", "Getting started", "Your first scene"]}
+      items={[
+        { kind: "link", label: "Overview", href: "/" },
+        { kind: "link", label: "Release notes", href: "/license", tag: "1.2" },
+        {
+          kind: "group",
+          label: "Guides",
+          links: [{ label: "All guides", href: "/patterns/fields" }],
+          sections: [
+            {
+              label: "Getting started",
+              links: [
+                { label: "Install", href: "/get-started" },
+                { label: "Your first scene", href: "/components" },
+              ],
+            },
+            {
+              label: "Materials",
+              tag: "New",
+              links: [
+                { label: "Rubber", href: "/foundations/color" },
+                { label: "Glass", href: "/foundations/typography", tag: "New" },
+              ],
+            },
+          ],
+        },
+      ]}
+    />
+    <RichText document anchors={false}>
+      <ol>
+        <li>Create a new scene.</li>
+        <li>Add a ground and one dynamic body.</li>
+        <li>Press Play.</li>
+      </ol>
+    </RichText>
+  </SidebarLayout>
+</main>

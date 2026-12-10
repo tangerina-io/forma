@@ -1,0 +1,46 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots.ts";
+
+interface Props extends HTMLAttributes<"form"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Form id, which the submit button that posts it names in its `form` attribute. */
+  id: string;
+  /** Name of the Form that holds that button, whose buttons turn off while this one posts. */
+  owner: string;
+}
+
+const { render = true, id, owner, method = "post", ...rest } = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && id && owner && content && (
+    <form id={id} method={method} hidden data-hidden-form={owner} {...rest}>
+      <Fragment set:html={content} />
+    </form>
+  )
+}
+
+<script>
+  import { markBusy } from "../../utils/busy.ts";
+
+  // A button among another Form's fields posts this form, which that Form does not watch: the post turns that Form's
+  // buttons off and shows the pressed one's spinner, as the Form's own post does. The Form turns them back on when the
+  // browser brings the page back from its history, since the buttons sit in its fields.
+  for (const form of document.querySelectorAll<HTMLFormElement>(
+    "form[data-hidden-form]",
+  )) {
+    form.addEventListener("submit", (event) => {
+      const owner = document.forms.namedItem(form.dataset.hiddenForm ?? "");
+      for (const button of owner?.querySelectorAll<HTMLButtonElement>(
+        'button:not([type]), button[type="submit"]',
+      ) ?? []) {
+        button.disabled = true;
+      }
+      markBusy(event.submitter, true);
+    });
+  }
+</script>

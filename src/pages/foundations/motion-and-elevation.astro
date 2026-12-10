@@ -1,0 +1,59 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import TokenTable from "../../site/TokenTable.astro";
+import RichText from "../../components/typography/RichText.astro";
+import css from "../../styles/base.css?raw";
+import { groupTokens, tokenGroups, type Token } from "../../site/tokens.ts";
+
+const groups = tokenGroups(css);
+const isDuration = (token: Token) => token.name.endsWith("-duration");
+const motion = [
+  ...groupTokens(groups, "Hover motion"),
+  ...groupTokens(groups, "Opening motion"),
+];
+---
+
+<DocsLayout>
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Motion</h2>
+      <p>
+        A hover and an opening take the same short time and curve, so the site
+        moves alike. Point at a row to see its dot move. When the reader asks
+        the system for less motion, every transition ends at once.
+      </p>
+    </RichText>
+    <TokenTable tokens={motion.filter(isDuration)} preview="duration" />
+    <TokenTable
+      tokens={motion.filter((token) => !isDuration(token))}
+      preview="ease"
+    />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Elevation</h2>
+      <p>
+        The page is flat: cards and boxes are set apart by their fill, not by
+        shadows. Only a panel that floats over the page, such as a menu or a
+        dialog, casts one.
+      </p>
+    </RichText>
+    <TokenTable tokens={groupTokens(groups, "Shadow")} preview="shadow" />
+  </section>
+
+  <section class="flex-vertical-nowrap gap-5">
+    <RichText document>
+      <h2>Disabled</h2>
+      <p>A disabled control's label and frame fade together.</p>
+    </RichText>
+    <TokenTable
+      tokens={groupTokens(
+        groups,
+        "Field",
+        (token) => token.name === "--disabled-opacity",
+      )}
+      preview="opacity"
+    />
+  </section>
+</DocsLayout>

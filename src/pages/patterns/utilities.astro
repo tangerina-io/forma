@@ -1,0 +1,35 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import RichText from "../../components/typography/RichText.astro";
+import utilities from "../../styles/utilities.css?raw";
+import { utilityGroups } from "../../site/tokens.ts";
+import { frameTables } from "../../utils/tables.ts";
+
+const rows = utilityGroups(utilities)
+  .map(
+    ({ heading, classes }) =>
+      `<tr><td>${heading.replace(/&/g, "&amp;")}</td><td>${classes.map((name) => `<code>${name}</code>`).join(" ")}</td></tr>`,
+  )
+  .join("");
+const table = frameTables(
+  `<table><thead><tr><th>Group</th><th>Classes</th></tr></thead><tbody>${rows}</tbody></table>`,
+  { label: "Utility classes" },
+);
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      The table holds every class of <code>utilities.css</code>. Steps such as
+      <code>gap-4</code> or <code>padding-6</code> are the spacing tokens;
+      <code>small</code>, <code>medium</code> and <code>large</code> are the section
+      spaces.
+    </p>
+    <p>
+      Use a utility to change one instance of a component. When several
+      utilities have to hold together to create a look, that look is a variant
+      of the component.
+    </p>
+    <Fragment set:html={table} />
+  </RichText>
+</DocsLayout>

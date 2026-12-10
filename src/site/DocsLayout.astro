@@ -1,0 +1,118 @@
+---
+import "../styles/global.css";
+import BaseHead from "../components/utility/BaseHead.astro";
+import SkipLink from "../components/global/SkipLink.astro";
+import Nav from "../components/global/Nav.astro";
+import Footer from "../components/global/Footer.astro";
+import Tooltip from "../components/global/Tooltip.astro";
+import SidebarNav from "../components/global/SidebarNav.astro";
+import TableOfContents from "../components/content/TableOfContents.astro";
+import PageSequence from "../components/content/PageSequence.astro";
+import SidebarLayout from "../components/wrapper/SidebarLayout.astro";
+import Button from "../components/interactive/Button.astro";
+import github from "../assets/icons/github.svg";
+import { pageHeadings } from "./headings.ts";
+import { pageAt, REPOSITORY_URL, sidebarItems } from "./navigation.ts";
+import { ACCOUNT_URL, HELP_URL, HOME_URL } from "./consts.ts";
+
+interface Props {
+  /** Lead sentence under the title, and the page's description. Omit when the page's entry in the navigation holds it. */
+  lead?: string;
+  /** Title of the page, when it differs from its entry's title in the navigation, as the site's Overview does. */
+  heading?: string;
+}
+
+const SITE_NAME = "Tangerina Design";
+const NOINDEX_ROUTES = ["/404"];
+
+const { page, previous, next } = pageAt(Astro.url.pathname);
+const { lead = page.lead, heading } = Astro.props;
+if (lead === undefined) throw new Error(`${page.href} has no lead`);
+
+// The body is rendered first, so the contents list the headings it holds and a page never lists them twice.
+const body = await Astro.slots.render("default");
+const headings = pageHeadings(body);
+
+const trail = [page.group, page.folder, page.label ?? page.title].filter(
+  (crumb): crumb is string => crumb !== undefined,
+);
+// A folder's overview is titled with the folder's name, so the group above stands over it instead.
+const eyebrow =
+  (page.label ? page.group : page.folder) ??
+  (page.href === "/" ? "Overview" : SITE_NAME);
+const link = (target?: { title: string; href: string }) =>
+  target && { title: target.title, href: target.href };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      siteName={SITE_NAME}
+      siteDescription="The styles, components, icons and font of every Tangerina site."
+      noindexRoutes={NOINDEX_ROUTES}
+      title={page.href === "/" ? undefined : page.title}
+      description={lead}
+    />
+  </head>
+  <body>
+    <SkipLink />
+    <Nav siteName={SITE_NAME} suffix="Design" compactLogoLink>
+      <Button
+        slot="actions"
+        element="link"
+        href={REPOSITORY_URL}
+        emphasis="secondary"
+        icon={github}
+      >
+        GitHub
+      </Button>
+    </Nav>
+    <main id="main">
+      <SidebarLayout
+        eyebrow={eyebrow}
+        heading={heading ?? page.title}
+        text={lead}
+      >
+        <SidebarNav
+          slot="sidebar"
+          label="Design documentation"
+          items={sidebarItems()}
+          current={page.href}
+          trail={trail}
+        />
+        <slot name="actions" slot="actions" />
+        <TableOfContents headings={headings} variant="inline" />
+        <div class="flex-vertical-nowrap align-items-stretch gap-8">
+          <Fragment set:html={body} />
+        </div>
+        <PageSequence previous={link(previous)} next={link(next)} />
+        <TableOfContents slot="aside" headings={headings} />
+      </SidebarLayout>
+    </main>
+    <Footer
+      homeUrl={HOME_URL}
+      columns={[
+        {
+          heading: "Products",
+          links: [{ label: "Deformable", href: `${HOME_URL}/deformable` }],
+        },
+        {
+          heading: "Resources",
+          links: [
+            { label: "Home", href: HOME_URL },
+            { label: "Account", href: ACCOUNT_URL },
+            { label: "Help", href: HELP_URL },
+            { label: "Design", href: "/" },
+            { label: "Legal", href: `${HOME_URL}/legal` },
+          ],
+        },
+      ]}
+      legal={[
+        { label: "Privacy Policy", href: `${HOME_URL}/legal/privacy-policy` },
+        { label: "Terms of Use", href: `${HOME_URL}/legal/terms-of-use` },
+      ]}
+    />
+    <Tooltip />
+  </body>
+</html>

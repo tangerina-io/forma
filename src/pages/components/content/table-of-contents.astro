@@ -1,0 +1,65 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+import HighlightedCode from "../../../site/HighlightedCode.astro";
+
+const CODE_NAMES = `<TableOfContents
+  headings={headings}
+  breaks={/(?<=_)/}
+  shorten={(text, parent) => text.replace(\`\${parent}.\`, "")}
+/>`;
+---
+
+<ComponentPage component="content/TableOfContents">
+  <Example
+    name="content/table-of-contents/column-and-fold"
+    heading="Column and fold"
+  >
+    The <code>default</code> variant is the column beside the article, shown from
+    80rem. Below that width, the <code>inline</code> variant folds at the top of the
+    article in its place, so a page draws both, as this one does. The sample's links
+    lead to this page's headings. What goes in the default slot sits under the column's
+    list.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Use <code>TableOfContents</code> on a long page with several h2 headings,
+        such as a guide. A short page needs none.
+      </li>
+      <li>
+        Pass every heading of the page: only h2 and h3 are listed, each h3 under
+        the h2 before it.
+      </li>
+      <li>
+        For code names, <code>breaks</code> lets an entry wrap after a
+        <code>_</code>, and <code>shorten</code> drops the owner's name from a member
+        under it:
+      </li>
+    </ul>
+    <HighlightedCode code={CODE_NAMES} language="astro" />
+    <h2>Behavior</h2>
+    <ul>
+      <li>
+        The entry of the heading at the top third of the screen is marked as the
+        reader scrolls. When the column is taller than the screen, it scrolls to
+        keep that entry in view.
+      </li>
+      <li>
+        Choosing an entry in the fold closes the fold. With no headings, the
+        column holds only what is slotted, and the fold draws nothing.
+      </li>
+    </ul>
+    <h2>Accessibility</h2>
+    <ul>
+      <li>
+        The column is a <code>nav</code> named by its <code>label</code>; the
+        fold is a <code>details</code> whose summary is the label. The marked entry
+        carries <code>aria-current="location"</code>.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

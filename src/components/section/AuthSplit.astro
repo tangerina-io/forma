@@ -1,0 +1,134 @@
+---
+import type { ComponentProps, HTMLAttributes } from "astro/types";
+import Logo from "../global/Logo.astro";
+import Footer from "../global/Footer.astro";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The site's name, read out for the logo link. */
+  siteName: string;
+  /** Word after the logo's name that names the site, such as `Account`. */
+  suffix?: string;
+  /** Legal links beside the copyright. */
+  legal: ComponentProps<typeof Footer>["legal"];
+};
+
+const {
+  render = true,
+  siteName,
+  suffix,
+  legal,
+  class: className,
+  ...rest
+} = Astro.props;
+
+// Default slot: the form and what goes with it, centered in its column. Slot `art`: a picture for the panel beside the
+// form on wide screens, placed by its own styles against the panel, which clips it and is a size container, so `cqh`
+// sizes the picture to the window's height.
+const content = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && siteName && content && (
+    <div class:list={["auth-split_wrap", className]} {...rest}>
+      <div class="auth-split_form">
+        <div class="auth-split_logo is-form">
+          <Logo href="/" label={siteName} suffix={suffix} />
+        </div>
+        <div class="auth-split_body">
+          <Fragment set:html={content} />
+        </div>
+        <Footer variant="legal" legal={legal} />
+      </div>
+      <div class="auth-split_panel">
+        <div class="auth-split_logo is-panel">
+          <Logo href="/" label={siteName} suffix={suffix} />
+        </div>
+        <slot name="art" />
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .auth-split_wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      flex-grow: 1;
+      min-height: 100svh;
+      background-color: var(--background);
+      color: var(--text);
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+
+    .auth-split_form {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: var(--space-8);
+      padding: 0 var(--site-margin) var(--site-margin);
+      /* Without its logo, which moves into the panel, the form keeps the same top space. */
+      @media (width >= 64rem) {
+        grid-template-rows: 1fr auto;
+        padding-top: var(--nav-height);
+      }
+    }
+
+    /* As tall as the nav on the site's other pages. On wide screens it moves into the panel's top-left corner, so the
+       one shown is the form's on narrow screens and the panel's on wide ones. */
+    .auth-split_logo {
+      justify-self: start;
+      display: flex;
+      min-height: var(--nav-height);
+      &.is-form {
+        @media (width >= 64rem) {
+          display: none;
+        }
+      }
+      /* The same space from the panel's top and left edges. */
+      &.is-panel {
+        position: absolute;
+        z-index: 1;
+        top: calc(var(--space-8) / 2);
+        left: calc(var(--space-8) / 2);
+        min-height: 0;
+      }
+    }
+
+    .auth-split_body {
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      width: 100%;
+      max-width: 26rem;
+      margin-inline: auto;
+    }
+
+    /* Beside the form, on its left, only on wide screens; it comes after the form in the page, so the keyboard and screen
+       readers reach the form first. It stays in view while a long form scrolls. */
+    .auth-split_panel {
+      display: none;
+      @media (width >= 64rem) {
+        position: sticky;
+        top: var(--site-margin);
+        align-self: start;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        order: -1;
+        height: calc(100svh - var(--site-margin) * 2);
+        margin: var(--site-margin);
+        margin-inline-end: 0;
+        overflow: hidden;
+        background-color: var(--background-2);
+        border-radius: var(--radius-large);
+        container-type: size;
+      }
+    }
+  }
+</style>

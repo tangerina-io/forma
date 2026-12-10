@@ -1,0 +1,75 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="interactive/Modal">
+  <Example name="interactive/modal/confirm" heading="Confirm">
+    The default <code>small</code> modal asks one question, in
+    <code>heading</code>, and says what the answer does, in
+    <code>text</code>. Its buttons answer it. A button with
+    <code>data-modal-open</code> set to the modal's <code>id</code> opens it; any
+    element with <code>data-modal-close</code> closes it.
+  </Example>
+  <Example name="interactive/modal/panels" heading="Side panel and full screen">
+    A <code>side-panel</code> slides in from the end of the window, for details beside
+    the list they come from. A <code>full-screen</code> modal covers the whole window.
+    A link to <code>#</code> and the modal's <code>id</code> opens it too.
+  </Example>
+  <Example name="interactive/modal/top" heading="Near the top">
+    A <code>top</code> modal opens near the top of the window, and fills the screen
+    on a phone, as a search box does. It has no heading and no close button of its
+    own: its content brings them.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Use a modal for a question the reader must answer before going on, or a
+        short task. Content the reader may want beside the page stays on the
+        page.
+      </li>
+      <li>
+        Write the heading as the question the buttons answer, and name each
+        button after what it does: "Remove device", "Cancel".
+      </li>
+      <li>
+        Give the safe answer <code>autofocus</code>, so Enter never takes
+        something away by chance.
+      </li>
+    </ul>
+    <h2>Behavior</h2>
+    <ul>
+      <li>
+        Without an <code>id</code> nothing could open the modal, so it draws nothing.
+      </li>
+      <li>
+        The modal opens from a <code>data-modal-open</code> button, a link to its
+        <code>id</code>, or a page address with <code>?modal=</code> and its
+        <code>id</code>, which it then removes from the address. A link opened
+        in a new tab still goes to its page.
+      </li>
+      <li>
+        Escape, the close button and a click on the backdrop close it. A page
+        restored by Back or Forward opens with the modal closed.
+      </li>
+      <li>
+        It sends <code>modal-open</code> and <code>modal-close</code> events, which
+        bubble, for a page's script. The page behind it does not scroll.
+      </li>
+    </ul>
+    <h2>Accessibility</h2>
+    <ul>
+      <li>
+        The modal is a <code>dialog</code> element opened as modal: focus stays inside
+        it, and the page behind is out of reach until it closes.
+      </li>
+      <li>
+        <code>label</code> names the dialog for a screen reader. Set it on every modal,
+        the more so on a <code>top</code> one, which has no heading.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

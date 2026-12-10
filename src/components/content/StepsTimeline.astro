@@ -1,0 +1,161 @@
+---
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+import Heading from "../typography/Heading.astro";
+import Paragraph from "../typography/Paragraph.astro";
+import Eyebrow from "../typography/Eyebrow.astro";
+import Icon from "../media/Icon.astro";
+
+type Props = HTMLAttributes<"ol"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The steps in order, each an icon, a title and a line of text. Text supports inline markup. */
+  steps?: { icon: SvgComponent; heading: string; text: string }[];
+  /** Heading level. */
+  headingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  /** Word before each step's number, as in `Step 1`. */
+  stepLabel?: string;
+};
+
+const {
+  render = true,
+  steps = [],
+  headingTag = "h3",
+  stepLabel = "Step",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && steps.length > 0 && (
+    <ol
+      class:list={["steps-timeline_wrap filled-surface", className]}
+      {...rest}
+    >
+      {steps.map(({ icon, heading, text }, index) => (
+        <li class="steps-timeline_item">
+          <div class="steps-timeline_rail" aria-hidden="true">
+            <span class="steps-timeline_mark">
+              <Icon src={icon} variant="large" />
+            </span>
+            <span class="steps-timeline_line" />
+          </div>
+          <div class="steps-timeline_title margin-trim">
+            <Eyebrow
+              class="color-faded"
+              aria-hidden="true"
+            >{`${stepLabel} ${index + 1}`}</Eyebrow>
+            <Heading
+              anchor={false}
+              tag={headingTag}
+              variant="h5"
+              class="margin-top-2"
+            >
+              {heading}
+            </Heading>
+          </div>
+          <div class="steps-timeline_text margin-trim">
+            <Paragraph>
+              <Fragment set:html={text} />
+            </Paragraph>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .steps-timeline_wrap {
+      --_gap: var(--site-gutter);
+      width: 100%;
+      display: grid;
+    }
+
+    .steps-timeline_item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        "rail title"
+        "rail text";
+      grid-template-rows: auto 1fr;
+      align-content: start;
+      column-gap: var(--space-4);
+      row-gap: var(--space-4);
+    }
+
+    .steps-timeline_rail {
+      grid-area: rail;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .steps-timeline_mark {
+      display: flex;
+
+      .steps-timeline_item:last-child & {
+        color: var(--heading-accent);
+      }
+    }
+
+    .steps-timeline_line {
+      flex: 1;
+      width: var(--border-width);
+      margin-bottom: var(--space-2);
+      background-color: var(--border);
+
+      .steps-timeline_item:last-child & {
+        visibility: hidden;
+      }
+    }
+
+    .steps-timeline_title {
+      grid-area: title;
+    }
+
+    .steps-timeline_text {
+      grid-area: text;
+      padding-bottom: var(--space-8);
+
+      .steps-timeline_item:last-child & {
+        padding-bottom: 0;
+      }
+    }
+
+    @media (width >= 64rem) {
+      .steps-timeline_wrap {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        column-gap: var(--_gap);
+      }
+
+      .steps-timeline_item {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "rail"
+          "title"
+          "text";
+        grid-template-rows: auto auto 1fr;
+      }
+
+      .steps-timeline_rail {
+        flex-direction: row;
+        gap: var(--space-3);
+      }
+
+      .steps-timeline_line {
+        width: auto;
+        height: var(--border-width);
+        margin-bottom: 0;
+        margin-inline-end: calc(var(--space-3) - var(--_gap));
+      }
+
+      .steps-timeline_text {
+        padding-bottom: 0;
+      }
+    }
+  }
+</style>

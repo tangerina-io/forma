@@ -1,0 +1,333 @@
+---
+import Logo from "./Logo.astro";
+import ThemeSelect from "./ThemeSelect.astro";
+import TextLink from "../typography/TextLink.astro";
+import Icon from "../media/Icon.astro";
+import github from "../../assets/icons/github.svg";
+import instagram from "../../assets/icons/instagram.svg";
+import linkedin from "../../assets/icons/linkedin.svg";
+import mail from "../../assets/icons/mail.svg";
+import youtube from "../../assets/icons/youtube.svg";
+import {
+  GITHUB_URL,
+  INSTAGRAM_URL,
+  LINKEDIN_URL,
+  SUPPORT_EMAIL,
+  YOUTUBE_URL,
+} from "../../consts.ts";
+
+/** One link of the footer. */
+interface FooterLink {
+  /** Visible text. */
+  label: string;
+  /** Link destination. Another domain shows an arrow. */
+  href: string;
+}
+
+type Props = {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Legal links beside the copyright. */
+  legal: FooterLink[];
+  /**
+   * `default` is the page's footer. `legal` is its bottom row alone, laid out by its own width, to close a narrow
+   * column, such as a sign-in form beside a picture.
+   */
+  variant?: "default" | "legal";
+} & (
+  | {
+      variant?: "default";
+      /** Link columns beside the logo, each under its heading. A site links its own pages by path, the others in full. */
+      columns: { heading: string; links: FooterLink[] }[];
+      /** Where the logo leads: the company site's home page. */
+      homeUrl: string;
+    }
+  | {
+      variant: "legal";
+      columns?: never;
+      homeUrl?: never;
+    }
+);
+
+type AllProps = {
+  render?: boolean;
+  legal: FooterLink[];
+  variant?: "default" | "legal";
+  columns?: { heading: string; links: FooterLink[] }[];
+  homeUrl?: string;
+};
+
+const {
+  render = true,
+  legal,
+  variant = "default",
+  columns = [],
+  homeUrl,
+} = Astro.props as AllProps;
+const year = new Date().getFullYear();
+
+const social = [
+  { label: "Email", href: `mailto:${SUPPORT_EMAIL}`, icon: mail },
+  { label: "GitHub", href: GITHUB_URL, icon: github },
+  { label: "LinkedIn", href: LINKEDIN_URL, icon: linkedin },
+  { label: "Instagram", href: INSTAGRAM_URL, icon: instagram },
+  { label: "YouTube", href: YOUTUBE_URL, icon: youtube },
+];
+---
+
+{
+  render && variant === "legal" && (
+    <footer class="footer_wrap legal text-style-small">
+      <div class="footer_text">
+        <p class="footer_copyright">
+          <span>Copyright &copy; {year} Tangerina Inc.</span>{" "}
+          <span>All rights reserved.</span>
+        </p>
+        <ul class="footer_legal">
+          {legal.map(({ label, href }) => (
+            <li>
+              <TextLink class="footer_link" href={href}>
+                {label}
+              </TextLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ThemeSelect />
+    </footer>
+  )
+}
+
+{
+  render && variant === "default" && (
+    <footer class="footer_wrap">
+      <div class="footer_inner">
+        <div class="footer_top">
+          <Logo href={homeUrl!} label="Tangerina home" />
+          <ul class="footer_social" aria-label="Contact and social">
+            {social.map(({ label, href, icon }) => (
+              <li>
+                <a
+                  class="footer_social_link"
+                  href={href}
+                  aria-label={label}
+                  rel={href.startsWith("mailto:") ? undefined : "noopener"}
+                  target={href.startsWith("mailto:") ? undefined : "_blank"}
+                >
+                  <Icon src={icon} class="footer_social_icon" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <nav class="footer_columns" aria-label="Footer">
+            {columns.map(({ heading, links }) => (
+              <div class="footer_column">
+                <p class="footer_heading">{heading}</p>
+                <ul class="footer_links">
+                  {links.map(({ label, href }) => (
+                    <li>
+                      <TextLink class="footer_link" href={href}>
+                        {label}
+                      </TextLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <div class="footer_bottom">
+          <p class="footer_copyright text-style-small">
+            Copyright &copy; {year} Tangerina Inc. All rights reserved.
+          </p>
+          <ul class="footer_legal text-style-small">
+            {legal.map(({ label, href }) => (
+              <li>
+                <TextLink class="footer_link" href={href}>
+                  {label}
+                </TextLink>
+              </li>
+            ))}
+          </ul>
+          <ThemeSelect />
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .footer_wrap {
+      /* A larger logo than the bar's, since it heads the footer's columns */
+      --logo-size: 1.375rem;
+      display: flex;
+      justify-content: center;
+      padding-block: var(--section-space-small);
+      padding-inline: var(--site-margin);
+      background-color: var(--background);
+      color: var(--text);
+      border-top: var(--border-width) solid var(--border);
+
+      /* The bottom row's line above, the copyright over the legal links, and the theme switch at the end. A narrow
+         column drops the switch below. */
+      &.legal {
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: var(--space-4) 0 0;
+      }
+    }
+
+    .footer_text {
+      display: flex;
+      flex: 1 1 18rem;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .footer_inner {
+      width: 100%;
+      max-width: var(--max-width-main);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .footer_top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: var(--space-6) calc(var(--space-8) * 2);
+      padding-bottom: var(--space-7);
+      /* A phone keeps the logo and the five icons on one row. When the row is too narrow, the icons wrap under the logo and, alone on their row, start at the left. */
+      @media (width < 48rem) {
+        justify-content: space-between;
+        column-gap: var(--space-2);
+      }
+    }
+
+    /* Top right. On a phone it shares the row with the logo, and the columns drop below. */
+    .footer_social {
+      /* Narrower on a phone, so the five icons still fit beside the logo. */
+      --_hit-width: var(--touch-size);
+      display: flex;
+      order: 2;
+      margin-inline-start: auto;
+      /* Pulls the hit areas up by their padding, so the icons' tops line up with the logo and the headings. */
+      margin-block-start: calc((var(--touch-size) - 1.75rem) / -2);
+      margin-inline-end: calc((var(--_hit-width) - 1.75rem) / -2);
+      @media (width < 48rem) {
+        --_hit-width: 2.5rem;
+        /* Pulls the first hit area left by its padding, so wrapped under the logo the icons line up with it. */
+        margin-inline-start: calc((var(--_hit-width) - 1.75rem) / -2);
+        order: 1;
+      }
+    }
+
+    /* Faded whole, not drawn in the see-through --text-2, where overlapping strokes would darken */
+    .footer_social_icon {
+      --_size: 1.75em;
+      opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+      transition: opacity var(--hover-duration) var(--hover-ease);
+    }
+
+    .footer_social_link {
+      display: grid;
+      place-items: center;
+      width: var(--_hit-width);
+      height: var(--touch-size);
+      border-radius: var(--radius-small);
+      @media (hover: hover) {
+        &:hover {
+          --_icon-opacity: 1;
+        }
+      }
+    }
+
+    .footer_columns {
+      display: flex;
+      order: 1;
+      @media (width < 48rem) {
+        order: 2;
+        flex-basis: 100%;
+      }
+      flex-wrap: wrap;
+      gap: var(--space-6) var(--space-8);
+      font-size: var(--text-small);
+    }
+
+    .footer_column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 9rem;
+    }
+
+    .footer_heading {
+      font-weight: var(--primary-medium);
+    }
+
+    .footer_links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+
+    .footer_legal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+    }
+
+    .footer_link {
+      color: var(--text-2);
+      text-decoration: none;
+      transition: color var(--hover-duration) var(--hover-ease);
+      /* Another site's arrow, in the text color rather than the words' see-through gray, faded whole */
+      & > .icon {
+        color: var(--text);
+        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+        transition: opacity var(--hover-duration) var(--hover-ease);
+      }
+      @media (hover: hover) {
+        &:hover {
+          --_icon-opacity: 1;
+          color: var(--text);
+        }
+      }
+    }
+
+    .footer_bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-6);
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      /* Stacked on a phone, the copyright, the legal links and the theme switch need room to read as three groups. */
+      @media (width < 48rem) {
+        flex-direction: column;
+        align-items: flex-start;
+        row-gap: var(--space-6);
+      }
+    }
+
+    .footer_copyright {
+      margin-right: auto;
+      color: var(--text-2);
+      & a {
+        color: var(--text);
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: var(--border-width);
+      }
+      /* Beside the switch the copyright breaks between its two sentences, never inside one. */
+      .legal & span {
+        white-space: nowrap;
+      }
+    }
+  }
+</style>

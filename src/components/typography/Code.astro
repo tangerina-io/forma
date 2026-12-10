@@ -1,0 +1,376 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import { codeBar, codeWords } from "../../utils/code.ts";
+
+type Base = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The code, exactly as the copy button copies it. */
+  code?: string;
+};
+
+type Props = Base &
+  (
+    | {
+        /** How the code shows, and what a line longer than the box does. A `block` shows code in its own box, and a long line scrolls sideways, for a code sample; `truncate` cuts a long line at the edge of the box with a soft fade, and Copy still copies all of it, for a long value nobody reads, such as a key; `wrap` goes on to the next line, breaking between words, or at any character in a value with no space, for a value people read or type; `lines` lists each line as an item, in two columns where two lines fit whole side by side, else one, such as backup codes; `inline` sets the code inside a line of text, with no Copy button. */
+        variant?: "block" | "truncate" | "wrap";
+        /** Highlighted markup shown in place of `code`, such as `highlight` of `utils/highlight.ts` gives. Copy copies its text. */
+        html?: string;
+        /** Language named in a header over the code, such as `rust`, with Copy at its end. Without it there is no header, and Copy sits beside the first line of the code. */
+        language?: string;
+        /** Accessible label of the copy button. Defaults to `Copy`. */
+        copyAriaLabel?: string;
+        listAriaLabel?: never;
+      }
+    | {
+        variant: "lines";
+        html?: never;
+        /** Language named in a header over the code, such as `rust`, with Copy at its end. Without it there is no header, and Copy sits beside the first line of the code. */
+        language?: string;
+        /** Accessible label of the copy button. Defaults to `Copy`. */
+        copyAriaLabel?: string;
+        /** Accessible label of the list of lines, such as `Backup codes`. */
+        listAriaLabel?: string;
+      }
+    | {
+        variant: "inline";
+        html?: never;
+        language?: never;
+        copyAriaLabel?: never;
+        listAriaLabel?: never;
+      }
+  );
+
+type AllProps = Base & {
+  variant?: "block" | "truncate" | "wrap" | "lines" | "inline";
+  html?: string;
+  language?: string;
+  copyAriaLabel?: string;
+  listAriaLabel?: string;
+};
+
+const {
+  render = true,
+  code,
+  variant = "block",
+  html,
+  language,
+  copyAriaLabel,
+  listAriaLabel,
+  class: className,
+  ...rest
+} = Astro.props as AllProps;
+
+const lines = (code ?? "").split("\n");
+// In characters, which the list's monospace font turns into a width, so its columns know whether two codes fit.
+const lineLength = Math.max(...lines.map((line) => [...line].length));
+
+/* A wrapped value with no space in it, such as a key or a token, breaks at any character: breaking at its dashes would
+   leave a short first line and move the rest down. */
+const isUnbroken =
+  variant === "wrap" && !html && !/\s/.test((code ?? "").trim());
+
+/* A wrapped command breaks between its words, each held whole, so a flag such as `--directory` never splits after its
+   dashes; a word longer than the line still breaks inside. */
+const words =
+  variant === "wrap" && !html && !isUnbroken
+    ? codeWords(code ?? "")
+    : undefined;
+---
+
+{
+  render &&
+    (variant === "inline"
+      ? code && (
+          <code class:list={["code_wrap", "inline", className]} {...rest}>
+            {code}
+          </code>
+        )
+      : (code || html) && (
+          <div
+            class:list={[
+              "code_wrap",
+              variant !== "block" && variant,
+              isUnbroken && "unbroken",
+              className,
+            ]}
+            {...rest}
+          >
+            <Fragment
+              set:html={codeBar({
+                language: language || undefined,
+                copyAriaLabel,
+                hidden: true,
+              })}
+            />
+            {variant === "lines" ? (
+              <ol
+                class="code_text"
+                aria-label={listAriaLabel}
+                style={`--_line-length: ${lineLength};`}
+              >
+                {lines.map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ol>
+            ) : html ? (
+              <pre class="code_text" set:html={html} />
+            ) : words ? (
+              <pre class="code_text" set:html={words} />
+            ) : (
+              <pre class="code_text" set:text={code} />
+            )}
+          </div>
+        ))
+}
+{/* Brings the icon look the bar's icons take */}
+<Icon render={false} />
+
+<script>
+  import { copyLabel, copyText } from "../../utils/clipboard.ts";
+
+  if (navigator.clipboard) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      ".code_copy[hidden]",
+    ))
+      button.hidden = false;
+  }
+
+  /* Marks a truncated block while its text is cut, which its style fades at the edge. A value that fits shows whole,
+     with no fade over its last characters. */
+  const markMore = (code: Element) =>
+    code.toggleAttribute("data-more", code.scrollWidth - code.clientWidth > 1);
+  const sizes = new ResizeObserver((entries) => {
+    for (const entry of entries) markMore(entry.target);
+  });
+  const truncated = document.querySelectorAll(
+    ".code_wrap.truncate > .code_text",
+  );
+  for (const code of truncated) sizes.observe(code);
+  // The text's width changes when the web font arrives, while the box, which the observer watches, keeps its size.
+  void document.fonts.ready.then(() => {
+    for (const code of truncated) markMore(code);
+  });
+
+  // One listener for the whole page, so a block a script adds later, such as an answer's, copies too.
+  document.addEventListener("click", (event) => {
+    const button =
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>(".code_copy")
+        : null;
+    const code = button?.closest(".code_wrap")?.querySelector(".code_text");
+    const label = button?.querySelector(".code_label");
+    if (!button || !code || !label) return;
+    const text =
+      code instanceof HTMLOListElement
+        ? [...code.children].map((line) => line.textContent).join("\n")
+        : // Without the newline a highlighter ends the block with.
+          (code.textContent ?? "").replace(/\n$/, "");
+    void copyText(button, text, {
+      select: code,
+      show: (outcome) => (label.textContent = copyLabel(outcome)),
+    });
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .code_wrap {
+      &:not(.inline) {
+        width: 100%;
+        text-align: start;
+        background-color: var(--background);
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-large);
+        overflow: clip;
+        * + & {
+          margin-top: var(--space-3);
+        }
+      }
+
+      &.inline {
+        padding: 0.1em 0.35em;
+        background-color: var(--background);
+        border: var(--border-width) solid var(--border);
+        /* Gives back the border's height where a flex or grid parent makes the code a block, so a row keeps its height
+           with the border. A margin above and below does nothing to code inside a line of text. */
+        margin-block: calc(var(--border-width) * -1);
+        border-radius: var(--radius-text);
+        font-size: 0.875em;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .code_bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+      color: var(--text-2);
+      font-size: 0.8125rem;
+      /* A bar with nothing to show, with no language and no clipboard, would only be a stripe */
+      &:not(:has(> :not([hidden]))) {
+        display: none;
+      }
+    }
+
+    /* With no language to name, a header would hold only Copy over the code, so Copy sits beside it instead, on the
+       first line: at the top of many lines, rather than halfway down. The language span decides, not a class, so HTML
+       that frames its own blocks with `codeBar` lays out the same. The bar is as tall as one line of the code with its
+       padding, so the button centers on that line.
+       The bar lies over the code's end padding, which keeps its room, rather than beside the code: the code's width
+       then never changes when Copy appears or its label changes. Safari leaves the box at its old height when such a
+       change gives a long line its scrollbar, and the box cuts the scrollbar off. */
+    .code_wrap:not(.inline, :has(> .code_bar > .code_language)) {
+      /* Copy's width: its padding, icon, gap and label in the bar's text size, and the bar's padding */
+      --_bar-width: calc(var(--space-2) * 2 + 0.8125rem * 5.1);
+      position: relative;
+      & > .code_bar {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        min-height: calc(var(--space-3) * 2 + var(--text-small) * 1.6);
+        padding-block: 0;
+        padding-inline: var(--space-2);
+        /* Hides a line scrolled under it, and the end of a longer label such as Copied */
+        background-color: var(--background);
+      }
+      & > .code_text {
+        padding-inline-end: calc(var(--space-3) + var(--_bar-width));
+      }
+    }
+
+    .code_language {
+      font-family: var(--mono-family);
+      text-transform: lowercase;
+    }
+
+    /* A highlighter's token colors, as Shiki writes them with `defaultColor: false` (utils/code-themes.ts): each token
+       holds a light and a dark color, and the block's theme picks one, as base.css picks the theme's tokens. Code
+       without them keeps the text color. */
+    .code_text,
+    .code_text * {
+      color: var(--shiki-light, currentcolor);
+    }
+
+    :is(.theme-dark, .theme-light .theme-invert) :is(.code_text, .code_text *) {
+      color: var(--shiki-dark, currentcolor);
+    }
+
+    :is(.theme-dark .theme-invert, .theme-brand .theme-invert)
+      :is(.code_text, .code_text *) {
+      color: var(--shiki-light, currentcolor);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([class*="theme-"]) :is(.code_text, .code_text *) {
+        color: var(--shiki-dark, currentcolor);
+      }
+    }
+
+    /* A highlighter writes its own background on the pre; the block's shows through instead. */
+    .code_wrap > .code_text {
+      margin: 0;
+      padding: var(--space-3);
+      overflow-x: auto;
+      background-color: transparent !important;
+      font-size: var(--text-small);
+      line-height: 1.6;
+      tab-size: 4;
+      scrollbar-width: thin;
+      /* A block that scrolls takes focus, and the block's clipped border would hide a ring drawn outside it */
+      &:focus-visible {
+        outline-offset: var(--focus-offset-inner);
+        border-radius: calc(var(--radius-large) - var(--border-width));
+      }
+    }
+
+    .code_wrap.wrap > .code_text {
+      white-space: pre-wrap;
+      /* Breaks at a space first, and inside a word only when the word is longer than the line */
+      overflow-wrap: anywhere;
+      overflow-x: visible;
+    }
+
+    /* A long value, such as a key, stops at the edge of the box with no scrollbar to make it taller than a short one.
+       The edge fades while text is cut there, since an ellipsis would read as part of the value; Copy copies it all,
+       and a screen reader reads it all. Clipped, not hidden: a hidden overflow still scrolls when a selection, a find
+       or a script reaches past the edge, and would show the value's middle with its start cut off and no fade. */
+    .code_wrap.truncate > .code_text {
+      overflow: clip;
+      /* Ends where Copy starts, when it lies over the end */
+      &[data-more] {
+        mask-image: linear-gradient(
+          to left,
+          transparent var(--_bar-width, 0px),
+          black calc(var(--_bar-width, 0px) + var(--space-6))
+        );
+      }
+    }
+
+    .code_word {
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    /* Paper cannot scroll, so every block wraps to show its whole value, and no edge fades over the end of a truncated
+       one. */
+    @media print {
+      .code_wrap > .code_text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        mask-image: none !important;
+      }
+    }
+
+    .code_wrap.unbroken > .code_text {
+      word-break: break-all;
+    }
+
+    /* Two columns while two of the longest line fit whole beside each other, else one, so a narrow box never splits a
+       code. A column is always over a third of the box, so never three. A line wider than the whole box still breaks. */
+    .code_wrap.lines > .code_text {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, max(34%, var(--_line-length) * 1ch)), 1fr)
+      );
+      gap: var(--space-2) var(--space-5);
+      font-family: var(--mono-family);
+      overflow-wrap: anywhere;
+    }
+
+    .code_copy {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      margin-inline-start: auto;
+      padding: 0.4em 0.6em;
+      border-radius: var(--radius-small);
+      color: inherit;
+      transition:
+        color var(--hover-duration) var(--hover-ease),
+        background-color var(--hover-duration) var(--hover-ease);
+      /* In the text color, not the bar's see-through gray, and faded whole */
+      & > .icon {
+        color: var(--text);
+        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+        transition: opacity var(--hover-duration) var(--hover-ease);
+      }
+      /* Once copied, a check takes the copy icon's place for as long as the label says Copied */
+      &:not([data-copied]) .code_copied-icon,
+      &[data-copied] .code_copy-icon {
+        display: none;
+      }
+      @media (hover: hover) {
+        &:hover {
+          --_icon-opacity: 1;
+          color: var(--text);
+          background-color: var(--background-3);
+        }
+      }
+    }
+  }
+</style>

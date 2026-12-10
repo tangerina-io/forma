@@ -1,0 +1,78 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Heading from "../typography/Heading.astro";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Section title. */
+  heading?: string;
+  /**
+   * Text under the title. The default slot takes its place for one or two `Paragraph`s, or for a sentence that holds
+   * markup, such as a link.
+   */
+  text?: string;
+  /** Heading level. */
+  tag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  /** Heading attributes. */
+  headingAttrs?: HTMLAttributes<"h2">;
+};
+
+const {
+  render = true,
+  heading,
+  text,
+  tag = "h2",
+  headingAttrs = {},
+  class: className,
+  ...rest
+} = Astro.props;
+
+const paragraphs = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && heading && (
+    <div
+      class:list={["section-header_wrap", "margin-trim", className]}
+      {...rest}
+    >
+      <Heading tag={tag} variant="h4" {...headingAttrs}>
+        {heading}
+      </Heading>
+      {paragraphs ? (
+        <div class="section-header_text text text-style-main color-faded">
+          <Fragment set:html={paragraphs} />
+        </div>
+      ) : (
+        text && (
+          <p class="section-header_text text text-style-main color-faded">
+            {text}
+          </p>
+        )
+      )}
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .section-header_wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: var(--_alignment, start);
+      margin-top: var(--h4-margin-top);
+
+      /* The title's space above moves to the block, so content over the header keeps it; the cascade layer puts this
+         rule over the trim of a column's first child, so the trim is restated here */
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    .section-header_text {
+      --_mw: var(--section-text-max-width);
+    }
+  }
+</style>

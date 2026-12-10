@@ -1,0 +1,350 @@
+---
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+import Eyebrow from "../typography/Eyebrow.astro";
+import Heading from "../typography/Heading.astro";
+import Paragraph from "../typography/Paragraph.astro";
+import Button from "../interactive/Button.astro";
+import ButtonWrapper from "../wrapper/ButtonWrapper.astro";
+import Icon from "../media/Icon.astro";
+import Img from "../media/Img.astro";
+import Overlay from "../media/Overlay.astro";
+
+type ImageSource = ImageMetadata | string;
+
+type Base = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Eyebrow text. Supports inline markup. */
+  eyebrow?: string;
+  /** Card title. Supports inline markup. */
+  heading?: string;
+  /** Heading level. */
+  headingTag?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  /** Body text. Supports inline markup. */
+  text?: string;
+  /** Button label. Omit to hide the button. */
+  buttonLabel?: string;
+  /** Button destination. Omit for a `<button>`. */
+  buttonHref?: string;
+  /** Accessible label of the button. Defaults to `buttonLabel`. */
+  buttonAriaLabel?: string;
+  /** Card layout. */
+  variant?: "default" | "compact" | "cover" | "stacked";
+  /** Color theme of element and its children. */
+  theme?: "inherit" | "light" | "dark" | "brand" | "invert";
+  /** Set to `false` to show the eyebrow, title and body text as plain text. */
+  markup?: boolean;
+};
+
+type IconColor = "inherit" | "text" | "accent";
+
+type Props = Base &
+  (
+    | {
+        variant?: "default" | "compact";
+        /** Imported SVG shown above the title. Omit to hide the icon. */
+        icon?: SvgComponent;
+        /** Icon color: the color around it, the text color for a quieter card, or the headings' accent to lead with. */
+        iconColor?: IconColor;
+        image?: never;
+        imageAlt?: never;
+      }
+    | {
+        variant: "cover";
+        icon?: never;
+        iconColor?: never;
+        /** Image source. */
+        image?: ImageSource;
+        /** Image alt text. Omit for decorative images. */
+        imageAlt?: string;
+      }
+    | {
+        variant: "stacked";
+        /** Color theme of element and its children. */
+        theme?: never;
+        icon?: never;
+        iconColor?: never;
+        /** Image source. */
+        image?: ImageSource;
+        /** Image alt text. Omit for decorative images. */
+        imageAlt?: string;
+      }
+  );
+
+type AllProps = Base & {
+  icon?: SvgComponent;
+  iconColor?: IconColor;
+  image?: ImageSource;
+  imageAlt?: string;
+};
+
+const {
+  render = true,
+  eyebrow,
+  heading,
+  headingTag = "h3",
+  text,
+  buttonLabel,
+  buttonHref,
+  buttonAriaLabel,
+  variant = "default",
+  theme = "inherit",
+  markup = true,
+  icon,
+  iconColor = "inherit",
+  image,
+  imageAlt,
+  class: className,
+  ...rest
+} = Astro.props as AllProps;
+
+const compact = variant === "compact";
+const holdsIcon = variant === "default" || compact;
+const hasImage = !holdsIcon && !!image;
+const hasIcon = holdsIcon && !!icon;
+const hasContent = !!(hasIcon || eyebrow || heading || text || buttonLabel);
+const hasTheme = variant !== "stacked" && theme !== "inherit";
+
+/* The button each variant closes with, so a set of cards reads as one system.
+   A compact card stands alone with one action, so its button is the primary
+   one. A link carries no emphasis of its own, so the two are picked together. */
+const buttonKind =
+  variant === "stacked"
+    ? ({ variant: "link" } as const)
+    : ({
+        emphasis: variant === "cover" || compact ? "primary" : "secondary",
+      } as const);
+
+if (import.meta.env.DEV && render) {
+  if (variant === "stacked" && theme !== "inherit") {
+    console.warn(
+      '[lumos] <Card variant="stacked"> has no surface to color, so `theme` was dropped. It keeps the theme around it.',
+    );
+  }
+  if (holdsIcon && image) {
+    console.warn(
+      `[lumos] <Card variant="${variant}"> holds no image, so \`image\` was dropped. Use the cover or stacked variant to show it.`,
+    );
+  }
+  if (!holdsIcon && icon) {
+    console.warn(
+      `[lumos] <Card variant="${variant}"> holds no icon, so \`icon\` was dropped. Use the default or compact variant to show it.`,
+    );
+  }
+  if (!holdsIcon && !image) {
+    console.warn(
+      `[lumos] <Card variant="${variant}"> has no \`image\`, so it renders as a plain card.`,
+    );
+  }
+}
+---
+
+{
+  render && (hasContent || hasImage) && (
+    <div
+      class:list={[
+        "card_wrap filled-surface",
+        variant !== "default" && variant,
+        hasTheme && `theme-${theme}`,
+        hasTheme && theme === "brand" && "brand-surface",
+        hasIcon && iconColor !== "inherit" && `icon-${iconColor}`,
+        className,
+      ]}
+      {...rest}
+    >
+      {hasImage && (
+        <div class="card_visual">
+          <Img src={image!} alt={imageAlt} />
+          {variant === "cover" && <Overlay variant="gradient" />}
+        </div>
+      )}
+      {hasContent && (
+        <div class="card_content margin-trim">
+          {hasIcon && (
+            <Icon src={icon} variant={compact ? "medium" : "large"} />
+          )}
+          <Eyebrow>
+            {markup ? <Fragment set:html={eyebrow} /> : eyebrow}
+          </Eyebrow>
+          <Heading
+            anchor={false}
+            tag={headingTag}
+            variant={compact ? "h6" : "h5"}
+          >
+            {markup ? <Fragment set:html={heading} /> : heading}
+          </Heading>
+          <Paragraph>{markup ? <Fragment set:html={text} /> : text}</Paragraph>
+          <ButtonWrapper>
+            {buttonHref ? (
+              <Button
+                element="link"
+                href={buttonHref}
+                aria-label={buttonAriaLabel}
+                {...buttonKind}
+              >
+                {buttonLabel}
+              </Button>
+            ) : (
+              <Button aria-label={buttonAriaLabel} {...buttonKind}>
+                {buttonLabel}
+              </Button>
+            )}
+          </ButtonWrapper>
+        </div>
+      )}
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .card_wrap {
+      --_padding: var(--space-6);
+      --_min-height: 20rem;
+      --_visual-ratio: 3 / 2;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--_padding);
+      position: relative;
+      padding: 0;
+      overflow: clip;
+
+      &.compact {
+        --_padding: var(--space-4);
+      }
+      &.cover {
+        min-height: var(--_min-height);
+      }
+      &.stacked {
+        background-color: transparent;
+        overflow: visible;
+      }
+    }
+
+    .card_visual {
+      position: relative;
+      width: 100%;
+      flex: none;
+      border-radius: inherit;
+      overflow: clip;
+
+      .stacked > & {
+        aspect-ratio: var(--_visual-ratio);
+      }
+
+      .cover > & {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+        pointer-events: none;
+      }
+    }
+
+    /* Media fills its box, be that the whole card or the band across its top.
+       The component layer puts this above the `height: auto` every image and
+       video starts from. */
+    .card_visual > :is(.image, .video) {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* The icon heads the card at the same distance from whatever follows it,
+       so the heading drops its own top margin rather than adding to it. */
+    .card_content > .icon {
+      margin-bottom: var(--space-5);
+
+      & + .heading {
+        margin-top: 0;
+      }
+    }
+
+    .compact > .card_content > .icon {
+      margin-bottom: var(--space-3);
+    }
+
+    .icon-text > .card_content > .icon {
+      color: var(--text);
+    }
+
+    .icon-accent > .card_content > .icon {
+      color: var(--heading-accent);
+    }
+
+    /* The brand accent fades to gray on the brand surface, so the icon takes
+       the text color there. */
+    .theme-brand > .card_content > .icon {
+      color: var(--text);
+    }
+
+    /* A compact card's eyebrow names what the card is about, so it is set in
+       the medium weight. */
+    .compact > .card_content > .eyebrow_wrap > .eyebrow_text {
+      font-weight: var(--primary-medium);
+    }
+
+    /* Buttons closing a card sit on its floor, however tall the row around it
+       grows. This outranks the margin `.button-wrapper` sets for itself. */
+    .card_content > .button-wrapper:last-child {
+      margin-top: auto;
+      padding-top: var(--space-6);
+    }
+
+    /* A compact card's one action spans the card. The card can be narrow, as
+       in a sidebar beside a scrollbar, so the button gives up some side
+       padding to keep the label and its arrow on one line. */
+    .compact > .card_content > .button-wrapper:last-child {
+      align-self: stretch;
+      padding-top: var(--space-4);
+
+      & > .button_wrap {
+        width: 100%;
+        padding-inline: 1em;
+        white-space: nowrap;
+      }
+    }
+
+    .card_content {
+      display: flex;
+      flex-direction: column;
+      align-items: var(--_alignment, start);
+      text-align: var(--_alignment, start);
+      flex-grow: 1;
+      width: 100%;
+      max-width: 100%;
+      padding: var(--_padding);
+
+      .cover > & {
+        z-index: 1;
+      }
+
+      .stacked > & {
+        padding-inline: 0;
+        padding-top: 0;
+      }
+    }
+
+    .card_wrap:has(.button_wrap) {
+      .button_wrap::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+
+      .card_content a:not(.button_wrap) {
+        position: relative;
+        z-index: 1;
+      }
+
+      .image {
+        transition: scale calc(var(--hover-duration) * 2) var(--hover-ease);
+      }
+
+      @media (hover: hover) {
+        &:hover .image {
+          scale: 1.04;
+        }
+      }
+    }
+  }
+</style>

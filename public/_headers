@@ -1,0 +1,5 @@
+# No other site may show these pages in a frame, where it could trick a click on a link it hides. The design website's
+# own pages may: their examples draw whole pages of /frames/ in a frame.
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'

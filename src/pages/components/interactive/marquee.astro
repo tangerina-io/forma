@@ -1,0 +1,61 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="interactive/Marquee">
+  <Example name="interactive/marquee/tags" heading="Tags">
+    Short items, such as the hosts and the SDKs a product supports, run in a
+    strip with a pause button at its end. A short set spreads across the strip.
+  </Example>
+  <Example name="interactive/marquee/backwards" heading="Backwards">
+    <code>direction="backwards"</code> runs the strip the other way, for a second
+    row under the first. Pictures and videos in the strip share one height, so every
+    item stays on one line.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Use a marquee for a list that shows breadth, such as logos or supported
+        tools, where no single item needs reading. Content the reader needs
+        stays still on the page.
+      </li>
+      <li>
+        One marquee or two per page. More pull the eye from everything else.
+      </li>
+    </ul>
+    <h2>Behavior</h2>
+    <ul>
+      <li>
+        The strip keeps the same pace however many items it holds: each item
+        adds to its loop's length.
+      </li>
+      <li>
+        The strip stops while something inside it has focus, so a link never
+        moves away from the reader.
+      </li>
+      <li>
+        For a reader who asked for less motion, the strip holds still until they
+        start it with its button.
+      </li>
+    </ul>
+    <h2>Accessibility</h2>
+    <ul>
+      <li>
+        <code>label</code> names the strip for a screen reader. Write what the items
+        are, such as "Hosts and SDKs".
+      </li>
+      <li>
+        The copy of the items that carries the loop is hidden from screen
+        readers and the tab order, so each item is met once.
+      </li>
+      <li>
+        The button at the end pauses and plays the strip, and says which it will
+        do.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

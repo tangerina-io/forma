@@ -1,0 +1,390 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import Heading from "../typography/Heading.astro";
+import Paragraph from "../typography/Paragraph.astro";
+import close from "../../assets/icons/close.svg";
+import { slotContent } from "../../utils/slots.ts";
+
+type Base = HTMLAttributes<"dialog"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Modal ID for triggers, hash links, and `?modal=`. Required. */
+  id?: string;
+  /** Accessible label. */
+  label?: string;
+};
+
+type Props = Base &
+  (
+    | {
+        /** Title over the content, as a question the buttons answer. Plain text. */
+        heading?: string;
+        /** Faded text under the title, saying what the answer does. Plain text. */
+        text?: string;
+        /**
+         * Modal style. `top` opens near the top of the window and fills the screen on a phone, as a search box does;
+         * its content brings its own close button and scrolling.
+         */
+        variant?: "small" | "side-panel" | "full-screen";
+      }
+    | {
+        heading?: never;
+        text?: never;
+        variant: "top";
+      }
+  ) & {
+    /** Keep open in design mode. */
+    preview?: boolean;
+  };
+
+type AllProps = Base & {
+  heading?: string;
+  text?: string;
+  variant?: "small" | "side-panel" | "full-screen" | "top";
+  preview?: boolean;
+};
+
+const {
+  render = true,
+  id,
+  label,
+  heading,
+  text,
+  variant = "small",
+  preview = false,
+  class: className,
+  ...rest
+} = Astro.props as AllProps;
+
+const content = render ? await slotContent(Astro.slots) : "";
+
+const filled = Boolean(content || heading);
+
+if (import.meta.env.DEV && render && filled && !id) {
+  console.warn(
+    "[lumos] <Modal> rendered without an `id`, so nothing could open it and nothing was output.",
+  );
+}
+---
+
+{
+  render && id && filled && (
+    <dialog
+      id={id}
+      class:list={[
+        "modal_wrap",
+        variant !== "small" && variant,
+        preview && "preview",
+        className,
+      ]}
+      aria-label={label}
+      {...rest}
+    >
+      <div class="modal_content">
+        {variant === "top" ? (
+          <Fragment set:html={content} />
+        ) : (
+          <Fragment>
+            <button
+              class="modal_close"
+              type="button"
+              aria-label="Close"
+              data-modal-close
+            >
+              <Icon src={close} />
+            </button>
+            <div class="modal_scroll" data-modal-scroll>
+              <div class="modal_body margin-trim">
+                {heading && (
+                  <Heading tag="h2" variant="h4" anchor={false}>
+                    {heading}
+                  </Heading>
+                )}
+                {text && <Paragraph class="color-faded">{text}</Paragraph>}
+                <Fragment set:html={content} />
+              </div>
+            </div>
+          </Fragment>
+        )}
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  import { opensInPlace } from "../../utils/events.ts";
+
+  for (const modal of document.querySelectorAll<HTMLDialogElement>(
+    ".modal_wrap",
+  )) {
+    const scroll = modal.querySelector<HTMLElement>("[data-modal-scroll]");
+
+    const open = () => {
+      if (modal.open) return;
+      if (scroll) scroll.scrollTop = 0;
+      modal.showModal();
+      modal.dispatchEvent(new CustomEvent("modal-open", { bubbles: true }));
+    };
+
+    modal.addEventListener("close", () =>
+      modal.dispatchEvent(new CustomEvent("modal-close", { bubbles: true })),
+    );
+
+    let fromBackdrop = false;
+
+    modal.addEventListener("mousedown", (event) => {
+      fromBackdrop = event.target === modal;
+    });
+
+    modal.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("[data-modal-close]")) modal.close();
+      else if (fromBackdrop && target === modal) modal.close();
+      fromBackdrop = false;
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const trigger = target.closest(
+        `[data-modal-open="${modal.id}"], a[href="#${modal.id}"]`,
+      );
+      if (!trigger) return;
+      // A link opened in a new tab or window still goes to its page
+      if (trigger instanceof HTMLAnchorElement && !opensInPlace(event)) return;
+      event.preventDefault();
+      open();
+    });
+
+    // A page restored by Back or Forward opens as the user left it, so a dialog left open is closed
+    addEventListener("pageshow", (event) => {
+      if (event.persisted) modal.close();
+    });
+
+    const url = new URL(location.href);
+    if (url.searchParams.get("modal") === modal.id) {
+      open();
+      url.searchParams.delete("modal");
+      history.replaceState(history.state, "", url);
+    }
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    html:has(.modal_wrap[open]) {
+      overflow: hidden;
+      /* Wide screens keep the scrollbar's space, so the page behind the centred box does not shift */
+      @media (width >= 48rem) {
+        scrollbar-gutter: stable;
+      }
+    }
+
+    .modal_wrap {
+      --_leaving: calc(var(--open-duration) * 0.7);
+      --_from: 0 2rem;
+      --_body: 0 0;
+      /* The page's own background, so the backdrop is light in the light theme and dark in the dark one */
+      --_backdrop: color-mix(in lab, var(--background) 75%, transparent);
+      --_close: calc(2.75em + var(--space-4) * 2);
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      margin: 0;
+      padding: var(--site-margin);
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: 0;
+      color: var(--text);
+      overflow: clip;
+      transition:
+        display var(--_leaving) allow-discrete,
+        overlay var(--_leaving) allow-discrete;
+
+      &[open] {
+        display: flex;
+        transition:
+          display var(--open-duration) allow-discrete,
+          overlay var(--open-duration) allow-discrete;
+      }
+
+      .stacki-designer &.preview,
+      &.stacki-opened {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background-color: var(--_backdrop);
+      }
+
+      &::backdrop {
+        background-color: var(--_backdrop);
+        opacity: 0;
+        transition: opacity var(--_leaving) var(--open-ease);
+      }
+
+      &[open]::backdrop {
+        opacity: 1;
+        transition: opacity var(--open-duration) var(--open-ease);
+      }
+
+      @starting-style {
+        &[open]::backdrop {
+          opacity: 0;
+        }
+      }
+
+      &.side-panel {
+        --_panel: 28rem;
+        --_from: var(--_panel) 0;
+        padding: 0;
+        align-items: stretch;
+        justify-content: end;
+      }
+
+      &.full-screen {
+        --_from: 0 0;
+        --_body: 0 2rem;
+        padding: 0;
+        align-items: stretch;
+      }
+
+      /* Near the top of the window, so a list that grows under a field has most of its height wherever it opened */
+      &.top {
+        padding: 0;
+        align-items: stretch;
+        @media (width >= 48rem) {
+          padding: 10svh var(--site-margin) var(--site-margin);
+          align-items: flex-start;
+        }
+      }
+    }
+
+    .modal_content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 34rem;
+      max-height: 100%;
+      background-color: var(--background);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-large);
+      box-shadow: var(--shadow-floating);
+      overflow: hidden;
+      opacity: 0;
+      translate: var(--_from);
+      transition:
+        opacity var(--_leaving) var(--open-ease),
+        translate var(--_leaving) var(--open-ease);
+
+      .modal_wrap.side-panel & {
+        max-width: var(--_panel);
+        max-height: none;
+        border-block: 0;
+        border-inline-end: 0;
+        border-radius: 0;
+      }
+
+      .modal_wrap.full-screen & {
+        max-width: none;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .modal_wrap.top & {
+        max-width: 48rem;
+        @media (width < 48rem) {
+          max-width: none;
+          max-height: none;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+        }
+      }
+
+      .modal_wrap:is([open], .stacki-opened) &,
+      .stacki-designer .modal_wrap.preview & {
+        opacity: 1;
+        translate: 0 0;
+        transition:
+          opacity var(--open-duration) var(--open-ease),
+          translate var(--open-duration) var(--open-ease);
+      }
+
+      @starting-style {
+        .modal_wrap[open] & {
+          opacity: 0;
+          translate: var(--_from);
+        }
+      }
+    }
+
+    .modal_close {
+      position: absolute;
+      top: var(--space-4);
+      inset-inline-end: var(--space-4);
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 2.75em;
+      height: 2.75em;
+      color: var(--text);
+      border-radius: var(--radius-small);
+      /* Faded whole, not drawn in the see-through --text-2, where the cross's strokes would darken */
+      & > .icon {
+        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+        transition: opacity var(--hover-duration) var(--hover-ease);
+      }
+      &:focus-visible {
+        outline-offset: var(--focus-offset-inner);
+      }
+      @media (hover: hover) {
+        &:hover {
+          --_icon-opacity: 1;
+        }
+      }
+    }
+
+    .modal_scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+
+      .modal_wrap.full-screen & {
+        height: 100%;
+      }
+    }
+
+    .modal_body {
+      padding: var(--_close) var(--space-6) var(--space-7);
+      translate: var(--_body);
+      transition: translate var(--_leaving) var(--open-ease);
+
+      .modal_wrap.full-screen & {
+        min-height: 100%;
+        display: grid;
+        align-content: center;
+      }
+
+      .modal_wrap:is([open], .stacki-opened) &,
+      .stacki-designer .modal_wrap.preview & {
+        translate: 0 0;
+        transition: translate var(--open-duration) var(--open-ease);
+      }
+
+      @starting-style {
+        .modal_wrap[open] & {
+          translate: var(--_body);
+        }
+      }
+    }
+  }
+</style>

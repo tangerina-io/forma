@@ -1,0 +1,23 @@
+---
+import BaseHead from "../../../../components/utility/BaseHead.astro";
+import DropOnceParameter from "../../../../components/utility/DropOnceParameter.astro";
+import Notice from "../../../../components/content/Notice.astro";
+
+const made = Astro.url.searchParams.has("made");
+---
+
+<html lang="en">
+  <head>
+    <BaseHead
+      siteName="Tangerina Account"
+      siteDescription="Your subscriptions, licenses, devices and payments."
+      title="Licenses"
+    />
+    <DropOnceParameter parameter="made" />
+  </head>
+  <body>
+    <main id="main">
+      <Notice render={made} tone="info">The license was created.</Notice>
+    </main>
+  </body>
+</html>

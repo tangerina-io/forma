@@ -1,0 +1,21 @@
+---
+import Accordion from "../../../../components/interactive/Accordion.astro";
+import AccordionItem from "../../../../components/interactive/AccordionItem.astro";
+import Paragraph from "../../../../components/typography/Paragraph.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-stretch gap-6">
+  <Accordion>
+    <AccordionItem heading="Previous versions" headingTag="h2">
+      <Paragraph>Version 0.8 and older, with their release notes.</Paragraph>
+    </AccordionItem>
+  </Accordion>
+  <Accordion>
+    <AccordionItem heading="What is a tetrahedron?">
+      <Paragraph>
+        The small solid the engine splits each object into before it simulates
+        it.
+      </Paragraph>
+    </AccordionItem>
+  </Accordion>
+</div>

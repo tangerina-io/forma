@@ -1,0 +1,157 @@
+---
+import Heading from "../components/typography/Heading.astro";
+import Paragraph from "../components/typography/Paragraph.astro";
+import HighlightedCode from "./HighlightedCode.astro";
+import TextLink from "../components/typography/TextLink.astro";
+import { slug } from "../utils/slug.ts";
+import { shownSource } from "./example-source.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The framed page's file under `src/site/frames/`, without `.astro`, such as `global/nav/links`. */
+  name: string;
+  /** Title over the example. */
+  heading: string;
+  /**
+   * Height of the framed page in rem.
+   *
+   * @min 1
+   */
+  height?: number;
+  /**
+   * Width in rem to lay the framed page out at on a wide screen, drawn smaller to fit, for a layout that changes at a
+   * width wider than the frame. Omit to use the frame's own width.
+   *
+   * @min 1
+   */
+  layoutWidth?: number;
+  /**
+   * Height of the framed page in rem below 48rem, for a page that stacks taller on a phone. Omit to keep `height`.
+   *
+   * @min 1
+   */
+  narrowHeight?: number;
+}
+
+const {
+  render = true,
+  name,
+  heading,
+  height = 24,
+  layoutWidth,
+  narrowHeight,
+} = Astro.props;
+
+const sources = import.meta.glob<string>("./frames/**/*.astro", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const key = `./frames/${name}.astro`;
+if (render && sources[key] === undefined)
+  throw new Error(`No framed page at src/site/frames/${name}.astro`);
+
+const source = shownSource(sources[key] ?? "");
+const href = `/frames/${name}`;
+const id = slug(heading);
+---
+
+{
+  render && (
+    <section class="frame-example_wrap">
+      <Heading tag="h3" variant="h6" id={id} anchor={id}>
+        {heading}
+      </Heading>
+      <Paragraph class="margin-block-0">
+        <slot />
+      </Paragraph>
+      <div class="frame-example_frame">
+        <div
+          class="frame-example_stage"
+          style={[
+            `--_height: ${height}rem;`,
+            layoutWidth && `--_width: ${layoutWidth}rem;`,
+            narrowHeight && `--_narrow-height: ${narrowHeight}rem;`,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          data-layout-width={layoutWidth}
+        >
+          <iframe
+            class="frame-example_page"
+            src={href}
+            title={heading}
+            loading="lazy"
+          />
+        </div>
+        <Paragraph variant="small" class="margin-block-0">
+          <TextLink href={href} target="_blank">
+            View the page alone
+          </TextLink>
+        </Paragraph>
+        <HighlightedCode code={source} language="astro" />
+      </div>
+    </section>
+  )
+}
+
+<script>
+  for (const stage of document.querySelectorAll<HTMLElement>(
+    ".frame-example_stage[data-layout-width]",
+  )) {
+    const layoutWidth = Number(stage.dataset.layoutWidth);
+    new ResizeObserver(() => {
+      const rem = parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      );
+      const scale = stage.clientWidth / (layoutWidth * rem);
+      // Drawn at less than half its size the page no longer reads, so a narrow screen lays it out at its own width.
+      const scaled = scale < 1 && scale >= 0.5;
+      stage.classList.toggle("scaled", scaled);
+      stage.style.setProperty("--_scale", scaled ? String(scale) : "1");
+    }).observe(stage);
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .frame-example_wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .frame-example_frame {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .frame-example_stage {
+      --_scale: 1;
+      --_page-height: var(--_height);
+      height: calc(var(--_page-height) * var(--_scale));
+      @media (width < 48rem) {
+        --_page-height: var(--_narrow-height, var(--_height));
+      }
+      overflow: clip;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-large);
+    }
+
+    .frame-example_page {
+      display: block;
+      width: 100%;
+      height: var(--_page-height);
+      border: 0;
+      transform-origin: 0 0;
+
+      .frame-example_stage.scaled & {
+        width: var(--_width);
+        scale: var(--_scale);
+      }
+    }
+  }
+</style>

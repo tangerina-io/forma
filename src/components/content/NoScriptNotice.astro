@@ -1,0 +1,55 @@
+---
+import Notice from "./Notice.astro";
+import Section from "../wrapper/Section.astro";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /**
+   * `section` opens the page's main as its own section. `pinned` holds the notice at the foot of the screen, for a page
+   * whose nav overlaps its first section. `inline` is the notice alone, for a layout that places it.
+   */
+  variant?: "section" | "pinned" | "inline";
+}
+
+const { render = true, variant = "section" } = Astro.props;
+
+const message =
+  "Your Tangerina account needs JavaScript. Turn it on in your browser and reload this page.";
+---
+
+{
+  render && (
+    <noscript>
+      {variant === "section" ? (
+        <Section paddingBottom="none">
+          <Notice variant="main" tone="warning">
+            {message}
+          </Notice>
+        </Section>
+      ) : variant === "pinned" ? (
+        <div class="no-script-notice_wrap pinned">
+          <Notice variant="main" tone="warning">
+            {message}
+          </Notice>
+        </div>
+      ) : (
+        <Notice variant="main" tone="warning">
+          {message}
+        </Notice>
+      )}
+    </noscript>
+  )
+}
+
+<style is:global>
+  @layer components {
+    /* Pinned to the foot of the screen, so the bar that overlaps the first section keeps its place */
+    .no-script-notice_wrap.pinned {
+      position: fixed;
+      inset-inline: var(--site-margin);
+      bottom: max(var(--site-margin), env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+  }
+</style>

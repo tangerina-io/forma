@@ -1,0 +1,216 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <div
+      class="tooltip_wrap text-style-small"
+      id="tooltip"
+      role="tooltip"
+      popover="manual"
+      hidden
+    />
+  )
+}
+
+<script>
+  const tooltip = document.querySelector<HTMLElement>(".tooltip_wrap");
+  const triggers = "[data-tooltip], [data-tooltip-overflow]";
+  // A first tooltip waits, as the browser's own does; moving on to the next one while one shows, or just after, does not.
+  const delay = 500;
+  const warm = 300;
+  const grace = 100;
+
+  if (tooltip) {
+    const popover = typeof tooltip.showPopover === "function";
+    if (popover) tooltip.hidden = false;
+    let trigger: HTMLElement | null = null;
+    let pending: HTMLElement | null = null;
+    let frame = 0;
+    let describedBy: string | null = null;
+    let showTimer = 0;
+    let hideTimer = 0;
+    let hiddenAt = -Infinity;
+
+    const cutOff = (element: HTMLElement) =>
+      element.scrollWidth > element.clientWidth;
+
+    const textOf = (element: HTMLElement) =>
+      element.dataset.tooltip ??
+      (cutOff(element) ? (element.textContent ?? "").trim() : "");
+
+    const rem = () =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+    // Above the trigger, with its text lined up with the trigger's; below when there is no room above.
+    const place = (element: HTMLElement) => {
+      const anchor = element.getBoundingClientRect();
+      const box = tooltip.getBoundingClientRect();
+      const style = getComputedStyle(tooltip);
+      const inset =
+        parseFloat(style.paddingInlineStart) +
+        parseFloat(style.borderInlineStartWidth);
+      const edge = rem() * 0.5;
+      const width = document.documentElement.clientWidth;
+      const left = Math.min(
+        Math.max(anchor.left - inset, edge),
+        width - box.width - edge,
+      );
+      const above = anchor.top - box.height - edge >= edge;
+      tooltip.style.left = `${Math.max(left, edge)}px`;
+      tooltip.style.top = `${above ? anchor.top - box.height - edge : anchor.bottom + edge}px`;
+      tooltip.dataset.side = above ? "above" : "below";
+    };
+
+    const hide = () => {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+      pending = null;
+      if (!trigger) return;
+      if (trigger.dataset.tooltip !== undefined) {
+        if (describedBy) trigger.setAttribute("aria-describedby", describedBy);
+        else trigger.removeAttribute("aria-describedby");
+      }
+      trigger = null;
+      hiddenAt = performance.now();
+      tooltip.classList.remove("open");
+      if (popover) tooltip.hidePopover();
+      else tooltip.hidden = true;
+    };
+
+    const show = (element: HTMLElement) => {
+      const text = textOf(element);
+      if (!text) return hide();
+      if (trigger) hide();
+      pending = null;
+      trigger = element;
+      tooltip.textContent = text;
+      // A tooltip of its own text describes nothing new; one with other text describes its trigger.
+      if (element.dataset.tooltip !== undefined) {
+        describedBy = element.getAttribute("aria-describedby");
+        element.setAttribute(
+          "aria-describedby",
+          [describedBy, tooltip.id].filter(Boolean).join(" "),
+        );
+      }
+      if (popover) tooltip.showPopover();
+      else tooltip.hidden = false;
+      place(element);
+      requestAnimationFrame(() => tooltip.classList.add("open"));
+    };
+
+    const later = (element: HTMLElement) => {
+      clearTimeout(showTimer);
+      const soon = trigger !== null || performance.now() - hiddenAt < warm;
+      showTimer = window.setTimeout(() => show(element), soon ? 0 : delay);
+    };
+
+    // The trigger under the pointer. A row's link stretched over its row covers the cells beside it, so beneath a
+    // trigger that is not itself under the pointer, the next element is looked at too; any other element stops it.
+    const under = (x: number, y: number) => {
+      for (const element of document.elementsFromPoint(x, y)) {
+        if (tooltip.contains(element)) return tooltip;
+        const found = element.closest<HTMLElement>(triggers);
+        if (!found) return null;
+        const box = found.getBoundingClientRect();
+        if (x >= box.left && x < box.right && y >= box.top && y < box.bottom)
+          return found;
+      }
+      return null;
+    };
+
+    const hover = (x: number, y: number, target: Element) => {
+      // Most of the page holds no trigger: only one beneath the pointer, or a tooltip to hide, needs the stack.
+      const near = target.closest(triggers) || tooltip.contains(target);
+      if (!near && !trigger && !pending) return;
+      const element = near ? under(x, y) : null;
+      if (element === tooltip || (element && element === trigger)) {
+        clearTimeout(hideTimer);
+        return;
+      }
+      if (element && element === pending) return;
+      clearTimeout(showTimer);
+      pending = element;
+      if (element) later(element);
+      else if (trigger) {
+        clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(hide, grace);
+      }
+    };
+
+    document.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        const { clientX, clientY } = event;
+        const target = event.target as Element;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => hover(clientX, clientY, target));
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener("pointerleave", hide);
+
+    document.addEventListener("focusin", (event) => {
+      const element = (event.target as Element).closest<HTMLElement>(triggers);
+      if (element?.matches(":focus-visible")) show(element);
+    });
+    document.addEventListener("focusout", (event) => {
+      if (trigger && trigger.contains(event.target as Node)) hide();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && trigger) hide();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!tooltip.contains(event.target as Node)) hide();
+    });
+    addEventListener("scroll", hide, { capture: true, passive: true });
+    addEventListener("resize", hide);
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    /* Safari adds its own tooltip to text cut off with an ellipsis; an empty block after the text turns it off. */
+    [data-tooltip-overflow]::after {
+      content: "";
+      display: block;
+    }
+
+    .tooltip_wrap {
+      position: fixed;
+      inset: auto;
+      z-index: 100;
+      width: max-content;
+      max-width: min(40ch, calc(100vw - var(--site-margin) * 2));
+      margin: 0;
+      padding: var(--space-1) var(--space-2);
+      overflow-wrap: anywhere;
+      color: var(--text);
+      background-color: var(--background-2);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-small);
+      box-shadow: var(--shadow-floating);
+      opacity: 0;
+      translate: 0 0.25rem;
+      transition:
+        opacity var(--open-duration) var(--open-ease),
+        translate var(--open-duration) var(--open-ease);
+
+      &[data-side="below"] {
+        translate: 0 -0.25rem;
+      }
+
+      &.open {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+  }
+</style>

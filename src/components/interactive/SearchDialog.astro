@@ -1,0 +1,656 @@
+---
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+import Icon from "../media/Icon.astro";
+import Modal from "./Modal.astro";
+import Nav from "../global/Nav.astro";
+import ResultList from "../content/ResultList.astro";
+import searchIcon from "../../assets/icons/search.svg";
+import close from "../../assets/icons/close.svg";
+import { uid } from "../../utils/unique-id.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Page that lists every result, which the field's form opens with the words as `q`. Required. */
+  href?: string;
+  /** Words of the trigger and the field, and the box's accessible name. */
+  label?: string;
+  /** What the search keeps to, such as a product's version, as a removable chip in the field. A script changes it with `showScope` from `utils/search-dialog.ts`. */
+  scope?: string;
+  /** Words of a row above the results that takes the words elsewhere, such as `Ask`; the words follow in quotes. Omit to leave the row out. */
+  action?: string;
+  /** Page the action row opens with the words as `q`. Required with `action`. */
+  actionHref?: string;
+  /** Imported SVG before the action row's words. */
+  actionIcon?: SvgComponent;
+  /** Trigger style. `compact` fits a nav bar; `large` leads a page; `icon-only` is a search button for a phone's top bar. */
+  variant?: "compact" | "large" | "icon-only";
+  /** Longest value the field takes. Defaults to none.
+   *
+   * @min 1
+   * @int */
+  maxLength?: number;
+};
+
+const {
+  render = true,
+  href,
+  label = "Search",
+  scope,
+  action,
+  actionHref,
+  actionIcon,
+  variant = "compact",
+  maxLength,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const dialogId = uid("search-dialog");
+const panelId = uid("search-dialog-panel");
+const scopeId = uid("search-dialog-scope");
+const inputId = uid("search-dialog-input");
+---
+
+{
+  render && href && (
+    <div
+      class:list={[
+        "search-dialog_wrap",
+        variant !== "compact" && variant,
+        className,
+      ]}
+      {...rest}
+    >
+      <button
+        class:list={[
+          "search-dialog_trigger",
+          variant === "icon-only" ? "nav_button" : "field-box",
+        ]}
+        type="button"
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Meta+K Control+K"
+        aria-label={variant === "icon-only" ? label : undefined}
+      >
+        <Icon src={searchIcon} variant="small" />
+        <span class="search-dialog_placeholder truncate">{label}</span>
+        <kbd class="search-dialog_key" aria-hidden="true">
+          ⌘K
+        </kbd>
+      </button>
+      <Modal id={dialogId} label={label} variant="top">
+        <div class="search-dialog_box">
+          <form class="search-dialog_form" role="search" action={href}>
+            <label class="search-dialog_field" for={inputId}>
+              <Icon src={searchIcon} variant="small" />
+              <span class="search-dialog_scope" hidden={!scope}>
+                <span class="input-chip text-style-small">
+                  <span
+                    class="search-dialog_scope-name truncate"
+                    id={scopeId}
+                    data-tooltip-overflow
+                  >
+                    {scope}
+                  </span>
+                  <button
+                    class="search-dialog_scope-remove field-icon-button"
+                    type="button"
+                    aria-label={scope ? `Remove scope ${scope}` : undefined}
+                  >
+                    <Icon src={close} variant="small" />
+                  </button>
+                </span>
+              </span>
+              <input
+                id={inputId}
+                class="search-dialog_input field-box-input"
+                type="search"
+                name="q"
+                maxlength={maxLength}
+                placeholder={label}
+                aria-label={label}
+                aria-controls={panelId}
+                aria-describedby={scope ? scopeId : undefined}
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+              <button
+                class="search-dialog_clear field-icon-button"
+                type="button"
+                aria-label="Clear search"
+              >
+                <Icon src={close} variant="small" />
+              </button>
+              <button
+                class="search-dialog_close nav_button text-style-small"
+                type="button"
+                aria-label="Close search"
+                data-modal-close
+              >
+                <span class="search-dialog_close-key">Esc</span>
+                <span class="search-dialog_close-icon nav_bars crossed" />
+              </button>
+            </label>
+          </form>
+          <p class="search-dialog_announce sr-only" role="status" />
+          <div class="search-dialog_panel" id={panelId} hidden>
+            {action && actionHref && (
+              <a
+                class="search-dialog_action"
+                href={actionHref}
+                data-action={action}
+              >
+                {actionIcon && <Icon src={actionIcon} variant="small" />}
+                <span class="search-dialog_action-text" />
+              </a>
+            )}
+            <div class="search-dialog_matches">
+              <p class="search-dialog_status text-style-small" />
+              <ResultList variant="compact" />
+            </div>
+          </div>
+          {/* Outside the scrolling panel, so a result focused with the arrow keys is never under it */}
+          <a class="search-dialog_all text-style-small" href={href} hidden>
+            View all results
+          </a>
+        </div>
+      </Modal>
+    </div>
+  )
+}
+{/* Brings the bar controls' look its phone trigger and close button take */}
+<Nav render={false} siteName="" />
+
+<script>
+  import { isApplePlatform } from "../../utils/clipboard.ts";
+  import { opensInPlace } from "../../utils/events.ts";
+  import { resultItem } from "../../utils/result-list.ts";
+  import {
+    SEARCH_AGAIN_EVENT,
+    SEARCH_EVENT,
+    SCOPE_REMOVE_EVENT,
+    showScope,
+    type SearchAnswer,
+    type SearchRequest,
+  } from "../../utils/search-dialog.ts";
+
+  const wide = matchMedia("(width >= 48rem)");
+  const opens: { trigger: HTMLElement; open: () => void }[] = [];
+
+  /** An address with the words as its `q`, in place of any query it had. */
+  const withQuery = (address: string, query: string) => {
+    const url = new URL(address, location.href);
+    url.search = new URLSearchParams({ q: query }).toString();
+    return url.href;
+  };
+
+  for (const wrap of document.querySelectorAll<HTMLElement>(
+    ".search-dialog_wrap",
+  )) {
+    const trigger = wrap.querySelector<HTMLButtonElement>(
+      ".search-dialog_trigger",
+    );
+    const dialog = wrap.querySelector("dialog");
+    const form = wrap.querySelector<HTMLFormElement>(".search-dialog_form");
+    const input = wrap.querySelector<HTMLInputElement>(".search-dialog_input");
+    const clear = wrap.querySelector<HTMLButtonElement>(".search-dialog_clear");
+    const panel = wrap.querySelector<HTMLElement>(".search-dialog_panel");
+    const status = wrap.querySelector<HTMLElement>(".search-dialog_status");
+    const announce = wrap.querySelector<HTMLElement>(".search-dialog_announce");
+    const list = wrap.querySelector<HTMLUListElement>(".result-list_wrap");
+    const all = wrap.querySelector<HTMLAnchorElement>(".search-dialog_all");
+    const scope = wrap.querySelector<HTMLElement>(".search-dialog_scope");
+    const scopeRemove = wrap.querySelector<HTMLButtonElement>(
+      ".search-dialog_scope-remove",
+    );
+    if (
+      !trigger ||
+      !dialog ||
+      !form ||
+      !input ||
+      !clear ||
+      !panel ||
+      !status ||
+      !announce ||
+      !list ||
+      !all ||
+      !scope ||
+      !scopeRemove
+    )
+      continue;
+    const action = wrap.querySelector<HTMLAnchorElement>(
+      ".search-dialog_action",
+    );
+    const actionText = wrap.querySelector<HTMLElement>(
+      ".search-dialog_action-text",
+    );
+    const actionAddress = action?.getAttribute("href") ?? "";
+    const allAddress = form.getAttribute("action") ?? "";
+
+    const key = wrap.querySelector(".search-dialog_key");
+    if (key) key.textContent = isApplePlatform() ? "⌘K" : "Ctrl K";
+
+    const reveal = (shown: boolean, total = 0) => {
+      panel.hidden = !shown;
+      all.hidden = !shown || total === 0;
+    };
+
+    const links = () =>
+      [
+        action,
+        ...list.querySelectorAll<HTMLAnchorElement>(".result-list_link"),
+        all,
+      ].filter((link): link is HTMLAnchorElement => !!link && !link.hidden);
+
+    /** The search under way, aborted when a newer one begins, so a result that lands late is dropped. */
+    let current: AbortController | undefined;
+
+    const search = (because = "") => {
+      current?.abort();
+      const query = input.value.trim();
+      if (query === "") {
+        current = undefined;
+        list.replaceChildren();
+        status.textContent = "";
+        announce.textContent = because;
+        reveal(false);
+        return;
+      }
+      const mine = (current = new AbortController());
+      if (action && actionText) {
+        actionText.textContent = `${action.dataset.action} “${query}”`;
+        action.href = withQuery(actionAddress, query);
+      }
+      all.href = withQuery(allAddress, query);
+
+      let answered = false;
+      const respond = ({ actionHref, allHref, found }: SearchAnswer) => {
+        if (answered || mine.signal.aborted) return;
+        answered = true;
+        if (action && actionHref) action.href = actionHref;
+        if (allHref) all.href = allHref;
+        found.then(
+          (shown) => {
+            if (!shown || mine.signal.aborted) return;
+            const { results, total, status: text = "" } = shown;
+            list.replaceChildren(...results.map(resultItem));
+            all.textContent =
+              total === 1 ? "View 1 result" : `View all ${total} results`;
+            status.textContent = text;
+            announce.textContent =
+              `${because} ${shown.announce ?? text}`.trim();
+            reveal(true, total);
+            panel.scrollTop = 0;
+          },
+          () => {},
+        );
+      };
+      wrap.dispatchEvent(
+        new CustomEvent<SearchRequest>(SEARCH_EVENT, {
+          detail: { query, signal: mine.signal, respond },
+        }),
+      );
+      // With no search engine to answer, the box still offers its action row.
+      if (!answered) {
+        list.replaceChildren();
+        status.textContent = "";
+        announce.textContent = because;
+        reveal(Boolean(action));
+      }
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      dialog.dispatchEvent(new CustomEvent("modal-open", { bubbles: true }));
+      input.focus();
+      input.select();
+      // Searches again, so results from before what the box keeps to changed are redone.
+      search();
+    };
+    opens.push({ trigger, open });
+
+    trigger.addEventListener("click", open);
+
+    // Each size of the page has its own trigger, so a box opened at one size would stay modal but unseen at the other.
+    wide.addEventListener("change", () => {
+      if (dialog.open && !trigger.checkVisibility({ visibilityProperty: true }))
+        dialog.close();
+    });
+
+    // A link to a heading on this page only scrolls it, so the box closes for every link opened in place.
+    dialog.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest("a");
+      if (link && opensInPlace(event)) dialog.close();
+    });
+
+    input.addEventListener("input", () => search());
+
+    wrap.addEventListener(SEARCH_AGAIN_EVENT, (event) => {
+      if (dialog.open)
+        search((event as CustomEvent<{ because?: string }>).detail?.because);
+    });
+
+    const removeScope = () => {
+      const kept = !wrap.dispatchEvent(
+        new CustomEvent(SCOPE_REMOVE_EVENT, { cancelable: true }),
+      );
+      if (!kept) showScope(wrap);
+    };
+
+    scopeRemove.addEventListener("click", () => {
+      removeScope();
+      input.focus();
+    });
+
+    // Backspace at the start of the field removes the chip before it, as in a field of tags.
+    input.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Backspace" &&
+        !scope.hidden &&
+        input.selectionStart === 0 &&
+        input.selectionEnd === 0
+      ) {
+        event.preventDefault();
+        removeScope();
+      }
+    });
+
+    clear.addEventListener("click", () => {
+      input.value = "";
+      input.focus();
+      search();
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (input.value.trim() !== "") location.assign(all.href);
+    });
+
+    dialog.addEventListener("keydown", (event) => {
+      // Keys that pick an input method's candidate belong to it.
+      if (event.isComposing || event.keyCode === 229) return;
+      // A search field spends the first Escape on clearing itself; the Esc hint promises to close.
+      if (event.key === "Escape") {
+        event.preventDefault();
+        // The nav's menu closes on Escape too; the box keeps it, as its close button does.
+        event.stopPropagation();
+        dialog.close();
+        return;
+      }
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      const items = links();
+      if (items.length === 0 || panel.hidden) return;
+      event.preventDefault();
+      const index = items.indexOf(document.activeElement as HTMLAnchorElement);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      const next = index + step;
+      if (next < 0) input.focus();
+      else items[Math.min(next, items.length - 1)].focus();
+    });
+  }
+
+  // Command or Control and K, the usual keys for a search box.
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key.toLowerCase() !== "k" ||
+      !(event.metaKey || event.ctrlKey) ||
+      event.altKey
+    )
+      return;
+    const target = opens.find(({ trigger }) =>
+      trigger.checkVisibility({ visibilityProperty: true }),
+    );
+    if (!target) return;
+    event.preventDefault();
+    target.open();
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .search-dialog_wrap.large {
+      width: 100%;
+    }
+
+    .search-dialog_trigger {
+      width: 100%;
+      text-align: start;
+      /* The highlighted field at the size of the bar's other controls */
+      .search-dialog_wrap:not(.large, .icon-only) & {
+        gap: 0.5em;
+        min-height: var(--field-height);
+        padding-inline: 0.75em;
+        font-size: inherit;
+        border-radius: var(--radius-small);
+      }
+      /* The bar's icon button, beside the menu button */
+      .search-dialog_wrap.icon-only & {
+        width: var(--touch-size);
+        min-height: var(--nav-height);
+        font-size: 1.375rem;
+        &:focus-visible {
+          outline-offset: var(--focus-offset-inner);
+        }
+        & .search-dialog_placeholder,
+        & .search-dialog_key {
+          display: none;
+        }
+      }
+    }
+
+    .search-dialog_placeholder {
+      flex: 1;
+    }
+
+    .search-dialog_key {
+      display: none;
+      font-family: inherit;
+      font-size: 0.85em;
+      color: var(--text-2);
+    }
+
+    /* The field over the results, which scroll under it */
+    .search-dialog_box {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* On a phone the field fills the screen's top bar: as tall as the nav, with larger text and icons */
+    .search-dialog_field {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75em;
+      min-height: var(--nav-height);
+      padding-inline: var(--site-margin);
+      font-size: var(--text-large);
+      color: var(--text-2);
+      cursor: text;
+      /* Faded whole, as a highlighted field's icon is */
+      & > .icon {
+        color: var(--text);
+        opacity: var(--icon-faded-opacity);
+      }
+      &:focus-within {
+        color: var(--text);
+        & > .icon {
+          opacity: 1;
+        }
+      }
+      /* With the chip's row under it, the field's first row keeps its place in the top bar */
+      &:has(.search-dialog_scope:not([hidden])) {
+        padding-top: calc((var(--nav-height) - 2.75rem) / 2);
+      }
+    }
+
+    /* On a phone the chip has a row of its own under the field, starting where the search icon does */
+    .search-dialog_scope {
+      display: flex;
+      flex-basis: 100%;
+      order: 1;
+      min-width: 0;
+      padding-bottom: var(--space-3);
+    }
+
+    /* Round like the highlighted fields' clear. A phone closes the box instead. */
+    .search-dialog_clear {
+      display: none;
+      border-radius: var(--radius-round);
+    }
+
+    /* On a phone, the bar's cross where the nav's menu button sits; from 48rem, the Esc key it answers to */
+    .search-dialog_close {
+      min-height: var(--touch-size);
+      margin-right: calc((var(--touch-size) - var(--_icon-width)) / -2);
+      padding: 0.25em 0.5em;
+    }
+
+    .search-dialog_close-key {
+      display: none;
+    }
+
+    /* The nav's cross, in the text color: in the button's see-through gray, the strokes would darken where they cross */
+    .search-dialog_close-icon {
+      color: var(--text);
+    }
+
+    /* The line under the field belongs to the results, so a box with none ends cleanly */
+    .search-dialog_panel {
+      flex: 1;
+      min-height: 0;
+      border-top: var(--border-width) solid var(--border);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* The field's gap, so the words line up under the field's own text, or its chip when that sits inside the field */
+    .search-dialog_action {
+      display: flex;
+      align-items: center;
+      gap: 0.75em;
+      margin: var(--space-1);
+      padding: var(--space-3);
+      color: var(--text);
+      font-weight: var(--primary-medium);
+      text-decoration: none;
+      border-radius: var(--radius-small);
+      transition: background-color var(--hover-duration) var(--hover-ease);
+      &:focus-visible {
+        outline-offset: var(--focus-offset-inner);
+        background-color: var(--background-2);
+      }
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--background-2);
+        }
+      }
+    }
+
+    .search-dialog_action-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Under the line that parts it from the action row: the results, or what to say when there are none */
+    .search-dialog_matches {
+      border-top: var(--border-width) solid var(--border);
+      &:not(:has(.result-list_link, .search-dialog_status:not(:empty))) {
+        display: none;
+      }
+      /* With no action row, the panel's own line is the one under the field */
+      .search-dialog_panel > &:first-child {
+        border-top: 0;
+      }
+    }
+
+    .search-dialog_status {
+      padding: var(--space-3) var(--space-4) var(--space-4);
+      color: var(--text-2);
+      &:empty {
+        display: none;
+      }
+    }
+
+    /* On a phone the box ends at the screen's bottom edge, so the link clears the home indicator */
+    .search-dialog_all {
+      display: block;
+      flex: none;
+      padding: var(--space-3);
+      padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+      color: var(--text-2);
+      text-align: center;
+      text-decoration: none;
+      border-top: var(--border-width) solid var(--border);
+      transition: color var(--hover-duration) var(--hover-ease);
+      &:focus-visible {
+        outline-offset: var(--focus-offset-inner);
+        color: var(--text);
+      }
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
+    }
+
+    @media (width >= 48rem) {
+      .search-dialog_key {
+        display: inline;
+      }
+
+      .search-dialog_field {
+        flex-wrap: nowrap;
+        min-height: var(--field-box-height);
+        padding-inline: 1.125em;
+        font-size: var(--text-main);
+        &:has(.search-dialog_scope:not([hidden])) {
+          padding-top: 0;
+        }
+      }
+
+      /* Inside the field before the text, giving way when the words are long */
+      .search-dialog_scope {
+        flex: 0 1 auto;
+        order: 0;
+        max-width: 60%;
+        padding: 0;
+      }
+
+      .search-dialog_field:has(.search-dialog_input:not(:placeholder-shown))
+        .search-dialog_clear {
+        display: grid;
+      }
+
+      /* The Esc hint brightens like the box's other faded words, rather than fading as a bar button does */
+      .search-dialog_close {
+        min-width: 0;
+        min-height: 0;
+        margin-right: 0;
+        color: var(--text-2);
+        transition: color var(--hover-duration) var(--hover-ease);
+        @media (hover: hover) {
+          &.nav_button:hover {
+            color: var(--text);
+            opacity: 1;
+          }
+        }
+      }
+
+      .search-dialog_close-key {
+        display: inline;
+      }
+
+      .search-dialog_close > .search-dialog_close-icon {
+        display: none;
+      }
+
+      .search-dialog_all {
+        padding-bottom: var(--space-3);
+      }
+    }
+  }
+</style>

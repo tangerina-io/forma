@@ -1,0 +1,45 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="media/Spinner">
+  <Example name="media/spinner/inline" heading="Inline">
+    The default <code>inline</code> spinner turns beside text, at the text's size.
+    A busy button draws one before its words, through its
+    <code>spinner</code> property.
+  </Example>
+  <Example name="media/spinner/region" heading="Region">
+    <code>variant="region"</code> holds the place of a part that is still loading,
+    such as the payment provider's card fields, and turns in its middle.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Accessibility and behavior</h2>
+    <ul>
+      <li>
+        With <code>label</code> the spinner is a status read out by screen readers,
+        such as "Loading card fields". Without one it is hidden from them, for where
+        the text beside it already says what is happening, as a busy button's own
+        words do.
+      </li>
+      <li>
+        A spinner the page shows and hides later is not read out as it appears:
+        give it no label, and say what loads in a status region that stays on
+        the page.
+      </li>
+      <li>
+        When the reader asks for reduced motion the spinner still turns, slower,
+        so it reads as waiting rather than as an icon.
+      </li>
+    </ul>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        One spinner per wait, where the result will appear; never a spinner over
+        the whole page.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

@@ -1,0 +1,357 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import paperclip from "../../assets/icons/paperclip.svg";
+import arrow from "../../assets/icons/arrow-full.svg";
+import stop from "../../assets/icons/stop.svg";
+import { uid } from "../../utils/unique-id.ts";
+
+interface Props extends Omit<
+  HTMLAttributes<"textarea">,
+  "rows" | "maxlength" | "placeholder"
+> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Placeholder and accessible label of the text. */
+  label?: string;
+  /** Submitted name. */
+  name?: string;
+  /**
+   * The most characters the text takes; omit for no limit.
+   * @min 1
+   * @int
+   */
+  maxLength?: number;
+  /**
+   * Shows a button that adds files and takes files dropped on the field. The files go out in a `COMPOSER_FILES_EVENT`
+   * (`utils/chat-composer.ts`); the site's script keeps them and shows them as `fileChip`s.
+   */
+  attach?: boolean;
+  /** Accessible label of the attach button. */
+  attachLabel?: string;
+  /** Accessible label of the list of files. */
+  filesLabel?: string;
+  /** Accessible label of the send button. */
+  sendLabel?: string;
+  /** Accessible label of the send button while an answer comes (`markAnswering`), when it stops it. */
+  stopLabel?: string;
+}
+
+const {
+  render = true,
+  label = "Ask a question",
+  name = "message",
+  maxLength,
+  attach = false,
+  attachLabel = "Add attachments",
+  filesLabel = "Attachments",
+  sendLabel = "Send",
+  stopLabel = "Stop",
+  id,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const inputId = id ?? uid("chat-composer-input");
+---
+
+{
+  render && (
+    <label
+      class:list={["chat-composer_wrap field-box", className]}
+      for={inputId}
+    >
+      {attach && (
+        <ul class="chat-composer_files" aria-label={filesLabel} hidden />
+      )}
+      {attach && (
+        <button
+          class="chat-composer_attach"
+          type="button"
+          aria-label={attachLabel}
+        >
+          <Icon src={paperclip} variant="small" />
+        </button>
+      )}
+      {/* Named by `for`, else the label would click the attach button, its first control */}
+      <textarea
+        id={inputId}
+        class="chat-composer_input field-box-input"
+        name={name}
+        rows="1"
+        maxlength={maxLength}
+        placeholder={label}
+        aria-label={label}
+        autocomplete="off"
+        {...rest}
+      />
+      {/* Off until the site's script finds something to send, since only it knows what counts, such as files */}
+      <button
+        class="chat-composer_send"
+        type="submit"
+        aria-label={sendLabel}
+        data-send-label={sendLabel}
+        data-stop-label={stopLabel}
+        disabled
+      >
+        <span class="chat-composer_arrow">
+          <Icon src={arrow} variant="small" bleed />
+        </span>
+        <Icon src={stop} variant="small" class="chat-composer_stop" />
+      </button>
+      {attach && (
+        <input class="chat-composer_picker" type="file" multiple hidden />
+      )}
+    </label>
+  )
+}
+
+<script>
+  import { carriesFiles, guardPageDrops } from "../../utils/files.ts";
+  import {
+    COMPOSER_FILES_EVENT,
+    fitComposer,
+    type ComposerFiles,
+  } from "../../utils/chat-composer.ts";
+
+  for (const composer of document.querySelectorAll<HTMLElement>(
+    ".chat-composer_wrap",
+  )) {
+    const input = composer.querySelector<HTMLTextAreaElement>(
+      ".chat-composer_input",
+    )!;
+    const attach = composer.querySelector<HTMLButtonElement>(
+      ".chat-composer_attach",
+    );
+    const picker = composer.querySelector<HTMLInputElement>(
+      ".chat-composer_picker",
+    );
+
+    input.addEventListener("input", () => fitComposer(composer));
+    // A narrower field wraps the same words onto more lines.
+    addEventListener("resize", () => fitComposer(composer), { passive: true });
+
+    // Enter sends and Shift+Enter starts a new line, as in a chat. On a touch screen Enter starts a new line and the
+    // send button sends, since its keyboard has no Shift+Enter. Enter that ends a word being composed (Japanese, for
+    // example) only ends the word.
+    input.addEventListener("keydown", (event) => {
+      if (
+        event.key !== "Enter" ||
+        event.shiftKey ||
+        // Safari ends the composition before this keydown, which then reports only its key code.
+        event.isComposing ||
+        event.keyCode === 229 ||
+        matchMedia("(pointer: coarse)").matches
+      )
+        return;
+      event.preventDefault();
+      // Enter never stops an answer; only the stop button does.
+      if (!composer.hasAttribute("data-answering")) input.form?.requestSubmit();
+    });
+
+    if (!attach || !picker) continue;
+
+    const give = (files: File[], folders: string[] = []) =>
+      composer.dispatchEvent(
+        new CustomEvent<ComposerFiles>(COMPOSER_FILES_EVENT, {
+          detail: { files, folders },
+        }),
+      );
+
+    attach.addEventListener("click", () => picker.click());
+
+    picker.addEventListener("change", () => {
+      // Copied first: clearing the input below empties its list.
+      if (picker.files) give([...picker.files]);
+      // Cleared, so choosing the same file again still counts as a change.
+      picker.value = "";
+    });
+
+    /** How many of the field and its children a file drag is over; entering a child leaves its parent first. */
+    let dragDepth = 0;
+
+    // A file seen beside the field also ends the field's mark, in case a leave never reached it: a chip replaced under
+    // the pointer during the drag takes its leave with it.
+    const endDrag = () => {
+      dragDepth = 0;
+      composer.removeAttribute("data-dragging");
+    };
+    // A file let go beside the field would make the browser open it in place of the page, losing what was written.
+    guardPageDrops(endDrag);
+
+    // Files dragged onto the field are given like chosen ones; only the last leave ends the drag.
+    composer.addEventListener("dragenter", (event) => {
+      if (!carriesFiles(event)) return;
+      event.preventDefault();
+      dragDepth += 1;
+      composer.toggleAttribute("data-dragging", true);
+    });
+    composer.addEventListener("dragover", (event) => {
+      if (!carriesFiles(event) || !event.dataTransfer) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+    });
+    composer.addEventListener("dragleave", () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) composer.removeAttribute("data-dragging");
+    });
+    composer.addEventListener("drop", (event) => {
+      if (!carriesFiles(event)) return;
+      event.preventDefault();
+      endDrag();
+      // A dropped folder has no bytes to send, so it is named apart. Its kind is known only while this handler runs.
+      const dropped: File[] = [];
+      const folders: string[] = [];
+      for (const item of event.dataTransfer?.items ?? []) {
+        const droppedFile = item.kind === "file" ? item.getAsFile() : null;
+        if (!droppedFile) continue;
+        if (item.webkitGetAsEntry()?.isDirectory)
+          folders.push(droppedFile.name);
+        else dropped.push(droppedFile);
+      }
+      give(dropped, folders);
+      input.focus();
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    /* One line sits between attach and send; past one line the text takes the whole width, the buttons a row under it
+       */
+    .chat-composer_wrap {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "attach input send";
+      align-items: end;
+      column-gap: 0.75em;
+      border-radius: var(--radius-single-line);
+      > .chat-composer_attach,
+      > .chat-composer_send {
+        margin-bottom: calc((var(--field-box-height) - 2.25rem) / 2);
+      }
+      > .chat-composer_attach {
+        grid-area: attach;
+      }
+      > .chat-composer_input {
+        grid-area: input;
+      }
+      > .chat-composer_send {
+        grid-area: send;
+      }
+      > .chat-composer_files {
+        grid-area: files;
+      }
+      &[data-lines] {
+        grid-template-areas:
+          "input input input"
+          "attach . send";
+      }
+      /* Files dragged over the field mark it as the place to let them go, as a hover and a focus do */
+      &[data-dragging] {
+        background-color: var(--background-hover);
+        outline: var(--focus-width) solid var(--text);
+        outline-offset: var(--focus-offset-inner);
+      }
+      /* Files take a row of their own at the top of the field */
+      &:has(.chat-composer_files:not([hidden])) {
+        grid-template-areas:
+          "files files files"
+          "attach input send";
+        &[data-lines] {
+          grid-template-areas:
+            "files files files"
+            "input input input"
+            "attach . send";
+        }
+      }
+    }
+
+    /* Attach and send share one round box; attach's round shape shows only on hover, the hover shade over the field's
+       own */
+    .chat-composer_attach,
+    .chat-composer_send {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: var(--radius-round);
+    }
+    /* In the text color, not the field's see-through gray, and faded whole */
+    .chat-composer_attach {
+      margin-left: -0.5em;
+      color: var(--text);
+      transition: background-color var(--hover-duration) var(--hover-ease);
+      & > .icon {
+        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+        transition: opacity var(--hover-duration) var(--hover-ease);
+      }
+      @media (hover: hover) {
+        &:hover {
+          --_icon-opacity: 1;
+          background-color: var(--background-hover);
+        }
+      }
+    }
+
+    /* Five lines, then the field scrolls */
+    .chat-composer_input {
+      --_padding: calc((var(--field-box-height) - 1lh) / 2);
+      width: auto;
+      max-height: calc(5lh + var(--_padding) * 2);
+      padding-block: var(--_padding);
+      line-height: 1.5;
+      resize: none;
+      overflow-y: auto;
+      /* The buttons' row under it keeps the space below */
+      .chat-composer_wrap[data-lines] & {
+        max-height: calc(5lh + var(--_padding));
+        padding-bottom: 0;
+      }
+    }
+
+    /* The arrow icon points right; send points up */
+    .chat-composer_arrow {
+      display: grid;
+      rotate: -90deg;
+    }
+
+    .chat-composer_send {
+      margin-right: -0.5em;
+      color: var(--button-text);
+      background-color: var(--button-background);
+      transition:
+        opacity var(--hover-duration) var(--hover-ease),
+        color var(--hover-duration) var(--hover-ease),
+        background-color var(--hover-duration) var(--hover-ease);
+      &:disabled {
+        cursor: not-allowed;
+        opacity: var(--disabled-opacity);
+      }
+      /* The main button's colors, so it hovers the way they do */
+      @media (hover: hover) {
+        &:hover:not(:disabled) {
+          color: var(--button-text-hover);
+          background-color: var(--button-background-hover);
+        }
+      }
+    }
+
+    /* While an answer comes, send shows a square and stops it */
+    .chat-composer_stop,
+    .chat-composer_wrap[data-answering] .chat-composer_arrow {
+      display: none;
+    }
+    .chat-composer_wrap[data-answering] .chat-composer_stop {
+      display: block;
+    }
+
+    .chat-composer_files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      min-width: 0;
+      padding-top: var(--space-3);
+    }
+  }
+</style>

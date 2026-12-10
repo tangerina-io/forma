@@ -1,0 +1,14 @@
+---
+import Accordion from "../../../../components/interactive/Accordion.astro";
+import AccordionItem from "../../../../components/interactive/AccordionItem.astro";
+import Paragraph from "../../../../components/typography/Paragraph.astro";
+---
+
+<Accordion single={false}>
+  <AccordionItem heading="Before you start" open>
+    <Paragraph>Install the plugin and sign in first.</Paragraph>
+  </AccordionItem>
+  <AccordionItem heading="System requirements">
+    <Paragraph>A 64-bit computer with 8 GB of memory or more.</Paragraph>
+  </AccordionItem>
+</Accordion>

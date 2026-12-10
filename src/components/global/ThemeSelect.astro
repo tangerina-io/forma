@@ -1,0 +1,117 @@
+---
+import Icon from "../media/Icon.astro";
+import computer from "../../assets/icons/computer.svg";
+import sun from "../../assets/icons/sun.svg";
+import moon from "../../assets/icons/moon.svg";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+
+const options = [
+  { value: "system", label: "System", icon: computer },
+  { value: "light", label: "Light", icon: sun },
+  { value: "dark", label: "Dark", icon: moon },
+];
+---
+
+{
+  render && (
+    <fieldset class="theme-select_wrap">
+      <legend class="sr-only">Theme</legend>
+      {options.map(({ value, label, icon }) => (
+        <label class="theme-select_option">
+          <input
+            class="theme-select_input sr-only"
+            type="radio"
+            name="theme"
+            value={value}
+            checked={value === "system"}
+          />
+          <Icon src={icon} variant="small" />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
+<script>
+  import { THEME_COOKIE, THEME_COOKIE_DOMAIN } from "../../consts.ts";
+
+  const root = document.documentElement;
+  const stored =
+    new RegExp(`(?:^|; )${THEME_COOKIE}=(light|dark)(?:;|$)`).exec(
+      document.cookie,
+    )?.[1] ?? "system";
+  const { hostname } = location;
+  const shared =
+    hostname === THEME_COOKIE_DOMAIN ||
+    hostname.endsWith(`.${THEME_COOKIE_DOMAIN}`);
+  const scope = `; path=/${shared ? `; domain=${THEME_COOKIE_DOMAIN}` : ""}; SameSite=Lax`;
+
+  for (const input of document.querySelectorAll<HTMLInputElement>(
+    ".theme-select_input",
+  )) {
+    input.checked = input.value === stored;
+    input.addEventListener("change", () => {
+      root.classList.remove("theme-light", "theme-dark");
+      if (input.value === "system") {
+        document.cookie = `${THEME_COOKIE}=${scope}; max-age=0`;
+        return;
+      }
+      root.classList.add(`theme-${input.value}`);
+      document.cookie = `${THEME_COOKIE}=${input.value}${scope}; max-age=31536000`;
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .theme-select_wrap {
+      display: inline-flex;
+      gap: 0.125rem;
+      padding: 0.125rem;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-round);
+      font-size: var(--text-small);
+    }
+
+    .theme-select_option {
+      display: flex;
+      align-items: center;
+      gap: 0.375em;
+      padding: 0.375em 0.75em;
+      color: var(--text-2);
+      border-radius: var(--radius-round);
+      cursor: pointer;
+      transition:
+        color var(--hover-duration) var(--hover-ease),
+        background-color var(--hover-duration) var(--hover-ease);
+      /* In the text color, not the words' see-through gray, and faded whole */
+      & > .icon {
+        color: var(--text);
+        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+        transition: opacity var(--hover-duration) var(--hover-ease);
+      }
+      &:has(:checked) {
+        --_icon-opacity: 1;
+        color: var(--text);
+        background-color: color-mix(in lab, var(--background) 90%, var(--text));
+      }
+      &:has(:focus-visible) {
+        outline: var(--focus-width) solid var(--text);
+        outline-offset: var(--focus-offset);
+      }
+      @media (hover: hover) {
+        &:hover {
+          --_icon-opacity: 1;
+          color: var(--text);
+        }
+      }
+    }
+  }
+</style>

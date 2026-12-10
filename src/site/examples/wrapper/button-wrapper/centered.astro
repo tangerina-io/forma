@@ -1,0 +1,16 @@
+---
+import ButtonWrapper from "../../../../components/wrapper/ButtonWrapper.astro";
+import ContentWrapper from "../../../../components/wrapper/ContentWrapper.astro";
+import Heading from "../../../../components/typography/Heading.astro";
+import Button from "../../../../components/interactive/Button.astro";
+---
+
+<ContentWrapper centered>
+  <Heading variant="h4" anchor={false}>Ready to break things?</Heading>
+  <ButtonWrapper marginTop="4">
+    <Button element="link" href="/get-started">Get started</Button>
+    <Button element="link" href="/components" emphasis="secondary">
+      View components
+    </Button>
+  </ButtonWrapper>
+</ContentWrapper>

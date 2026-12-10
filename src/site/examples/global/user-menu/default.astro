@@ -1,0 +1,18 @@
+---
+import UserMenu from "../../../../components/global/UserMenu.astro";
+import ButtonWrapper from "../../../../components/wrapper/ButtonWrapper.astro";
+import user from "../../../../assets/icons/user.svg";
+import squareKey from "../../../../assets/icons/square-key.svg";
+---
+
+<ButtonWrapper marginTop="0" class="justify-content-end">
+  <UserMenu
+    name="Ada Lovelace"
+    email="ada@example.com"
+    links={[
+      { label: "Manage account", href: "/get-started", icon: user },
+      { label: "Licenses", href: "/components", icon: squareKey },
+    ]}
+    signOutHref="/get-started"
+  />
+</ButtonWrapper>

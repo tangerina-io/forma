@@ -1,0 +1,43 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="interactive/AccordionItem">
+  <Example name="interactive/accordion-item/levels" heading="Heading level">
+    <code>headingTag</code> sets the heading's level, <code>h3</code> by default.
+    An <code>h2</code> item is a section of its page, so it takes the size of the
+    section headings beside it.
+  </Example>
+  <Example name="interactive/accordion-item/open" heading="Open on load">
+    With <code>open</code> the item is open when the page loads. In an
+    <code>Accordion</code> that keeps one item open, use the set's
+    <code>openFirst</code> instead.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Place items inside an <code>Accordion</code>, even a single one: the set
+        gives them their width and their one-at-a-time rule.
+      </li>
+      <li>
+        An item needs both a <code>heading</code> and content; without either, it
+        draws nothing.
+      </li>
+    </ul>
+    <h2>Accessibility</h2>
+    <ul>
+      <li>
+        The heading is a real heading inside the toggle, at the level
+        <code>headingTag</code> sets, so the page's outline stays whole.
+      </li>
+      <li>
+        The arrow beside the heading is a picture only: the toggle itself tells
+        a screen reader whether the item is open.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

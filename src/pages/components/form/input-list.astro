@@ -1,0 +1,56 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="form/InputList">
+  <Example name="form/input-list/urls" heading="Addresses">
+    Each value has its own field. <code>item</code> words the Add and Delete buttons
+    and each field's accessible label; <code>maxFields</code> sets the most fields.
+  </Example>
+  <Example name="form/input-list/required" heading="At least one">
+    A <code>required</code> list asks for one value and marks its label. It starts
+    with one empty field when it has no <code>values</code>.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Use an input list for a few values of one kind, such as redirect URIs or
+        billing emails, that a server takes as a list.
+      </li>
+      <li>
+        Do not use it for free text a person would write on lines; that is a
+        <code>Textarea</code>.
+      </li>
+      <li>
+        Keep <code>maxFields</code> to what the server takes, and say it in
+        <code>help</code>.
+      </li>
+    </ul>
+    <h2>Behavior and accessibility</h2>
+    <ul>
+      <li>
+        The fields share one <code>name</code>, so the form sends one value per
+        field. The list is a group named by its label, and each field reads as
+        "Redirect URI 1", "Redirect URI 2"…
+      </li>
+      <li>
+        Add turns off at the most fields, and the last field's Delete at one.
+        The focus always lands on a field: the new one, or the one that took a
+        removed field's place.
+      </li>
+      <li>
+        The buttons start hidden and show once the script runs. With
+        <code>required</code>, only a lone field is required, so a person can
+        clear the first field to keep the second.
+      </li>
+      <li>
+        <code>aria-invalid</code> marks only the fields that were sent, never a new
+        one.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

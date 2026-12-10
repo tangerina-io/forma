@@ -1,0 +1,403 @@
+---
+import Logo from "./Logo.astro";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The site's name, read out for the logo link. */
+  siteName: string;
+  /** Word after the logo's name that names the site, such as `Help`. On a phone the name hides and the mark and word stay. */
+  suffix?: string;
+  /**
+   * Wraps the logo link in a box that sets the bar's height, so the link and its focus ring stay only as tall as the
+   * logo.
+   */
+  compactLogoLink?: boolean;
+  /** Fix the nav over the page. */
+  overlap?: boolean;
+  /** Theme for the bar at the top of the page, before it takes its background. */
+  topTheme?: "light" | "dark";
+}
+
+const {
+  render = true,
+  siteName,
+  suffix,
+  compactLogoLink = false,
+  overlap = false,
+  topTheme,
+} = Astro.props;
+
+// Slot `bar`: controls that stay in the bar beside the logo on every screen, such as an account menu or a search
+// button. A panel there that hangs from the bar on a phone, as the menu does, carries `data-nav-sheet` and the class
+// `open` while open, so the bar takes its background. Default slot: the menu's items, each an `<li>` (NavLink renders
+// its own). Slot `actions`: the buttons that close the menu, such as signing in, in a row under the items on a phone
+// and at the bar's end from 48rem. A bar without items or actions has no menu button. All render in place, so their
+// components take ids and write scripts in page order.
+const hasActions = Astro.slots.has("actions");
+const hasItems = Astro.slots.has("default") || hasActions;
+---
+
+{
+  render && (
+    <header
+      class:list={[
+        "nav_wrap",
+        overlap && "overlap",
+        topTheme && `theme-${topTheme}`,
+      ]}
+      data-top-theme={topTheme}
+    >
+      <div class="nav_inner">
+        <div class:list={["nav_brand", compactLogoLink && "compact"]}>
+          <Logo
+            href="/"
+            label={siteName}
+            suffix={suffix}
+            variant={suffix ? "collapse" : "full"}
+          />
+        </div>
+        <slot name="bar" />
+        {hasItems && (
+          <button
+            class="nav_toggle nav_button"
+            type="button"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="nav-menu"
+          >
+            <span class="nav_bars" />
+          </button>
+        )}
+        {hasItems && (
+          <nav class="nav_menu" id="nav-menu" aria-label="Main">
+            <div class="nav_menu_inner">
+              <ul class="nav_links">
+                <slot />
+                {hasActions && (
+                  <li class="nav_actions">
+                    <slot name="actions" />
+                  </li>
+                )}
+              </ul>
+            </div>
+          </nav>
+        )}
+      </div>
+    </header>
+  )
+}
+
+<script>
+  const nav = document.querySelector<HTMLElement>(".nav_wrap");
+  const toggle = nav?.querySelector<HTMLButtonElement>(".nav_toggle");
+
+  if (nav && toggle) {
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    nav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!nav.classList.contains("open") || !(target instanceof Node)) return;
+      if (!nav.contains(target)) setOpen(false);
+    });
+
+    window
+      .matchMedia("(width >= 48rem)")
+      .addEventListener("change", (event) => {
+        if (event.matches) setOpen(false);
+      });
+  }
+
+  if (nav) {
+    // The bar takes its background once the page leaves the top. A marker at
+    // the top tells when, not scrollY in scroll events: on a phone a scroll
+    // back to the top can stop a pixel short of it, or end its bounce with no
+    // scroll event, and the bar kept its border.
+    const marker = document.createElement("div");
+    marker.setAttribute("aria-hidden", "true");
+    marker.style.cssText =
+      "position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none;";
+    document.body.prepend(marker);
+    new IntersectionObserver(([entry]) => {
+      nav.classList.toggle("scrolled", !entry.isIntersecting);
+    }).observe(marker);
+
+    // The bar keeps the top's theme while the top is under it: a page whose
+    // top is a tall hero marks it, so the bar stays dark, now with its
+    // background, until the hero passes under it.
+    const topTheme = nav.dataset.topTheme;
+    if (topTheme) {
+      const top = document.querySelector<HTMLElement>("[data-nav-top]");
+      new IntersectionObserver(([entry]) => {
+        nav.classList.toggle(`theme-${topTheme}`, entry.isIntersecting);
+      }).observe(top ?? marker);
+    }
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .nav_wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      padding-inline: var(--site-margin);
+      background-color: var(--background);
+      color: var(--text);
+      border-bottom: var(--border-width) solid var(--border);
+      transition:
+        background-color var(--hover-duration) var(--hover-ease),
+        border-color var(--hover-duration) var(--hover-ease);
+
+      &.overlap {
+        position: fixed;
+        inset-inline: 0;
+      }
+
+      &:not(.scrolled, .open) {
+        background-color: transparent;
+        border-bottom-color: transparent;
+        /* From 48rem up a `data-nav-sheet` panel floats on its own, so the bar stays as it is. */
+        @media (width < 48rem) {
+          &:has([data-nav-sheet].open) {
+            background-color: var(--background);
+            border-bottom-color: var(--border);
+          }
+        }
+      }
+    }
+
+    .nav_inner {
+      width: 100%;
+      max-width: var(--max-width-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 var(--space-6);
+      /* The mark and the suffix stay on a phone, so the bar gives each part a little less room. */
+      @media (width < 48rem) {
+        &:has(.logo_suffix) {
+          gap: 0 var(--space-2);
+        }
+      }
+    }
+
+    /* Bar height. A link as tall as the bar is easier to hit; `compact` keeps the link and its focus ring only as
+       tall as the logo. */
+    .nav_brand,
+    .nav_toggle {
+      min-height: var(--nav-height);
+    }
+
+    .nav_brand {
+      display: flex;
+      &.compact {
+        align-items: center;
+        min-width: 0;
+      }
+    }
+
+    /* A control in the bar drawn as an icon alone, such as the menu button. Other parts' bar controls take it too. */
+    .nav_button {
+      --_icon-width: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--touch-size);
+      color: inherit;
+      border-radius: var(--radius-small);
+      transition: opacity var(--hover-duration) var(--hover-ease);
+      @media (hover: hover) {
+        &:hover {
+          opacity: 0.6;
+        }
+      }
+    }
+
+    /* The last control in the bar, so its icon, not its touch box, lines up with the page's edge */
+    .nav_toggle {
+      margin-right: calc((var(--touch-size) - var(--_icon-width)) / -2);
+    }
+
+    /* The menu button's two bars. They cross while their button is expanded, or always with `crossed`, as a close
+       button's icon. */
+    .nav_bars {
+      --_bar-gap: 0.5rem;
+      position: relative;
+      display: block;
+      width: var(--_icon-width, 1.5rem);
+      height: calc(var(--_bar-gap) + var(--border-width));
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        height: var(--border-width);
+        background-color: currentcolor;
+        transition: transform var(--open-duration) var(--open-ease);
+      }
+      &::before {
+        top: 0;
+      }
+      &::after {
+        top: var(--_bar-gap);
+      }
+      [aria-expanded="true"] > &,
+      &.crossed {
+        &::before {
+          transform: translateY(calc(var(--_bar-gap) / 2)) rotate(45deg);
+        }
+        &::after {
+          transform: translateY(calc(var(--_bar-gap) / -2)) rotate(-45deg);
+        }
+      }
+    }
+
+    .nav_menu {
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      max-height: calc(100svh - var(--nav-height));
+      overflow-x: clip;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background-color: var(--background);
+      border-bottom: var(--border-width) solid var(--border);
+      transition:
+        grid-template-rows var(--open-duration) var(--open-ease),
+        visibility var(--open-duration) var(--open-ease);
+    }
+
+    .nav_menu_inner {
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity var(--open-duration) var(--open-ease);
+    }
+
+    .nav_wrap.open .nav_menu {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+
+    .nav_wrap.open .nav_menu_inner {
+      opacity: 1;
+      overflow-y: auto;
+    }
+
+    .nav_links {
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-2) var(--site-margin) var(--space-4);
+      font-size: var(--text-main);
+      font-weight: var(--primary-medium);
+      & > li + li:not(.nav_actions) {
+        border-top: var(--border-width) solid var(--border);
+      }
+    }
+
+    /* Grows into the room the links leave, so from 48rem its buttons sit at the bar's end. */
+    .nav_actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+      @media (width >= 48rem) {
+        flex: 1 1 auto;
+        justify-content: flex-end;
+        padding-top: 0;
+      }
+    }
+
+    .nav_link {
+      display: block;
+      padding-block: var(--space-3);
+      color: color-mix(in lab, currentcolor 60%, transparent);
+      text-decoration: none;
+      transition: color var(--hover-duration) var(--hover-ease);
+      /* Another site's arrow, in the text color rather than the words' see-through gray, faded whole */
+      & > .icon {
+        color: var(--text);
+        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+        transition: opacity var(--hover-duration) var(--hover-ease);
+      }
+      &[aria-current="page"] {
+        --_icon-opacity: 1;
+        color: var(--text);
+      }
+      @media (hover: hover) {
+        &:hover {
+          --_icon-opacity: 1;
+          color: var(--text);
+        }
+      }
+    }
+
+    @media (width >= 48rem) {
+      .nav_toggle {
+        display: none;
+      }
+
+      .nav_menu {
+        position: static;
+        flex: 1;
+        display: block;
+        visibility: visible;
+        max-height: none;
+        overflow: visible;
+        background-color: transparent;
+        border-bottom: 0;
+      }
+
+      .nav_menu_inner {
+        overflow: visible;
+        opacity: 1;
+      }
+
+      .nav_links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 0;
+        gap: var(--space-4);
+        font-size: var(--text-small);
+        & > li + li:not(.nav_actions) {
+          border-top: 0;
+        }
+      }
+
+      .nav_link {
+        padding-block: 0;
+      }
+
+      /* The logo's name is bigger than the link names beside it, so they share its baseline, not only its middle. */
+      .nav_link,
+      .nav_links .dropdown_toggle {
+        position: relative;
+        top: 0.1em;
+      }
+    }
+  }
+</style>

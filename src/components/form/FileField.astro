@@ -1,0 +1,313 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import close from "../../assets/icons/close.svg";
+import paperclip from "../../assets/icons/paperclip.svg";
+import file from "../../assets/icons/file.svg";
+
+interface Props extends Omit<
+  HTMLAttributes<"input">,
+  "type" | "multiple" | "value"
+> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Field label. */
+  label?: string;
+  /** Submitted name. */
+  name?: string;
+  /** Hint shown under the field. */
+  help?: string;
+  /** The `name` of another field of the same form whose pasted pictures, such as a screenshot, become attachments. */
+  pasteFrom?: string;
+  /**
+   * The most files the field takes; omit for no limit.
+   * @min 1
+   * @int
+   */
+  maximumFiles?: number;
+  /**
+   * The most bytes all files may hold together; omit for no limit.
+   * @min 1
+   * @int
+   */
+  maximumBytes?: number;
+  /**
+   * Name of the rules a site's script binds the field with (`bindFileField` in `utils/file-field.ts`), such as which
+   * files its server refuses; the field's own script then leaves it to that script. Omit to take any file.
+   */
+  rules?: string;
+}
+
+const {
+  render = true,
+  label = "Attachments",
+  name = "attachments",
+  help,
+  pasteFrom,
+  maximumFiles,
+  maximumBytes,
+  rules,
+  id,
+  class: className,
+  "aria-describedby": describedBy,
+  ...rest
+} = Astro.props;
+
+const inputId = id ?? name;
+const labelId = `${inputId}-label`;
+const addId = `${inputId}-add`;
+const totalId = `${inputId}-total`;
+const helpId = help ? `${inputId}-help` : undefined;
+const described =
+  [describedBy, totalId, helpId].filter(Boolean).join(" ") || undefined;
+---
+
+{
+  render && label && (
+    <div
+      class:list={["field", "file-field_wrap", className]}
+      data-paste-from={pasteFrom}
+      data-maximum-files={maximumFiles}
+      data-maximum-bytes={maximumBytes}
+      data-file-rules={rules}
+    >
+      <label class="field-label text-style-main" id={labelId} for={inputId}>
+        <span>{label}</span>
+      </label>
+      {/* Out of sight but still focusable, so the keyboard reaches the chooser through it and the box shows its focus */}
+      <input
+        class="file-field_input sr-only"
+        id={inputId}
+        name={name}
+        type="file"
+        multiple
+        aria-labelledby={`${labelId} ${addId}`}
+        aria-describedby={described}
+        {...rest}
+      />
+      <label class="file-field_box" for={inputId}>
+        <span class="file-field_content text-style-main">
+          <span class="file-field_icon">
+            <Icon src={paperclip} variant="small" />
+          </span>
+          <span class="file-field_text" aria-hidden="true">
+            <span class="file-field_add" id={addId}>
+              Add attachments
+            </span>
+            <span class="file-field_cue"> or drop files here</span>
+            <span class="file-field_drop">Drop to attach</span>
+          </span>
+        </span>
+      </label>
+      <ul class="file-field_list" role="list" hidden />
+      <p
+        class="file-field_total text-style-small color-faded"
+        id={totalId}
+        tabindex="-1"
+        hidden
+      />
+      {help && (
+        <span class="file-field_help text-style-small color-faded" id={helpId}>
+          {help}
+        </span>
+      )}
+      <p class="sr-only" aria-live="polite" data-file-field-announce />
+      <template class="file-field_template">
+        <li class="file-field_row">
+          <span class="file-field_file text-style-main">
+            <span class="file-field_file-icon">
+              <Icon src={file} variant="small" />
+            </span>
+            <span class="file-field_name truncate" data-tooltip-overflow />
+          </span>
+          <span class="file-field_size text-style-small" />
+          <span class="file-field_reason text-style-small" />
+          <button class="file-field_remove field-icon-button" type="button">
+            <Icon src={close} variant="small" />
+          </button>
+        </li>
+      </template>
+    </div>
+  )
+}
+
+<script>
+  import { bindFileField } from "../../utils/file-field.ts";
+
+  for (const wrap of document.querySelectorAll<HTMLElement>(
+    ".file-field_wrap:not([data-file-rules])",
+  )) {
+    bindFileField(wrap);
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .file-field_wrap {
+      position: relative;
+    }
+
+    /* A drop area: padded like a text field at its sides but taller, with its words in the middle both ways, as one
+       group, at every width. */
+    .file-field_box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.5em 1em;
+      background-color: var(--background-2);
+      border: var(--border-width) solid var(--field-border);
+      border-radius: var(--radius-small);
+      cursor: pointer;
+      transition:
+        background-color var(--hover-duration) var(--hover-ease),
+        border-color var(--hover-duration) var(--hover-ease);
+      /* The whole box is the chooser's label, so it answers a hover as a field does. */
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--background-3);
+        }
+      }
+      /* A problem the server found with the files sent marks the box. */
+      .file-field_input[aria-invalid="true"] + & {
+        border-color: var(--error-text);
+      }
+      .file-field_wrap.is-dragging & {
+        background-color: var(--background-3);
+        border-color: var(--text);
+      }
+    }
+
+    /* The icon runs inline at the start of the text, so a wrapped line centers with the icon on its first line. Like
+       a field's text, the words are not trimmed, so the icon, one line tall, sits level with them. */
+    .file-field_content {
+      display: block;
+      text-box: normal;
+    }
+
+    .file-field_icon {
+      display: inline-flex;
+      opacity: var(--icon-faded-opacity);
+      align-items: center;
+      height: 1lh;
+      margin-inline-end: 0.5em;
+      vertical-align: top;
+    }
+
+    /* The box is the chooser's whole label, so the keyboard's focus on the hidden input shows on the box. */
+    .file-field_input:focus-visible + .file-field_box {
+      outline: var(--focus-width) solid var(--text);
+      outline-offset: var(--focus-offset);
+    }
+
+    /* The box's words and its icon are muted, as a field's placeholder is, until files are added. */
+    .file-field_add {
+      color: var(--text-2);
+      .file-field_wrap.is-dragging & {
+        display: none;
+      }
+    }
+
+    /* Only a computer drags files in; a phone shows "Add attachments" alone. */
+    .file-field_cue {
+      display: none;
+      color: var(--text-2);
+      @media (pointer: fine) {
+        display: inline;
+      }
+      .file-field_wrap.is-dragging & {
+        display: none;
+      }
+    }
+
+    .file-field_drop {
+      display: none;
+      color: var(--text-2);
+      .file-field_wrap.is-dragging & {
+        display: inline;
+      }
+    }
+
+    .file-field_list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .file-field_row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      padding-block: var(--space-2);
+      border-bottom: var(--border-width) solid var(--border);
+      &.is-invalid {
+        color: var(--error-text);
+      }
+    }
+
+    /* The icon and name take no width of their own, so a long name shrinks to its ellipsis rather than pushing the
+       size to the next line. */
+    .file-field_file {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      gap: 0.5em;
+      min-width: 0;
+    }
+
+    .file-field_file-icon {
+      display: flex;
+      flex: none;
+      opacity: var(--icon-faded-opacity);
+      .file-field_row.is-invalid & {
+        opacity: 1;
+      }
+    }
+
+    .file-field_name {
+      flex: 1 1 0;
+    }
+
+    /* A bad row's size and remove button take its full problem color, as its icon does, since a faded problem color
+       is too faint to read. */
+    .file-field_size {
+      flex: none;
+      color: var(--text-2);
+      .file-field_row.is-invalid & {
+        color: inherit;
+      }
+    }
+
+    .file-field_row.is-invalid .file-field_remove {
+      --_icon-opacity: 1;
+      color: inherit;
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
+    }
+
+    .file-field_reason {
+      flex: none;
+      &:empty {
+        display: none;
+      }
+      /* On a phone the reason takes its own line under the name, so it never squeezes the name to a few letters. */
+      @media (width < 48rem) {
+        order: 1;
+        flex-basis: 100%;
+      }
+    }
+
+    /* The help, often a long sentence of limits and types, sits under a busy box and list, so it gets a little more
+       room than a plain field's help. */
+    .file-field_help {
+      margin-block-start: var(--space-1);
+    }
+
+    .file-field_total.is-invalid {
+      color: var(--error-text);
+    }
+  }
+</style>

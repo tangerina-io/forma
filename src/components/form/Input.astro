@@ -1,0 +1,337 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { slug } from "../../utils/slug.ts";
+import {
+  ADDRESS_LENGTH,
+  EMAIL_LENGTH,
+  PASSWORD_LENGTH,
+  SEARCH_LENGTH,
+} from "../../utils/field-limits.ts";
+import Icon from "../media/Icon.astro";
+import searchIcon from "../../assets/icons/search.svg";
+import closeIcon from "../../assets/icons/close.svg";
+import eyeIcon from "../../assets/icons/eye.svg";
+import eyeOffIcon from "../../assets/icons/eye-off.svg";
+
+type InputVariant =
+  | "text"
+  | "first-name"
+  | "last-name"
+  | "email"
+  | "phone"
+  | "date"
+  | "zip-code"
+  | "number"
+  | "search"
+  | "password"
+  | "url";
+
+interface Props extends Omit<HTMLAttributes<"input">, "type"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Field label. Defaults to the variant name. */
+  label?: string;
+  /** Initial value. */
+  value?: string;
+  /** Input type and autofill preset. */
+  variant?: InputVariant;
+  /** Draw the field as a gray box without a border, for a field that leads its page, such as a search. */
+  highlighted?: boolean;
+  /** Submitted name. Defaults to the label slug. */
+  name?: string;
+  /** Empty-field hint. Defaults to the variant name. */
+  placeholder?: string;
+  /** Require the field and mark its label. */
+  required?: boolean;
+  /** Visually hide the label. */
+  labelHidden?: boolean;
+  /** Hint shown under the field. */
+  help?: string;
+  /** Show the field only while the form's control `name` has `value`, written `name=value`. */
+  showWhen?: string;
+}
+
+const {
+  render = true,
+  label,
+  value,
+  variant = "text",
+  highlighted = false,
+  name,
+  placeholder,
+  required = false,
+  labelHidden = false,
+  help,
+  showWhen,
+  id,
+  autocomplete,
+  class: className,
+  "aria-describedby": describedBy,
+  ...rest
+} = Astro.props;
+
+type InputAttrs = HTMLAttributes<"input">;
+
+const KINDS: Record<
+  InputVariant,
+  {
+    label: string;
+    type: NonNullable<InputAttrs["type"]>;
+    mode: NonNullable<InputAttrs["inputmode"]>;
+    fill: NonNullable<InputAttrs["autocomplete"]>;
+    length?: number;
+  }
+> = {
+  text: { label: "Text", type: "text", mode: "text", fill: "on" },
+  "first-name": {
+    label: "First Name",
+    type: "text",
+    mode: "text",
+    fill: "given-name",
+  },
+  "last-name": {
+    label: "Last Name",
+    type: "text",
+    mode: "text",
+    fill: "family-name",
+  },
+  email: {
+    label: "Email",
+    type: "email",
+    mode: "email",
+    fill: "email",
+    length: EMAIL_LENGTH,
+  },
+  phone: { label: "Phone", type: "tel", mode: "tel", fill: "tel" },
+  date: { label: "Date", type: "date", mode: "text", fill: "off" },
+  "zip-code": {
+    label: "Zip Code",
+    type: "text",
+    mode: "numeric",
+    fill: "postal-code",
+  },
+  number: { label: "Number", type: "number", mode: "numeric", fill: "off" },
+  search: {
+    label: "Search",
+    type: "search",
+    mode: "search",
+    fill: "off",
+    length: SEARCH_LENGTH,
+  },
+  password: {
+    label: "Password",
+    type: "password",
+    mode: "text",
+    fill: "current-password",
+    length: PASSWORD_LENGTH,
+  },
+  url: {
+    label: "URL",
+    type: "url",
+    mode: "url",
+    fill: "url",
+    length: ADDRESS_LENGTH,
+  },
+};
+
+const kind = KINDS[variant];
+const text = label ?? kind.label;
+const fieldName = name ?? slug(text);
+const inputId = id ?? fieldName;
+const helpId = help ? `${fieldName}-help` : undefined;
+const description =
+  [describedBy, helpId].filter(Boolean).join(" ") || undefined;
+const control = {
+  id: inputId,
+  type: kind.type,
+  name: fieldName,
+  placeholder: placeholder ?? text,
+  inputmode: kind.mode,
+  autocomplete: autocomplete ?? (kind.fill === "on" ? undefined : kind.fill),
+  required: required || undefined,
+  // Every kind of field that takes free text has a limit, so no field is left without one; a page may set a shorter.
+  maxlength: kind.length,
+  value,
+  "aria-describedby": description,
+  ...rest,
+};
+// A highlighted field is a box holding its icons and buttons beside a bare input; a bordered one lays them over itself.
+const box = highlighted
+  ? "field-box form-input_box"
+  : variant === "search"
+    ? "form-input_search"
+    : variant === "password"
+      ? "form-input_password"
+      : undefined;
+const controlClass = highlighted
+  ? "field-box-input"
+  : "field-control text-style-main";
+// A link beside the label, such as Forgot your password?, sits outside the `label` element, never in it.
+const labelEnd = Astro.slots.has("label-end");
+---
+
+{
+  render && (
+    <div
+      class:list={["field", "form-input", className]}
+      data-show-when={showWhen}
+    >
+      <div class:list={["form-input_label", labelEnd && "is-split"]}>
+        <label
+          class:list={["field-label text-style-main", labelHidden && "sr-only"]}
+          for={inputId}
+        >
+          <span>{text}</span>
+          {required && (
+            <span class="field-star" aria-hidden="true">
+              *
+            </span>
+          )}
+        </label>
+        <slot name="label-end" />
+      </div>
+      {box ? (
+        <span class={box}>
+          {variant === "search" && (
+            <Icon src={searchIcon} variant="small" class="form-input_icon" />
+          )}
+          <input class={controlClass} {...control} />
+          {variant === "search" && (
+            <button
+              class="field-icon-button field-clear form-input_clear"
+              type="button"
+              aria-label="Clear search"
+            >
+              <Icon src={closeIcon} variant="small" />
+            </button>
+          )}
+          {variant === "password" && (
+            <button
+              class="field-icon-button form-input_reveal"
+              type="button"
+              aria-label="Show password"
+              aria-pressed="false"
+              aria-controls={inputId}
+            >
+              <Icon src={eyeIcon} variant="small" class="form-input_shown" />
+              <Icon
+                src={eyeOffIcon}
+                variant="small"
+                class="form-input_hidden"
+              />
+            </button>
+          )}
+        </span>
+      ) : (
+        <input class={controlClass} {...control} />
+      )}
+      {help && (
+        <span class="text-style-small color-faded" id={helpId}>
+          {help}
+        </span>
+      )}
+    </div>
+  )
+}
+
+<script>
+  // The box is a span, not a label: a label holding the buttons would add their names to the field's. A click on its
+  // padding still reaches the field, as a label's would.
+  for (const box of document.querySelectorAll<HTMLElement>(".form-input_box")) {
+    box.addEventListener("click", (event) => {
+      if (!(event.target as Element).closest("button, input"))
+        box.querySelector("input")?.focus();
+    });
+  }
+
+  for (const clear of document.querySelectorAll<HTMLButtonElement>(
+    ".form-input_clear",
+  )) {
+    const input = clear.parentElement?.querySelector("input");
+    clear.addEventListener("click", () => {
+      if (!input) return;
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    });
+  }
+
+  // Shows or hides the typed password. It is hidden again when its form is sent, so the browser never keeps it as text.
+  for (const reveal of document.querySelectorAll<HTMLButtonElement>(
+    ".form-input_reveal",
+  )) {
+    const input = reveal.parentElement?.querySelector("input");
+    if (!input) continue;
+    const show = (shown: boolean) => {
+      input.type = shown ? "text" : "password";
+      reveal.setAttribute("aria-pressed", String(shown));
+    };
+    reveal.addEventListener("click", () => show(input.type === "password"));
+    input.form?.addEventListener("submit", () => show(false));
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .form-input_label {
+      display: contents;
+
+      &.is-split {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+    }
+
+    .form-input_search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+
+      & .field-control {
+        padding-inline: 2.5em;
+        &::-webkit-search-cancel-button {
+          display: none;
+        }
+      }
+    }
+
+    .form-input_search > .form-input_icon {
+      position: absolute;
+      left: 1em;
+      opacity: var(--icon-faded-opacity);
+      pointer-events: none;
+    }
+
+    .form-input_password {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+
+      & .field-control {
+        padding-inline-end: 3em;
+      }
+    }
+
+    .form-input_search > .form-input_clear {
+      position: absolute;
+      right: 0.5em;
+    }
+
+    .form-input_password > .form-input_reveal {
+      position: absolute;
+      right: 0.75em;
+    }
+
+    .form-input_reveal {
+      &[aria-pressed="true"] .form-input_shown,
+      &[aria-pressed="false"] .form-input_hidden {
+        display: none;
+      }
+    }
+  }
+</style>

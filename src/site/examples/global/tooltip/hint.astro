@@ -1,0 +1,21 @@
+---
+import Button from "../../../../components/interactive/Button.astro";
+import ButtonWrapper from "../../../../components/wrapper/ButtonWrapper.astro";
+import copy from "../../../../assets/icons/copy.svg";
+---
+
+<ButtonWrapper marginTop="0">
+  <Button
+    icon={copy}
+    emphasis="secondary"
+    data-tooltip="Copies the license key"
+  >
+    Copy
+  </Button>
+  <Button
+    variant="delete"
+    emphasis="secondary"
+    label="Remove device"
+    data-tooltip="Remove device"
+  />
+</ButtonWrapper>

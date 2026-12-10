@@ -1,0 +1,34 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import RichText from "../../components/typography/RichText.astro";
+import Grid from "../../components/wrapper/Grid.astro";
+import Card from "../../components/item/Card.astro";
+import { folderPages } from "../../site/navigation.ts";
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      A token is a CSS custom property of <code>styles/base.css</code>, which
+      loads with <code>styles/global.css</code>. Name the token, such as
+      <code>var(--space-5)</code>, never its value, so one change to it reaches
+      every site.
+    </p>
+  </RichText>
+
+  <Grid medium={2}>
+    {
+      folderPages("/foundations").map((page) => (
+        <Card
+          headingTag="h2"
+          heading={page.title}
+          text={page.lead}
+          markup={false}
+          buttonLabel="View"
+          buttonHref={page.href}
+          buttonAriaLabel={`View ${page.title}`}
+        />
+      ))
+    }
+  </Grid>
+</DocsLayout>

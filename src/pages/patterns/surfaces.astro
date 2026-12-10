@@ -1,0 +1,25 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import Example from "../../site/Example.astro";
+import RichText from "../../components/typography/RichText.astro";
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      Use these for a box that cannot be a <code>Card</code>, such as a price
+      card or a message.
+    </p>
+  </RichText>
+
+  <section class="flex-vertical-nowrap align-items-stretch gap-7">
+    <RichText document>
+      <h2>Examples</h2>
+    </RichText>
+    <Example name="patterns/surfaces" heading="Filled, brand and outlined">
+      <code>filled-surface</code> is the card's fill, corners and room.
+      <code>brand-surface</code> adds the brand's warm fill on top of it.
+      <code>outlined-frame</code> draws a border with the card's corners and no fill.
+    </Example>
+  </section>
+</DocsLayout>

@@ -1,0 +1,146 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import arrow from "../../assets/icons/arrow.svg";
+import type { Result } from "../../utils/result-list.ts";
+
+interface Props extends HTMLAttributes<"ul"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Rows drawn with the page. A script fills an empty list with `resultItem` from `utils/result-list.ts`. */
+  items?: Result[];
+  /** List size. `default` leads a page; `compact` fits a search box. */
+  variant?: "default" | "compact";
+}
+
+const {
+  render = true,
+  items = [],
+  variant = "default",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && (
+    <ul
+      class:list={[
+        "result-list_wrap",
+        variant !== "default" && variant,
+        className,
+      ]}
+      {...rest}
+    >
+      {items.map(({ href, place = [], title, excerpt = "" }) => (
+        <li>
+          <a class="result-list_link" href={href}>
+            {[place, title].map((parts, line) => (
+              <span
+                class={
+                  line === 0
+                    ? "result-list_place text-style-small"
+                    : "result-list_title"
+                }
+              >
+                {parts.map((part, index) => [
+                  index > 0 && [
+                    " ",
+                    <span class="result-list_chevron">
+                      <Icon src={arrow} variant="small" bleed />
+                    </span>,
+                    " ",
+                  ],
+                  <span>{part}</span>,
+                ])}
+              </span>
+            ))}
+            <span
+              class="result-list_excerpt text-style-small"
+              set:html={excerpt}
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .result-list_wrap {
+      display: flex;
+      flex-direction: column;
+      &:empty {
+        display: none;
+      }
+      &.compact {
+        padding: var(--space-1);
+      }
+    }
+
+    /* On a full page the hover box lines up with the edges of a field above it */
+    .result-list_link {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25em;
+      padding: var(--space-3);
+      color: var(--text);
+      font-weight: var(--primary-regular);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      border-radius: var(--radius-small);
+      transition: background-color var(--hover-duration) var(--hover-ease);
+      &:focus-visible {
+        outline-offset: var(--focus-offset-inner);
+        background-color: var(--background-2);
+      }
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--background-2);
+        }
+      }
+      .result-list_wrap.compact & {
+        padding: var(--space-2) var(--space-3);
+      }
+    }
+
+    .result-list_place,
+    .result-list_title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 0.375em;
+    }
+
+    .result-list_place {
+      color: var(--text-2);
+      &:empty {
+        display: none;
+      }
+    }
+
+    .result-list_title {
+      font-weight: var(--primary-medium);
+    }
+
+    /* Sized by its own font size, so the icon inside stays the library's small icon. Drawn in the text color, not
+       the faded words' see-through gray, and faded whole. */
+    .result-list_chevron {
+      display: flex;
+      flex: none;
+      font-size: 0.625em;
+      color: var(--text);
+      opacity: var(--icon-faded-opacity);
+    }
+
+    .result-list_excerpt {
+      color: var(--text-2);
+      & mark {
+        color: var(--text);
+        background-color: color-mix(in lab, var(--brand-500) 30%, transparent);
+        border-radius: var(--radius-text);
+      }
+    }
+  }
+</style>

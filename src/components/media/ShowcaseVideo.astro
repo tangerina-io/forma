@@ -1,0 +1,136 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Video from "./Video.astro";
+import Button from "../interactive/Button.astro";
+import Heading from "../typography/Heading.astro";
+import Paragraph from "../typography/Paragraph.astro";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Video URL. Omit to render nothing. */
+  src?: string;
+  /** Poster image URL. */
+  poster?: string;
+  /** Accessible label. */
+  label?: string;
+  /** Headline over the video. Supports inline markup. */
+  heading?: string;
+  /** Body text. Supports inline markup. */
+  text?: string;
+};
+
+const {
+  render = true,
+  src,
+  poster,
+  label,
+  heading,
+  text,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && src && (
+    <div
+      class:list={["showcase-video_wrap", "theme-dark", className]}
+      {...rest}
+    >
+      <Video
+        src={src}
+        poster={poster}
+        variant="custom"
+        ratio="var(--_ratio)"
+        aria-label={label}
+      />
+      {heading && (
+        <div class="showcase-video_title margin-trim">
+          <Heading anchor={false} variant="h3" maxWidth={26}>
+            <Fragment set:html={heading} />
+          </Heading>
+          {text && (
+            <Paragraph maxWidth={46} class="color-faded margin-top-2">
+              <Fragment set:html={text} />
+            </Paragraph>
+          )}
+        </div>
+      )}
+      <div class="showcase-video_controls">
+        <Button variant="play" emphasis="media" pressed={true} />
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .showcase-video_wrap {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-large);
+      overflow: clip;
+      /* The dark theme's background would leak as a hairline where Safari
+      draws the video edge on a part of a pixel. */
+      background-color: transparent;
+      /* Video takes one ratio, so the one that changes with the width comes in a variable */
+      --_ratio: 1;
+
+      @media (width >= 48rem) {
+        --_ratio: 16 / 9;
+      }
+    }
+
+    .showcase-video_title {
+      position: absolute;
+      inset: 0 0 auto;
+      --showcase-video-fade: calc(var(--space-8) * 3);
+      padding: var(--space-6) var(--space-6) var(--showcase-video-fade);
+      /* The shade stays dark under the text, however many lines it wraps to,
+      and eases out below it so a light video shows no hard edge. */
+      background-image: linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0.65),
+        rgb(0 0 0 / 0.5) calc(100% - var(--showcase-video-fade)),
+        rgb(0 0 0 / 0.25) calc(100% - var(--showcase-video-fade) * 0.6),
+        rgb(0 0 0 / 0.08) calc(100% - var(--showcase-video-fade) * 0.25),
+        transparent
+      );
+    }
+
+    .showcase-video_controls {
+      position: absolute;
+      inset: auto var(--space-5) var(--space-5) auto;
+    }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const wrap of document.querySelectorAll<HTMLElement>(
+    ".showcase-video_wrap",
+  )) {
+    const video = wrap.querySelector("video");
+    const toggle = wrap.querySelector<HTMLButtonElement>(
+      ".showcase-video_controls button",
+    );
+    if (!video || !toggle) continue;
+
+    const show = () => {
+      toggle.setAttribute("aria-pressed", String(!video.paused));
+      toggle.setAttribute("aria-label", video.paused ? "Play" : "Pause");
+    };
+
+    video.addEventListener("play", show);
+    video.addEventListener("pause", show);
+    toggle.addEventListener("click", () => {
+      if (video.paused) video.play();
+      else video.pause();
+    });
+
+    if (reduced.matches) video.pause();
+    show();
+  }
+</script>

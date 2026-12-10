@@ -1,0 +1,102 @@
+---
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+import Icon from "../media/Icon.astro";
+import file from "../../assets/icons/file.svg";
+import { fileSize } from "../../utils/files.ts";
+import type { FileItem } from "../../utils/file-list.ts";
+
+interface Props extends HTMLAttributes<"ul"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Rows drawn with the page. A script fills an empty list with `fileItem` from `utils/file-list.ts`. */
+  items?: FileItem[];
+  /** Imported SVG before each name. */
+  icon?: SvgComponent;
+  /** List spacing. `default` sets rows apart; `compact` sets them close, for a short list under other text. */
+  variant?: "default" | "compact";
+}
+
+const {
+  render = true,
+  items = [],
+  icon = file,
+  variant = "default",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && (
+    <ul
+      class:list={[
+        "file-list_wrap text-style-small",
+        variant !== "default" && variant,
+        className,
+      ]}
+      {...rest}
+    >
+      {items.map(({ name, href, size, label, newTab = false }) => (
+        <li class="file-list_item">
+          <span class="file-list_icon">
+            <Icon src={icon} variant="small" />
+          </span>
+          <a
+            class="file-list_link truncate"
+            href={href}
+            aria-label={label}
+            target={newTab ? "_blank" : undefined}
+            rel={newTab ? "noopener noreferrer" : undefined}
+            data-tooltip-overflow
+          >
+            {name}
+          </a>
+          {size !== undefined && (
+            <span class="file-list_size color-faded">{fileSize(size)}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .file-list_wrap {
+      display: grid;
+      gap: var(--space-2);
+      &.compact {
+        gap: var(--space-1);
+      }
+      &:empty {
+        display: none;
+      }
+    }
+
+    /* One line at every width: a long name shrinks to its ellipsis, with the full name in its tooltip, and the size
+       stays beside it. */
+    .file-list_item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .file-list_icon {
+      display: flex;
+      flex: none;
+      color: var(--text);
+      opacity: var(--icon-faded-opacity);
+    }
+
+    .file-list_link {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    .file-list_size {
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+</style>

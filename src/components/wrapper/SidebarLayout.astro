@@ -1,0 +1,126 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Eyebrow from "../typography/Eyebrow.astro";
+import PageHeader from "../content/PageHeader.astro";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Eyebrow above the title, such as the folder the page sits in. */
+  eyebrow: string;
+  /** Page title, shown as the h1. */
+  heading: string;
+  /** Lead sentence under the title. */
+  text?: string;
+  /** Article attributes. */
+  articleAttrs?: HTMLAttributes<"article">;
+  /** Header attributes. */
+  headerAttrs?: HTMLAttributes<"header">;
+  /** Eyebrow attributes. */
+  eyebrowAttrs?: HTMLAttributes<"div">;
+}
+
+const {
+  render = true,
+  eyebrow,
+  heading,
+  text,
+  articleAttrs = {},
+  headerAttrs = {},
+  eyebrowAttrs = {},
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && (
+    <div class:list={["sidebar-layout_wrap", className]} {...rest}>
+      <div class="sidebar-layout_layout">
+        <slot name="sidebar" />
+        <article class="sidebar-layout_main" {...articleAttrs}>
+          <slot name="notice" />
+          <header class="sidebar-layout_header" {...headerAttrs}>
+            <div class="sidebar-layout_top">
+              <Eyebrow class="margin-block-0" {...eyebrowAttrs}>
+                {eyebrow}
+              </Eyebrow>
+              <slot name="actions" />
+            </div>
+            <PageHeader heading={heading} text={text} class="margin-top-0" />
+          </header>
+          <slot />
+        </article>
+        <slot name="aside" />
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .sidebar-layout_wrap {
+      display: flex;
+      justify-content: center;
+      flex-grow: 1;
+      padding-inline: var(--site-margin);
+    }
+
+    .sidebar-layout_layout {
+      width: 100%;
+      max-width: var(--max-width-main);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+
+      @media (width >= 64rem) {
+        grid-template-columns: 15rem minmax(0, 1fr);
+        gap: var(--space-6);
+      }
+
+      /* Not a Grid breakpoint: the aside gets its column only once the article beside the sidebar keeps its reading
+         width */
+      @media (width >= 80rem) {
+        grid-template-columns: 15rem minmax(0, 1fr) 15rem;
+      }
+    }
+
+    .sidebar-layout_main {
+      min-width: 0;
+      width: 100%;
+      max-width: var(--max-width-column);
+      padding-block: var(--space-7) var(--space-8);
+
+      @media (width >= 64rem) {
+        padding-block: var(--space-8);
+      }
+
+      /* Below 64rem a sidebar nav's bar sticks under the nav as well, so a linked heading or item clears both */
+      @media (width < 64rem) {
+        .sidebar-layout_layout:has(> .sidebar-nav_wrap)
+          &
+          :is(h2, h3, h4, li[id]) {
+          scroll-margin-top: calc(
+            var(--nav-height) + var(--sidebar-bar-height) + var(--space-3)
+          );
+        }
+      }
+    }
+
+    .sidebar-layout_top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .sidebar-layout_header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-bottom: var(--space-6);
+      margin-bottom: var(--space-6);
+      border-bottom: var(--border-width) solid var(--border);
+    }
+  }
+</style>

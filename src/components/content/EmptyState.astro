@@ -1,0 +1,69 @@
+---
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+import Heading from "../typography/Heading.astro";
+import Paragraph from "../typography/Paragraph.astro";
+import Icon from "../media/Icon.astro";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** What is empty, as a short title. */
+  heading?: string;
+  /** What to do about it. */
+  text?: string;
+  /** Imported SVG shown above the title. Omit to hide the icon. */
+  icon?: SvgComponent;
+  /** Heading level. */
+  headingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
+};
+
+const {
+  render = true,
+  heading,
+  text,
+  icon,
+  headingTag = "h3",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && heading && (
+    <div class:list={["empty-state_wrap outlined-frame", className]} {...rest}>
+      {icon && <Icon src={icon} variant="large" class="empty-state_icon" />}
+      <Heading anchor={false} tag={headingTag} variant="h6">
+        {heading}
+      </Heading>
+      {text && (
+        <Paragraph variant="small" class="color-faded" maxWidth={48}>
+          {text}
+        </Paragraph>
+      )}
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .empty-state_wrap {
+      --_alignment: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      width: 100%;
+      padding: var(--space-8) var(--space-6);
+      text-align: center;
+
+      & > :is(.heading, .text) {
+        margin: 0;
+      }
+    }
+
+    .empty-state_icon {
+      margin-bottom: var(--space-2);
+      opacity: var(--icon-faded-opacity);
+    }
+  }
+</style>

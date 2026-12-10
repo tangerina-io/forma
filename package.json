@@ -1,0 +1,64 @@
+{
+  "name": "@tangerina-io/design",
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Tangerina design system.",
+  "license": "MIT",
+  "homepage": "https://design.tangerina.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tangerina-io/design.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "astro-component"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "exports": {
+    "./assets/*": "./src/assets/*",
+    "./components/*": "./src/components/*",
+    "./styles/*": "./src/styles/*",
+    "./utils/*": "./src/utils/*",
+    "./fonts.mjs": "./src/fonts.mjs"
+  },
+  "files": [
+    "src/assets",
+    "src/components",
+    "src/styles",
+    "src/utils",
+    "!src/**/*.test.ts",
+    "src/consts.ts",
+    "src/fonts.mjs",
+    "src/fonts.d.mts",
+    "LUMOS.md",
+    ".agents/skills"
+  ],
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "format": "prettier --write ."
+  },
+  "peerDependencies": {
+    "astro": ">=7.3.8",
+    "shiki": "^4.6.0"
+  },
+  "peerDependenciesMeta": {
+    "shiki": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.4.4",
+    "prettier": "^3.9.6",
+    "prettier-plugin-astro": "^0.14.1",
+    "shiki": "^4.6.0",
+    "typescript": "^6.0.3"
+  }
+}

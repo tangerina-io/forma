@@ -1,0 +1,12 @@
+---
+import Video from "../../../../components/media/Video.astro";
+import sampleVideo from "../../../../preview/sample.mp4";
+import sampleImage from "../../../../preview/sample.jpg";
+---
+
+<Video
+  src={sampleVideo}
+  poster={sampleImage.src}
+  variant="custom"
+  ratio="21 / 9"
+/>

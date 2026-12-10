@@ -1,0 +1,128 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import arrow from "../../assets/icons/arrow.svg";
+
+type Props = HTMLAttributes<"nav"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The trail from the top page down. The last item is the current page and takes no `href`. */
+  items: { label: string; href?: string }[];
+};
+
+const { render = true, items, class: className, ...rest } = Astro.props;
+---
+
+{
+  render && items.length > 0 && (
+    <nav
+      class:list={["breadcrumbs_wrap", className]}
+      aria-label="Breadcrumb"
+      {...rest}
+    >
+      <ol class="breadcrumbs_list text-style-small">
+        {items.map((item, index) => (
+          <li class="breadcrumbs_item">
+            {index > 0 && (
+              <span class="breadcrumbs_separator" aria-hidden="true">
+                <Icon src={arrow} variant="inline" />
+              </span>
+            )}
+            {item.href && index < items.length - 1 ? (
+              <a class="breadcrumbs_link truncate" href={item.href}>
+                {item.label}
+              </a>
+            ) : (
+              <span class="breadcrumbs_current truncate" aria-current="page">
+                {item.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .breadcrumbs_wrap {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .breadcrumbs_list {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.5em;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .breadcrumbs_item {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      flex: none;
+      min-width: 0;
+      white-space: nowrap;
+      color: var(--text-2);
+
+      /* A long trail never scrolls the page sideways: the earlier crumbs give way first, down to an arrow and a few
+         letters, so the current page keeps its name for as long as it can. Their weight is huge since shrinking is
+         shared by weight and size: at a weight of 100 the current crumb still lost a fraction of a pixel and showed
+         an ellipsis. */
+      &:not(:last-child) {
+        flex: 0 10000 auto;
+        min-width: 3.5em;
+      }
+
+      &:first-child {
+        min-width: 2em;
+      }
+
+      &:last-child {
+        flex-shrink: 1;
+      }
+
+      @media (width < 48rem) {
+        &:not(:last-child) {
+          max-width: 10em;
+        }
+      }
+    }
+
+    /* In the text color, not the crumbs' see-through gray, and faded whole */
+    .breadcrumbs_separator {
+      display: flex;
+      flex: none;
+      color: var(--text);
+      opacity: var(--icon-faded-opacity);
+
+      /* The inline icon's own leading margin would make the gap before the arrow wider than the gap after it. */
+      & .icon {
+        margin-inline-start: 0;
+      }
+    }
+
+    .breadcrumbs_link {
+      padding-block: 0.375em;
+      color: inherit;
+      transition: color var(--hover-duration) var(--hover-ease);
+
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
+    }
+
+    .breadcrumbs_current {
+      color: var(--text);
+      font-weight: var(--primary-medium);
+    }
+  }
+</style>

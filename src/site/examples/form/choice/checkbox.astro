@@ -1,0 +1,14 @@
+---
+import Choice from "../../../../components/form/Choice.astro";
+import TextLink from "../../../../components/typography/TextLink.astro";
+---
+
+<div class="flex-vertical-nowrap align-items-start gap-5">
+  <Choice
+    label="Email me about new releases"
+    description="One email per release, never more."
+  />
+  <Choice label="Accept the license" name="accept-license" required>
+    I accept the <TextLink href="/license">license</TextLink>
+  </Choice>
+</div>

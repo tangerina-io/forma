@@ -1,0 +1,71 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import arrowUpRight from "../../assets/icons/arrow-up-right.svg";
+import { isExternal } from "../../utils/external.ts";
+
+type Tag =
+  | (HTMLAttributes<"a"> & {
+      /** Rendered element. */
+      element?: "link";
+      /** Link destination. An email address or another domain shows an arrow. */
+      href: string;
+      type?: never;
+    })
+  | (Omit<HTMLAttributes<"button">, "type"> & {
+      element: "button";
+      href?: never;
+      /** Native button type. */
+      type?: "button" | "submit";
+    });
+
+type Props = {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+} & Tag;
+
+type AllProps = Omit<HTMLAttributes<"a">, "type"> &
+  Omit<HTMLAttributes<"button">, "type"> & {
+    render?: boolean;
+    element?: "link" | "button";
+    href?: string;
+    type?: "button" | "submit";
+  };
+
+const {
+  render = true,
+  element = "link",
+  href = "",
+  type = "submit",
+  ...rest
+} = Astro.props as AllProps;
+
+// Trimmed, so the space around a label written on its own line does not widen the gap before the arrow.
+const label = render ? (await Astro.slots.render("default")).trim() : "";
+---
+
+{
+  render &&
+    (element === "button" ? (
+      <button class="text-link_wrap" type={type} {...rest}>
+        <Fragment set:html={label} />
+      </button>
+    ) : (
+      <a href={href} {...rest}>
+        <Fragment set:html={label} />
+        {isExternal(href, Astro.site) && (
+          <Icon src={arrowUpRight} variant="inline" />
+        )}
+      </a>
+    ))
+}
+
+<style is:global>
+  @layer components {
+    .text-link_wrap {
+      color: inherit;
+      letter-spacing: inherit;
+      text-decoration: underline;
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="global/Logo">
+  <Example name="global/logo/default" heading="With a suffix">
+    The mark and the name, set at the size of the text around them.
+    <code>suffix</code> names the site, such as Help or Account.
+  </Example>
+  <Example name="global/logo/collapse" heading="Collapsed">
+    <code>variant="collapse"</code> hides the name below 64rem and keeps the mark
+    and the suffix, for a bar with little room. Narrow the window to view it.
+  </Example>
+  <Example name="global/logo/link" heading="As a link">
+    With <code>href</code> the logo is a link at the logo size that dims on hover.
+    <code>label</code> names the link, since a screen reader reads it in place of
+    the logo.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Accessibility and behavior</h2>
+    <ul>
+      <li>
+        The mark is hidden from screen readers. A logo link is read by its
+        <code>label</code>, such as the site's name; <code>href</code> and
+        <code>label</code> only come together.
+      </li>
+      <li>
+        A logo link takes its size from <code>--logo-size</code>, which
+        <code>Footer</code> sets larger than the bar's.
+      </li>
+    </ul>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        <code>Nav</code>, <code>Footer</code> and <code>AuthSplit</code> already draw
+        the logo; use <code>Logo</code> alone only where none of them fits.
+      </li>
+      <li>Never redraw the mark or set the name in another font.</li>
+    </ul>
+  </RichText>
+</ComponentPage>

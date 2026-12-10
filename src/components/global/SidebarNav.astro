@@ -1,0 +1,458 @@
+---
+import Icon from "../media/Icon.astro";
+import sidebar from "../../assets/icons/sidebar.svg";
+import arrow from "../../assets/icons/arrow.svg";
+import { uid } from "../../utils/unique-id.ts";
+
+/** A link of the sidebar. */
+interface Link {
+  /** Words of the link. */
+  label: string;
+  /** Address the link opens. */
+  href: string;
+  /** Short note at the end of the row, such as `Latest`. */
+  tag?: string;
+  /** Marks the link as the page shown. Omit to compare its `href` with `current`. */
+  current?: boolean;
+}
+
+/** A folder of links that opens and closes. */
+interface Section {
+  /** Name of the folder. */
+  label: string;
+  /** Short note at the end of the folder's row, such as `Latest`. */
+  tag?: string;
+  /** Links in the folder. */
+  links: Link[];
+  /** Opens the folder. Omit to open it when it holds the page shown. */
+  open?: boolean;
+  /** Accessible label of the folder's links. */
+  listLabel?: string;
+}
+
+/** A link at the top level, or a labelled group of folders. */
+type Item =
+  | ({
+      /** Marks the item as a link. */
+      kind: "link";
+    } & Link)
+  | {
+      /** Marks the item as a group of folders. */
+      kind: "group";
+      /** Words over the group. */
+      label: string;
+      /** Links before the group's folders, such as `All guides`. */
+      links?: Link[];
+      /** Folders of the group. */
+      sections: Section[];
+    };
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Accessible label of the nav. */
+  label: string;
+  /** Links and groups, in order. Links in a row share one list. */
+  items: Item[];
+  /** Address of the page shown. Its link is highlighted and its folder is open. */
+  current?: string;
+  /** Where the page sits, from the widest place to the page, shown in the bar that opens the sidebar on a narrow screen. */
+  trail?: string[];
+}
+
+const { render = true, label, items, current, trail = [] } = Astro.props;
+
+type Block =
+  { kind: "links"; links: Link[] } | Extract<Item, { kind: "group" }>;
+
+const blocks: Block[] = [];
+for (const item of items) {
+  const last = blocks.at(-1);
+  if (item.kind === "group") blocks.push(item);
+  else if (last?.kind === "links") last.links.push(item);
+  else blocks.push({ kind: "links", links: [item] });
+}
+
+const isCurrent = (link: Link) =>
+  (link.current ?? (current !== undefined && link.href === current))
+    ? "page"
+    : undefined;
+
+const panelId = uid("sidebar-nav-panel");
+---
+
+{
+  render && items.length > 0 && (
+    <aside class="sidebar-nav_wrap">
+      <button
+        class="sidebar-nav_toggle text-style-small"
+        type="button"
+        aria-expanded="false"
+        aria-controls={panelId}
+      >
+        <span class="sidebar-nav_toggle_icon">
+          <Icon src={sidebar} variant="small" />
+        </span>
+        <span class="sidebar-nav_trail">
+          {trail.map((crumb, index) =>
+            index < trail.length - 1 ? (
+              <>
+                <span class="sidebar-nav_crumb">{crumb}</span>
+                <span class="sidebar-nav_separator" aria-hidden="true">
+                  <Icon src={arrow} variant="inline" />
+                </span>
+              </>
+            ) : (
+              <span class="sidebar-nav_page truncate" data-tooltip-overflow>
+                {crumb}
+              </span>
+            ),
+          )}
+        </span>
+        <span class="sidebar-nav_toggle_arrow">
+          <Icon src={arrow} variant="small" bleed />
+        </span>
+      </button>
+      <nav class="sidebar-nav_panel" id={panelId} aria-label={label}>
+        <div class="sidebar-nav_inner">
+          {blocks.map((block) =>
+            block.kind === "links" ? (
+              <ul class="sidebar-nav_list">
+                {block.links.map((link) => (
+                  <li>
+                    <a
+                      class="sidebar-nav_link"
+                      href={link.href}
+                      aria-current={isCurrent(link)}
+                    >
+                      {link.tag ? (
+                        <>
+                          <span>{link.label}</span>
+                          <span class="sidebar-nav_tag text-style-small">
+                            {link.tag}
+                          </span>
+                        </>
+                      ) : (
+                        link.label
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div class="sidebar-nav_group">
+                <p class="sidebar-nav_label">{block.label}</p>
+                <ul class="sidebar-nav_list">
+                  {block.links?.map((link) => (
+                    <li>
+                      <a
+                        class="sidebar-nav_link"
+                        href={link.href}
+                        aria-current={isCurrent(link)}
+                      >
+                        {link.tag ? (
+                          <>
+                            <span>{link.label}</span>
+                            <span class="sidebar-nav_tag text-style-small">
+                              {link.tag}
+                            </span>
+                          </>
+                        ) : (
+                          link.label
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                  {block.sections.map((section) => (
+                    <li>
+                      <details
+                        class="sidebar-nav_section"
+                        open={
+                          section.open ??
+                          section.links.some((link) => isCurrent(link))
+                        }
+                      >
+                        <summary class="sidebar-nav_summary">
+                          <span class="sidebar-nav_name">{section.label}</span>
+                          {section.tag && (
+                            <span class="sidebar-nav_tag text-style-small">
+                              {section.tag}
+                            </span>
+                          )}
+                          <span class="sidebar-nav_chevron">
+                            <Icon src={arrow} variant="small" bleed />
+                          </span>
+                        </summary>
+                        <ul
+                          class="sidebar-nav_pages"
+                          aria-label={section.listLabel}
+                        >
+                          {section.links.map((link) => (
+                            <li>
+                              <a
+                                class="sidebar-nav_link"
+                                href={link.href}
+                                aria-current={isCurrent(link)}
+                              >
+                                {link.tag ? (
+                                  <>
+                                    <span>{link.label}</span>
+                                    <span class="sidebar-nav_tag text-style-small">
+                                      {link.tag}
+                                    </span>
+                                  </>
+                                ) : (
+                                  link.label
+                                )}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ),
+          )}
+          <slot />
+        </div>
+      </nav>
+    </aside>
+  )
+}
+
+<script>
+  for (const sidebar of document.querySelectorAll<HTMLElement>(
+    ".sidebar-nav_wrap",
+  )) {
+    const toggle = sidebar.querySelector<HTMLButtonElement>(
+      ".sidebar-nav_toggle",
+    );
+    if (!toggle) continue;
+
+    const setOpen = (open: boolean) => {
+      sidebar.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && sidebar.classList.contains("open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!sidebar.classList.contains("open") || !(target instanceof Node))
+        return;
+      if (!sidebar.contains(target)) setOpen(false);
+    });
+
+    window
+      .matchMedia("(width >= 64rem)")
+      .addEventListener("change", (event) => {
+        if (event.matches) setOpen(false);
+      });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .sidebar-nav_wrap {
+      position: sticky;
+      top: var(--nav-height);
+      z-index: 50;
+      margin-inline: calc(var(--site-margin) * -1);
+      background-color: var(--background);
+      border-bottom: var(--border-width) solid var(--border);
+
+      @media (width >= 64rem) {
+        margin-inline: 0;
+        background-color: transparent;
+        border-bottom: 0;
+      }
+    }
+
+    .sidebar-nav_toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      width: 100%;
+      padding: var(--space-2) var(--site-margin);
+      color: inherit;
+      text-align: start;
+
+      @media (width >= 64rem) {
+        display: none;
+      }
+    }
+
+    /* The bar's icons are faded whole, not drawn in the see-through --text-2, where crossing strokes would darken */
+    .sidebar-nav_toggle_icon,
+    .sidebar-nav_toggle_arrow {
+      display: flex;
+      flex: none;
+      opacity: var(--icon-faded-opacity);
+    }
+
+    .sidebar-nav_toggle_arrow {
+      margin-inline-start: auto;
+      rotate: 90deg;
+      transition: rotate var(--open-duration) var(--open-ease);
+    }
+
+    .sidebar-nav_wrap.open .sidebar-nav_toggle_arrow {
+      rotate: -90deg;
+    }
+
+    .sidebar-nav_trail {
+      display: flex;
+      gap: 0.5em;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .sidebar-nav_crumb {
+      color: var(--text-2);
+    }
+
+    .sidebar-nav_separator {
+      display: flex;
+      flex: none;
+      align-items: center;
+      opacity: var(--icon-faded-opacity);
+
+      /* The inline icon's own leading margin would make the gap before the arrow wider than the gap after it. */
+      & .icon {
+        margin-inline-start: 0;
+      }
+    }
+
+    .sidebar-nav_page {
+      font-weight: var(--primary-medium);
+    }
+
+    .sidebar-nav_panel {
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      display: none;
+      max-height: calc(100svh - var(--nav-height) - var(--sidebar-bar-height));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background-color: var(--background);
+      border-bottom: var(--border-width) solid var(--border);
+
+      @media (width >= 64rem) {
+        position: static;
+        display: block;
+        max-height: calc(100svh - var(--nav-height));
+        background-color: transparent;
+        border-bottom: 0;
+      }
+    }
+
+    .sidebar-nav_wrap.open .sidebar-nav_panel {
+      display: block;
+    }
+
+    .sidebar-nav_inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      padding: var(--space-4) var(--site-margin) var(--space-6);
+      font-size: var(--text-small);
+
+      @media (width >= 64rem) {
+        padding: var(--space-8) 0;
+      }
+    }
+
+    .sidebar-nav_label {
+      margin-bottom: var(--space-2);
+      padding-inline: var(--space-3);
+      font-weight: var(--primary-medium);
+      color: var(--text-2);
+    }
+
+    .sidebar-nav_list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+    }
+
+    .sidebar-nav_link,
+    .sidebar-nav_summary {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 0.375em var(--space-3);
+      border-radius: var(--radius-small);
+      color: var(--text-2);
+      line-height: var(--line-height-large);
+      transition:
+        color var(--hover-duration) var(--hover-ease),
+        background-color var(--hover-duration) var(--hover-ease);
+      &:focus-visible {
+        outline-offset: var(--focus-offset-inner);
+      }
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
+    }
+
+    .sidebar-nav_link[aria-current="page"] {
+      background-color: var(--background-2);
+      color: var(--text);
+      font-weight: var(--primary-medium);
+    }
+
+    .sidebar-nav_summary {
+      justify-content: space-between;
+      color: var(--text);
+      font-weight: var(--primary-medium);
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    /* The name takes the row, so a tag and the chevron sit at its end */
+    .sidebar-nav_name {
+      margin-inline-end: auto;
+    }
+
+    .sidebar-nav_tag {
+      margin-inline-start: auto;
+      font-weight: var(--primary-regular);
+      color: var(--text-2);
+    }
+
+    .sidebar-nav_chevron {
+      display: flex;
+      flex: none;
+      opacity: var(--icon-faded-opacity);
+      transition: rotate var(--open-duration) var(--open-ease);
+
+      .sidebar-nav_section[open] & {
+        rotate: 90deg;
+      }
+    }
+
+    .sidebar-nav_pages {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      margin: 0.125rem 0 var(--space-2) var(--space-3);
+    }
+  }
+</style>

@@ -1,0 +1,143 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Mark from "../../assets/icons/tangerina.svg";
+import { initials } from "../../utils/initials.ts";
+
+type Props = HTMLAttributes<"span"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Name of the account. Either it or `email` is needed. */
+  name?: string | null;
+  /** Email of the account, whose first letter stands in for an empty name. */
+  email?: string | null;
+  /** Address of the account's picture; omit to show its initials. */
+  image?: string | null;
+  /** Shows the Tangerina mark, black on white, in place of a picture or initials, such as for the company itself. */
+  logo?: boolean;
+  /** Accessible label. Omit when the control around it already names the account. */
+  label?: string;
+  /** Avatar size. */
+  variant?: "small" | "large" | "huge";
+  /** Loading behavior. */
+  loading?: "lazy" | "eager";
+};
+
+const {
+  render = true,
+  name,
+  email,
+  image,
+  logo = false,
+  label,
+  variant = "small",
+  loading,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && (name || email) && (
+    <span
+      class:list={["avatar_wrap", variant, logo && "is-logo", className]}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : "true"}
+      {...rest}
+    >
+      {logo ? (
+        <Mark class="avatar_logo" aria-hidden="true" />
+      ) : image ? (
+        <img
+          class="avatar_image"
+          src={image}
+          alt=""
+          decoding="async"
+          loading={loading}
+        />
+      ) : (
+        <span class="avatar_initials">{initials(name, email ?? "")}</span>
+      )}
+    </span>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .avatar_wrap {
+      --_size: 2.25rem;
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: var(--_size);
+      height: var(--_size);
+      overflow: hidden;
+      color: var(--brand-text);
+      /* --avatar-shade darkens it, so the control around it can show its own hover or open state. */
+      background-color: color-mix(
+        in lab,
+        black var(--avatar-shade, 0%),
+        var(--brand-500)
+      );
+      border-radius: var(--radius-round);
+      font-size: var(--text-small);
+      font-weight: var(--primary-medium);
+      line-height: 1;
+      letter-spacing: var(--letter-spacing-normal);
+      transition:
+        background-color var(--hover-duration) var(--hover-ease),
+        filter var(--hover-duration) var(--hover-ease);
+
+      &.large {
+        --_size: 5rem;
+        font-size: 1.75rem;
+      }
+
+      /* Keeps the picture the same size on the change and remove pages. */
+      &.huge {
+        --_size: 16rem;
+        width: min(var(--_size), 100%);
+        height: auto;
+        aspect-ratio: 1 / 1;
+        font-size: 5.5rem;
+      }
+
+      /* A picture dims as much as the brand color darkens. No brand color
+         behind it, or it bleeds through the round edge as a thin ring. */
+      &:has(.avatar_image) {
+        background-color: transparent;
+        filter: brightness(calc(100% - var(--avatar-shade, 0%) * 0.83));
+      }
+    }
+
+    /* The logo black on white in both themes, ringed by the border so the circle still shows on a white page. */
+    .avatar_wrap.is-logo {
+      color: var(--dark-900);
+      background-color: var(--light-100);
+      box-shadow: inset 0 0 0 var(--border-width) var(--border);
+    }
+
+    /* The mark is drawn 0.8 of its frame tall, so a frame 66.621% of the avatar wide draws it 53.297% tall. The
+       box keeps its own top-left corner, which browsers round to a whole pixel, and the negative end margins and the
+       translate give it a room half the avatar wide and as tall as the mark, with the mark centered in it, which
+       the avatar centers. */
+    .avatar_logo {
+      width: 66.621%;
+      height: auto;
+      margin-inline-end: -16.621%;
+      margin-block-end: -13.324%;
+      translate: -12.474% -10%;
+    }
+
+    .avatar_initials {
+      font-size: 0.875em;
+    }
+
+    .avatar_image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+</style>

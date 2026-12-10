@@ -1,0 +1,251 @@
+---
+import Code from "../components/typography/Code.astro";
+import { displayValue, type Token } from "./tokens.ts";
+
+type Preview =
+  | "none"
+  | "color"
+  | "length"
+  | "radius"
+  | "border"
+  | "shadow"
+  | "duration"
+  | "ease"
+  | "opacity"
+  | "family"
+  | "weight"
+  | "letter-spacing"
+  | "line-height";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The tokens, in order. A fluid size's `-min` and `-max` tokens are named under it rather than in rows of their own. */
+  tokens: Token[];
+  /** What each row draws with its token: a swatch, a bar as long as the length, a rounded corner… */
+  preview?: Preview;
+}
+
+const { render = true, tokens, preview = "none" } = Astro.props;
+const rows = tokens.filter((token) => !token.bounds);
+const boundsOf = (token: Token) =>
+  tokens.filter((other) => other.bounds === token.name);
+---
+
+{
+  render && rows.length > 0 && (
+    <div class:list={["token-table_wrap", preview]}>
+      {rows.map((token) => (
+        <div class="token-table_row">
+          <div class="token-table_name">
+            <Code variant="inline" code={token.name} />
+            {boundsOf(token).length > 0 && (
+              <p class="token-table_note text-style-small">
+                From{" "}
+                {boundsOf(token).map((bound, index) => (
+                  <>
+                    {index > 0 && " and "}
+                    <Code variant="inline" code={bound.name} />
+                  </>
+                ))}
+                , in pixels at 320 and 1440 wide.
+              </p>
+            )}
+            {token.description && (
+              <p class="token-table_note text-style-small">
+                {token.description}
+              </p>
+            )}
+          </div>
+          <p class="token-table_value text-style-small">
+            {displayValue(token)}
+          </p>
+          {preview !== "none" && (
+            <div
+              class="token-table_preview"
+              style={`--_token: var(${token.name})`}
+              aria-hidden="true"
+            >
+              {(preview === "family" ||
+                preview === "weight" ||
+                preview === "letter-spacing") && (
+                <span class="token-table_sample">Tangerina</span>
+              )}
+              {preview === "line-height" && (
+                <span class="token-table_sample">
+                  Rubber bounces and metal dents.
+                </span>
+              )}
+              {(preview === "duration" || preview === "ease") && (
+                <span class="token-table_dot" />
+              )}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .token-table_wrap {
+      /* A size container has no width of its own, so it takes its column's */
+      width: 100%;
+      container-type: inline-size;
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .token-table_row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+      padding-block: var(--space-3);
+      border-bottom: var(--border-width) solid var(--border);
+
+      @container (width >= 36rem) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) 9rem;
+        align-items: center;
+        gap: var(--space-4);
+      }
+    }
+
+    .token-table_name {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-1);
+    }
+
+    .token-table_note,
+    .token-table_value {
+      margin: 0;
+      color: var(--text-2);
+    }
+
+    .token-table_value {
+      font-family: var(--mono-family);
+      font-size: 0.85em;
+      overflow-wrap: anywhere;
+    }
+
+    .token-table_preview {
+      display: flex;
+      align-items: center;
+      min-height: 2.5rem;
+    }
+
+    .token-table_wrap.color .token-table_preview::before,
+    .token-table_wrap.radius .token-table_preview::before,
+    .token-table_wrap.border .token-table_preview::before,
+    .token-table_wrap.shadow .token-table_preview::before,
+    .token-table_wrap.opacity .token-table_preview::before {
+      content: "";
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .token-table_wrap.color .token-table_preview::before {
+      background-color: var(--_token);
+      border-radius: var(--radius-small);
+      /* A swatch as light as the page still shows its edge */
+      box-shadow: inset 0 0 0 var(--border-width) var(--border);
+    }
+
+    .token-table_wrap.length .token-table_preview::before {
+      content: "";
+      width: var(--_token);
+      max-width: 100%;
+      height: 0.75rem;
+      background-color: var(--brand-500);
+      border-radius: var(--radius-text);
+    }
+
+    .token-table_wrap.radius .token-table_preview::before {
+      width: 4rem;
+      height: 2.5rem;
+      background-color: var(--background-2);
+      border: var(--border-width) solid var(--field-border);
+      border-radius: var(--_token);
+    }
+
+    .token-table_wrap.border .token-table_preview::before {
+      width: 4rem;
+      border: var(--_token) solid var(--text);
+      border-radius: var(--radius-small);
+    }
+
+    .token-table_wrap.shadow .token-table_preview {
+      min-height: 5rem;
+      &::before {
+        width: 5rem;
+        background-color: var(--background-3);
+        border-radius: var(--radius-medium);
+        box-shadow: var(--_token);
+      }
+    }
+
+    .token-table_wrap.opacity .token-table_preview::before {
+      background-color: var(--text);
+      border-radius: var(--radius-small);
+      opacity: var(--_token);
+    }
+
+    .token-table_wrap.family .token-table_sample {
+      font-family: var(--_token);
+    }
+
+    .token-table_wrap.weight .token-table_sample {
+      font-weight: var(--_token);
+    }
+
+    .token-table_wrap.letter-spacing .token-table_sample {
+      letter-spacing: var(--_token);
+    }
+
+    .token-table_wrap:is(.family, .weight, .letter-spacing)
+      .token-table_sample {
+      font-size: var(--h5);
+    }
+
+    .token-table_wrap.line-height .token-table_sample {
+      width: 8rem;
+      font-size: var(--text-small);
+      line-height: var(--_token);
+      background-image: linear-gradient(
+        var(--background-hover),
+        var(--background-hover)
+      );
+      background-size: 100% 1lh;
+    }
+
+    /* The dot crosses its track on hover over the row, in the token's time or curve, the other one at its default */
+    .token-table_wrap:is(.duration, .ease) .token-table_preview {
+      width: 100%;
+      border-radius: var(--radius-round);
+      background-color: var(--background-2);
+      min-height: 1rem;
+    }
+
+    .token-table_dot {
+      width: 1rem;
+      height: 1rem;
+      border-radius: var(--radius-round);
+      background-color: var(--brand-500);
+      transition-property: translate;
+      transition-duration: var(--hover-duration);
+      transition-timing-function: var(--hover-ease);
+
+      .token-table_wrap.duration & {
+        transition-duration: var(--_token);
+      }
+      .token-table_wrap.ease & {
+        transition-timing-function: var(--_token);
+        transition-duration: 600ms;
+      }
+      .token-table_row:hover & {
+        translate: 7.5rem 0;
+      }
+    }
+  }
+</style>

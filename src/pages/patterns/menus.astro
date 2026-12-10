@@ -1,0 +1,31 @@
+---
+import DocsLayout from "../../site/DocsLayout.astro";
+import Example from "../../site/Example.astro";
+import RichText from "../../components/typography/RichText.astro";
+---
+
+<DocsLayout>
+  <RichText document>
+    <p>
+      <code>UserMenu</code> and <code>SearchPager</code> draw their rows with these
+      classes, and a <code>Dropdown</code> makes room for a <code
+        >menu-list</code
+      >
+      in its panel. A menu a site opens itself can use them too. A panel that a script
+      opens, as <code>bindMenu</code> does, is a <code>menu-panel</code>. It
+      shows while the element around it has the class <code>open</code>.
+    </p>
+  </RichText>
+
+  <section class="flex-vertical-nowrap align-items-stretch gap-7">
+    <RichText document>
+      <h2>Examples</h2>
+    </RichText>
+    <Example name="patterns/menu" heading="Menu rows">
+      <code>menu-list</code> holds <code>menu-item</code> rows. Each has an optional
+      <code>menu-item-mark</code>, a <code>menu-item-title</code> and a
+      <code>menu-item-text</code>. The row for the current page carries
+      <code>aria-current</code>.
+    </Example>
+  </section>
+</DocsLayout>

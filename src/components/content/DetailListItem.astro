@@ -1,0 +1,64 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Name of the value. */
+  term?: string;
+  /** Keep the line breaks typed into the value. */
+  multiline?: boolean;
+};
+
+const {
+  render = true,
+  term,
+  multiline = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+---
+
+{
+  render && term && content && (
+    <div class:list={["detail-list_row", className]} {...rest}>
+      <dt class="detail-list_term text-style-small">{term}</dt>
+      <dd class:list={["detail-list_value", multiline && "multiline"]}>
+        <Fragment set:html={content} />
+      </dd>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .detail-list_row {
+      display: grid;
+      align-items: baseline;
+      gap: var(--space-1) var(--space-5);
+      padding-block: var(--space-3);
+      border-bottom: var(--border-width) solid var(--border);
+
+      @media (width >= 48rem) {
+        grid-template-columns: minmax(8rem, 12rem) 1fr;
+      }
+    }
+
+    .detail-list_term {
+      color: var(--text-2);
+    }
+
+    .detail-list_value {
+      min-width: 0;
+      max-width: 60ch;
+      overflow-wrap: anywhere;
+
+      &.multiline {
+        white-space: pre-line;
+      }
+    }
+  }
+</style>

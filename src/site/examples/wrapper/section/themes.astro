@@ -1,0 +1,23 @@
+---
+import Section from "../../../../components/wrapper/Section.astro";
+import ContentWrapper from "../../../../components/wrapper/ContentWrapper.astro";
+import Heading from "../../../../components/typography/Heading.astro";
+import Paragraph from "../../../../components/typography/Paragraph.astro";
+---
+
+<Section theme="dark" paddingTop="small" paddingBottom="small">
+  <ContentWrapper>
+    <Heading variant="h4" anchor={false}>Dark</Heading>
+    <Paragraph maxWidth={44}>
+      A section draws itself and everything in it in its own theme.
+    </Paragraph>
+  </ContentWrapper>
+</Section>
+<Section theme="brand" paddingTop="small" paddingBottom="small">
+  <ContentWrapper>
+    <Heading variant="h4" anchor={false}>Brand</Heading>
+    <Paragraph maxWidth={44}>
+      The brand theme, for the one band a page wants to stand out.
+    </Paragraph>
+  </ContentWrapper>
+</Section>

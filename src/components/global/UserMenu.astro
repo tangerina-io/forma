@@ -1,0 +1,306 @@
+---
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+import Avatar from "../media/Avatar.astro";
+import Icon from "../media/Icon.astro";
+import Spinner from "../media/Spinner.astro";
+import logOut from "../../assets/icons/log-out.svg";
+import { uid } from "../../utils/unique-id.ts";
+
+/** A link in the menu, under the account. */
+type UserMenuLink = { label: string; href: string; icon?: SvgComponent };
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Name of the signed-in account. */
+  name?: string | null;
+  /** Email of the signed-in account, shown under the name and whose first letter stands in for an empty name. Required. */
+  email?: string | null;
+  /** Address of the signed-in account's picture; omit to show its initials. */
+  image?: string | null;
+  /** Links under the account, each with an optional icon. */
+  links?: UserMenuLink[];
+  /** Page the sign-out item posts to; omit to show no sign-out item. */
+  signOutHref?: string;
+  /** Text of the sign-out item. */
+  signOutLabel?: string;
+  /** Name of the menu, read out with the account's name for the button that opens it. */
+  label?: string;
+  /**
+   * Menu style. `nav` sits at the end of a `Nav`'s bar, in its `bar` slot, and below 48rem opens across the screen
+   * under the bar, as the nav's own menu does.
+   */
+  variant?: "default" | "nav";
+};
+
+const {
+  render = true,
+  name,
+  email,
+  image,
+  links = [],
+  signOutHref,
+  signOutLabel = "Sign out",
+  label = "Account",
+  variant = "default",
+  class: className,
+  ...rest
+} = Astro.props;
+const menuId = uid("user-menu");
+const whoId = uid("user-menu-who");
+---
+
+{
+  render && email && (
+    <div
+      class:list={[
+        "user-menu_wrap",
+        variant !== "default" && variant,
+        className,
+      ]}
+      data-nav-sheet={variant === "nav" || undefined}
+      {...rest}
+    >
+      <button
+        class="user-menu_toggle"
+        type="button"
+        aria-label={`${label}, ${name || email}`}
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls={menuId}
+      >
+        <Avatar name={name} email={email} image={image} />
+      </button>
+      <div class="user-menu_panel menu-panel">
+        <div class="user-menu_panel_inner">
+          <div class="user-menu_who" id={whoId}>
+            <span class="menu-item-title">{name || email}</span>
+            {name && <span class="menu-item-text">{email}</span>}
+          </div>
+          <ul
+            class="user-menu_list menu-list"
+            id={menuId}
+            role="menu"
+            aria-label={label}
+            aria-describedby={whoId}
+          >
+            {links.map((link) => (
+              <li role="none">
+                <a class="menu-item" role="menuitem" href={link.href}>
+                  {link.icon && (
+                    <span class="menu-item-mark">
+                      <Icon src={link.icon} variant="small" />
+                    </span>
+                  )}
+                  <span class="menu-item-title">{link.label}</span>
+                </a>
+              </li>
+            ))}
+            {signOutHref && (
+              <li role="none">
+                <form
+                  class="user-menu_sign-out"
+                  method="post"
+                  action={signOutHref}
+                >
+                  <button class="menu-item" role="menuitem" type="submit">
+                    <span class="menu-item-mark">
+                      <span class="user-menu_idle">
+                        <Icon src={logOut} variant="small" />
+                      </span>
+                      <span class="user-menu_busy">
+                        <Spinner />
+                      </span>
+                    </span>
+                    <span class="menu-item-title">{signOutLabel}</span>
+                  </button>
+                </form>
+              </li>
+            )}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { markBusy } from "../../utils/busy.ts";
+  import { bindMenu } from "../../utils/menu.ts";
+
+  for (const menu of document.querySelectorAll<HTMLElement>(
+    ".user-menu_wrap",
+  )) {
+    // Sign out shows a spinner in place of its icon until the next page loads, and a second click sends nothing more.
+    // It stays on rather than turning off, since a focused item that turns off drops the focus to the page and the
+    // arrow keys no longer move through the menu.
+    const signOut = menu.querySelector<HTMLFormElement>(".user-menu_sign-out");
+    const signOutButton = signOut?.querySelector("button");
+    // The menu stays open while it signs out, or its spinner would go with it and nothing would say a sign-out runs.
+    const signingOut = () =>
+      signOutButton?.getAttribute("aria-busy") === "true";
+    signOut?.addEventListener("submit", (event) => {
+      if (signingOut()) {
+        event.preventDefault();
+        return;
+      }
+      markBusy(signOutButton, true);
+    });
+    // The browser can bring the page back from its history with the menu still signing out.
+    window.addEventListener("pageshow", () => markBusy(signOutButton, false));
+
+    const toggle = menu.querySelector<HTMLButtonElement>(".user-menu_toggle");
+    // From 48rem up a mouse opens it on hover, as a nav dropdown with `hover` does.
+    if (toggle) bindMenu(menu, toggle, { hover: true, holdOpen: signingOut });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .user-menu_wrap {
+      position: relative;
+      z-index: 10;
+      display: flex;
+
+      &.nav {
+        margin-inline-start: auto;
+      }
+    }
+
+    .user-menu_toggle {
+      position: relative;
+      display: inline-flex;
+      border-radius: var(--radius-round);
+      @media (hover: hover) {
+        &:hover {
+          --avatar-shade: 12%;
+        }
+      }
+
+      /* Reaches the size of the nav's other controls for a finger, without drawing it. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -0.25rem;
+      }
+    }
+
+    .user-menu_wrap.open .user-menu_toggle {
+      --avatar-shade: 12%;
+    }
+
+    .user-menu_panel {
+      inset-inline-end: 0;
+      min-width: 14rem;
+      transform-origin: top right;
+
+      /* Bridges the gap to the toggle, so the pointer can cross it without closing the panel. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: 100%;
+        height: calc(var(--space-2) - 0.5rem);
+      }
+    }
+
+    .user-menu_panel_inner {
+      display: grid;
+      gap: var(--space-1);
+      padding: var(--space-2);
+    }
+
+    /* The account sits in the same padding as the items, and a line sets it apart from what they do. */
+    .user-menu_who {
+      display: grid;
+      align-items: center;
+      row-gap: 0.2em;
+      padding: 0.6em 0.75em calc(0.6em + var(--space-1));
+      overflow-wrap: anywhere;
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .user-menu_sign-out [aria-busy="true"] {
+      cursor: default;
+
+      & .user-menu_idle {
+        display: none;
+      }
+
+      & .user-menu_busy {
+        display: flex;
+      }
+    }
+
+    .user-menu_idle {
+      display: flex;
+    }
+
+    .user-menu_busy {
+      display: none;
+    }
+
+    /* Below 48rem the `nav` panel opens across the screen under the bar. */
+    @media (width < 48rem) {
+      .user-menu_wrap.nav {
+        position: static;
+
+        & .user-menu_panel {
+          top: 100%;
+          inset-inline: 0;
+          display: grid;
+          grid-template-rows: 0fr;
+          width: auto;
+          min-width: 0;
+          max-width: none;
+          max-height: calc(100svh - var(--nav-height));
+          overflow-x: clip;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          opacity: 1;
+          translate: none;
+          background-color: var(--background);
+          border: 0;
+          border-bottom: var(--border-width) solid var(--border);
+          border-radius: 0;
+          box-shadow: none;
+          font-size: var(--text-main);
+          scale: none;
+          transition:
+            grid-template-rows var(--open-duration) var(--open-ease),
+            visibility var(--open-duration) var(--open-ease);
+          &::before {
+            content: none;
+          }
+        }
+
+        & .user-menu_panel_inner {
+          overflow: hidden;
+          opacity: 0;
+          padding: 0;
+          transition: opacity var(--open-duration) var(--open-ease);
+        }
+
+        &.open .user-menu_panel {
+          grid-template-rows: 1fr;
+          transition:
+            grid-template-rows var(--open-duration) var(--open-ease),
+            visibility 0s;
+        }
+
+        &.open .user-menu_panel_inner {
+          opacity: 1;
+        }
+
+        /* The rows keep the panel's look, their icons lined up with the logo above them. */
+        & .user-menu_who {
+          margin: var(--space-2) calc(var(--site-margin) - 0.75em) 0;
+        }
+
+        & .user-menu_list {
+          margin: 0 calc(var(--site-margin) - 0.75em) var(--space-4);
+        }
+      }
+    }
+  }
+</style>

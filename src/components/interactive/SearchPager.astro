@@ -1,0 +1,564 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Input from "../form/Input.astro";
+import Button from "./Button.astro";
+import Pager from "./Pager.astro";
+import EmptyState from "../content/EmptyState.astro";
+import Icon from "../media/Icon.astro";
+import searchIcon from "../../assets/icons/search.svg";
+import filterIcon from "../../assets/icons/list-filter.svg";
+import arrowIcon from "../../assets/icons/arrow.svg";
+import checkIcon from "../../assets/icons/check.svg";
+import { slotContent } from "../../utils/slots.ts";
+import { uid } from "../../utils/unique-id.ts";
+import type { Filter } from "../../utils/table-filters.ts";
+
+type Props = HTMLAttributes<"div"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Field label. */
+  label: string;
+  /** What is empty, as a short title. */
+  emptyHeading: string;
+  /** What to do about it. */
+  emptyText?: string;
+  /** Heading level of `emptyHeading`. */
+  emptyHeadingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  /**
+   * Attributes the Filter button offers, each row carrying its values as `data-filter-<key>` (see
+   * `filterAttributes`). Omit for no Filter button.
+   */
+  filters?: readonly Filter[];
+  /**
+   * Items per page.
+   *
+   * @min 1
+   * @int
+   */
+  pageSize?: number;
+};
+
+const {
+  render = true,
+  label,
+  emptyHeading,
+  emptyText,
+  emptyHeadingTag = "h3",
+  filters = [],
+  pageSize = 10,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const content = render ? await slotContent(Astro.slots) : "";
+const menuId = uid("search-pager-filters");
+const chipIds = filters.map((filter) => uid(`search-pager-${filter.key}`));
+---
+
+{
+  render && label && emptyHeading && content && (
+    <div
+      class:list={["search-pager_wrap", className]}
+      data-page-size={pageSize}
+      {...rest}
+    >
+      <div class="search-pager_bar">
+        <div class="search-pager_find" hidden>
+          <Input
+            variant="search"
+            label={label}
+            placeholder="Search"
+            labelHidden
+          />
+        </div>
+        {filters.length > 0 && (
+          <div class="search-pager_menu" data-pager-menu hidden>
+            <Button
+              emphasis="secondary"
+              icon={filterIcon}
+              compact
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls={menuId}
+              data-pager-toggle
+              spinner
+            >
+              Filter
+            </Button>
+            <div class="search-pager_panel menu-panel">
+              <div
+                class="search-pager_list menu-list"
+                id={menuId}
+                role="menu"
+                aria-label="Filter by"
+              >
+                {filters.map((filter) => (
+                  <button
+                    class="menu-item"
+                    type="button"
+                    role="menuitem"
+                    data-pager-add={filter.key}
+                  >
+                    <span class="menu-item-title">{filter.label}</span>
+                  </button>
+                ))}
+                <div
+                  class="search-pager_separator"
+                  role="separator"
+                  data-pager-separator
+                />
+                <button
+                  class="menu-item"
+                  type="button"
+                  role="menuitem"
+                  aria-disabled="true"
+                  data-pager-clear
+                >
+                  <span class="menu-item-title">Clear all</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {filters.length > 0 && (
+          <div class="search-pager_chips" hidden>
+            {filters.map((filter, index) => (
+              <div
+                class="search-pager_menu"
+                data-pager-chip={filter.key}
+                data-label={filter.label}
+                hidden
+              >
+                <button
+                  class="search-pager_chip"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls={chipIds[index]}
+                  aria-label={`${filter.label} filter`}
+                  data-pager-toggle
+                >
+                  <span class="search-pager_name">{filter.label}</span>
+                  <span class="search-pager_value" data-pager-value />
+                  <span class="search-pager_mark">
+                    <Icon src={arrowIcon} variant="small" bleed />
+                  </span>
+                </button>
+                <div class="search-pager_panel menu-panel">
+                  <div
+                    class="search-pager_list menu-list"
+                    id={chipIds[index]}
+                    role="menu"
+                    aria-label={filter.label}
+                  >
+                    {filter.options.map((option) => (
+                      <button
+                        class="search-pager_option menu-item"
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked="false"
+                        data-pager-option={option.value}
+                      >
+                        <span class="menu-item-title">{option.label}</span>
+                        <span class="search-pager_check">
+                          <Icon src={checkIcon} variant="small" bleed />
+                        </span>
+                      </button>
+                    ))}
+                    <div class="search-pager_separator" role="separator" />
+                    <button
+                      class="menu-item"
+                      type="button"
+                      role="menuitem"
+                      data-pager-remove
+                    >
+                      <span class="menu-item-title">Clear</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div class="search-pager_pager" hidden>
+          <Pager live />
+        </div>
+      </div>
+      <div class="search-pager_items">
+        <Fragment set:html={content} />
+      </div>
+      <div class="search-pager_none" role="status" hidden>
+        <EmptyState
+          icon={searchIcon}
+          heading={emptyHeading}
+          text={emptyText}
+          headingTag={emptyHeadingTag}
+        />
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { bindMenu } from "../../utils/menu.ts";
+
+  const FILTERS_HINT = "Try other filters.";
+  const BOTH_HINT = "Try another search or other filters.";
+
+  for (const pager of document.querySelectorAll<HTMLElement>(
+    ".search-pager_wrap",
+  )) {
+    const find = pager.querySelector<HTMLElement>(".search-pager_find");
+    const input = find?.querySelector("input");
+    const items = pager.querySelector<HTMLElement>(".search-pager_items");
+    const none = pager.querySelector<HTMLElement>(".search-pager_none");
+    const bar = pager.querySelector<HTMLElement>(".search-pager_pager");
+    const count = bar?.querySelector<HTMLElement>(".pager_range");
+    const previous = bar?.querySelector<HTMLButtonElement>(
+      '[data-pager="previous"]',
+    );
+    const next = bar?.querySelector<HTMLButtonElement>('[data-pager="next"]');
+    if (!find || !input || !items || !none || !bar || !count) continue;
+    if (!previous || !next) continue;
+    const entries = [...items.querySelectorAll<HTMLElement>("[data-search]")];
+    // With nothing to find or page through, the field and the pager stay hidden.
+    if (entries.length === 0) continue;
+    const size = Number(pager.dataset.pageSize) || 10;
+    let page = 0;
+    find.hidden = false;
+    bar.hidden = false;
+
+    // EmptyState's hint names what hides the rows, so the table's own search hint is kept to come back to.
+    const hint = none.querySelector<HTMLElement>("p");
+    const searchHint = hint?.textContent ?? "";
+
+    // A panel opens under its toggle and moves left as far as the table's own edges allow, so it stays on screen.
+    const placer = (wrap: HTMLElement) => () => {
+      const panel = wrap.querySelector<HTMLElement>(".search-pager_panel");
+      if (!panel) return;
+      panel.style.removeProperty("--_shift");
+      const box = pager.getBoundingClientRect();
+      const { left } = panel.getBoundingClientRect();
+      // The width before the opening scale, which would make the panel look narrower than it ends.
+      const right = left + panel.offsetWidth;
+      const shift = Math.max(box.left - left, Math.min(0, box.right - right));
+      panel.style.setProperty("--_shift", `${shift}px`);
+    };
+
+    const filterWrap = pager.querySelector<HTMLElement>("[data-pager-menu]");
+    const filterToggle = filterWrap?.querySelector<HTMLElement>(
+      "[data-pager-toggle]",
+    );
+    const filterMenu =
+      filterWrap && filterToggle
+        ? bindMenu(filterWrap, filterToggle, { place: placer(filterWrap) })
+        : null;
+    const chipList = pager.querySelector<HTMLElement>(".search-pager_chips");
+    const clear = pager.querySelector<HTMLElement>("[data-pager-clear]");
+    const separator = pager.querySelector<HTMLElement>(
+      "[data-pager-separator]",
+    );
+    const adders = [...pager.querySelectorAll<HTMLElement>("[data-pager-add]")];
+    const chips = new Map(
+      [...pager.querySelectorAll<HTMLElement>("[data-pager-chip]")].map(
+        (wrap) => {
+          const toggle = wrap.querySelector<HTMLElement>("[data-pager-toggle]");
+          const menu = toggle
+            ? bindMenu(wrap, toggle, { place: placer(wrap) })
+            : null;
+          return [wrap.dataset.pagerChip ?? "", { wrap, toggle, menu }];
+        },
+      ),
+    );
+    // In the order the user added them, which is the order the chips show.
+    const added: string[] = [];
+    if (filterWrap) filterWrap.hidden = false;
+
+    const valueOf = (key: string) => chips.get(key)?.wrap.dataset.value ?? "";
+
+    const show = () => {
+      const query = input.value.trim().toLowerCase();
+      const chosen = added
+        .map((key) => [key, valueOf(key)] as const)
+        .filter(([, value]) => value !== "");
+      const matches = entries.filter(
+        (entry) =>
+          (entry.dataset.search ?? "").toLowerCase().includes(query) &&
+          chosen.every(([key, value]) =>
+            (entry.getAttribute(`data-filter-${key}`) ?? "")
+              .split(" ")
+              .includes(value),
+          ),
+      );
+      const pages = Math.max(1, Math.ceil(matches.length / size));
+      page = Math.min(page, pages - 1);
+      const first = page * size;
+      const shown = new Set(matches.slice(first, first + size));
+      for (const entry of entries) entry.hidden = !shown.has(entry);
+      none.hidden = matches.length > 0;
+      items.hidden = matches.length === 0;
+      const total = `${matches.length} ${matches.length === 1 ? "item" : "items"}`;
+      count.textContent =
+        matches.length === 0
+          ? total
+          : `${first + 1}–${first + shown.size} of ${total}`;
+      if (hint) {
+        hint.textContent =
+          chosen.length === 0 ? searchHint : query ? BOTH_HINT : FILTERS_HINT;
+      }
+      const focused = document.activeElement;
+      previous.disabled = page === 0;
+      next.disabled = page === pages - 1;
+      if (focused === previous && previous.disabled) next.focus();
+      if (focused === next && next.disabled) previous.focus();
+
+      if (chipList) chipList.hidden = added.length === 0;
+      for (const adder of adders) {
+        adder.hidden = added.includes(adder.dataset.pagerAdd ?? "");
+      }
+      // Kept in the list while it can do nothing, so the menu holds still and a screen reader still finds it.
+      clear?.setAttribute("aria-disabled", String(added.length === 0));
+      if (separator) separator.hidden = added.length === adders.length;
+    };
+
+    const refresh = () => {
+      page = 0;
+      show();
+    };
+
+    const choose = (key: string, value: string) => {
+      const chip = chips.get(key);
+      if (!chip) return;
+      chip.wrap.dataset.value = value;
+      let words = "";
+      for (const option of chip.wrap.querySelectorAll<HTMLElement>(
+        "[data-pager-option]",
+      )) {
+        const picked = option.dataset.pagerOption === value;
+        option.setAttribute("aria-checked", String(picked));
+        if (picked) words = option.textContent?.trim() ?? "";
+      }
+      const shownValue = chip.wrap.querySelector("[data-pager-value]");
+      if (shownValue) shownValue.textContent = words;
+      // The name and value sit in separate boxes, which some browsers read as one word.
+      const name = chip.wrap.dataset.label ?? key;
+      chip.toggle?.setAttribute(
+        "aria-label",
+        words ? `${name}: ${words}` : `${name} filter`,
+      );
+    };
+
+    const remove = (key: string) => {
+      const at = added.indexOf(key);
+      const chip = chips.get(key);
+      if (at === -1 || !chip) return;
+      chip.menu?.close();
+      choose(key, "");
+      chip.wrap.hidden = true;
+      added.splice(at, 1);
+    };
+
+    for (const adder of adders) {
+      adder.addEventListener("click", () => {
+        const key = adder.dataset.pagerAdd ?? "";
+        const chip = chips.get(key);
+        if (!chip || !chipList) return;
+        filterMenu?.close();
+        chipList.appendChild(chip.wrap);
+        chip.wrap.hidden = false;
+        added.push(key);
+        // A chip with no value yet hides no row, so the page stays where it is.
+        show();
+        chip.menu?.open(true);
+      });
+    }
+
+    for (const [key, chip] of chips) {
+      for (const option of chip.wrap.querySelectorAll<HTMLElement>(
+        "[data-pager-option]",
+      )) {
+        option.addEventListener("click", () => {
+          choose(key, option.dataset.pagerOption ?? "");
+          chip.menu?.close(true);
+          refresh();
+        });
+      }
+      chip.wrap
+        .querySelector("[data-pager-remove]")
+        ?.addEventListener("click", () => {
+          const hidRows = valueOf(key) !== "";
+          remove(key);
+          if (hidRows) refresh();
+          else show();
+          filterToggle?.focus();
+        });
+    }
+
+    clear?.addEventListener("click", () => {
+      if (clear.getAttribute("aria-disabled") === "true") return;
+      filterMenu?.close();
+      for (const key of [...added]) remove(key);
+      refresh();
+      filterToggle?.focus();
+    });
+
+    input.addEventListener("input", refresh);
+    previous.addEventListener("click", () => {
+      page -= 1;
+      show();
+    });
+    next.addEventListener("click", () => {
+      page += 1;
+      show();
+    });
+    show();
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .search-pager_wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      width: 100%;
+
+      /* A phone: the search fills its line beside the Filter button, and the chips come before the pager. */
+      @media (width < 48rem) {
+        & .search-pager_find {
+          flex: 1 1 0;
+          min-width: 0;
+          max-width: none;
+        }
+
+        & .search-pager_chips {
+          order: 0;
+        }
+
+        & .search-pager_pager {
+          flex-basis: 100%;
+          order: 1;
+        }
+      }
+    }
+
+    .search-pager_bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      /* The Filter button belongs to the search, so it sits closer to it than the lines sit to each other. */
+      gap: var(--space-3) var(--space-2);
+    }
+
+    /* Narrower than a form field, so the Filter button and the pager share its line; it gives way before they wrap. */
+    .search-pager_find {
+      flex: 1 1 18rem;
+      max-width: 26rem;
+    }
+
+    .search-pager_pager {
+      margin-inline-start: auto;
+    }
+
+    /* A line of their own under the bar */
+    .search-pager_chips {
+      flex-basis: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      order: 1;
+    }
+
+    /* Menu */
+    .search-pager_menu {
+      position: relative;
+      display: flex;
+
+      &.open {
+        z-index: 10;
+      }
+    }
+
+    .search-pager_panel {
+      inset-inline-start: var(--_shift, 0);
+      min-width: max(100%, 12rem);
+      transform-origin: top left;
+    }
+
+    .search-pager_list {
+      padding: var(--space-2);
+    }
+
+    /* A choice's check sits at the row's end */
+    .search-pager_option {
+      grid-template-columns: 1fr auto;
+    }
+
+    .search-pager_check {
+      display: flex;
+      opacity: var(--icon-faded-opacity);
+      visibility: hidden;
+
+      [aria-checked="true"] > & {
+        visibility: visible;
+      }
+    }
+
+    /* Sets the clearing apart from the choices */
+    .search-pager_separator {
+      border-block-start: var(--border-width) solid var(--border);
+    }
+
+    /* Chip: as tall as the search field and dressed like it, its name faded before its value */
+    /* A button's padding and gap, since it opens a menu as the Filter button does */
+    .search-pager_chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      height: var(--field-height);
+      padding-inline: 1.5em;
+      color: var(--text);
+      background-color: var(--background-2);
+      border: var(--border-width) solid var(--field-border);
+      border-radius: var(--radius-small);
+      transition:
+        background-color var(--hover-duration) var(--hover-ease),
+        border-color var(--hover-duration) var(--hover-ease);
+
+      &:focus-visible {
+        border-color: var(--text);
+        outline: 0;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--background-3);
+        }
+      }
+    }
+
+    .search-pager_name {
+      color: var(--text-2);
+    }
+
+    .search-pager_value {
+      font-weight: var(--primary-medium);
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .search-pager_mark {
+      display: flex;
+      rotate: 90deg;
+      opacity: var(--icon-faded-opacity);
+      transition: rotate var(--open-duration) var(--open-ease);
+
+      .search-pager_menu.open & {
+        rotate: -90deg;
+      }
+    }
+  }
+</style>

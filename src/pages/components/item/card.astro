@@ -1,0 +1,37 @@
+---
+import ComponentPage from "../../../site/ComponentPage.astro";
+import Example from "../../../site/Example.astro";
+import RichText from "../../../components/typography/RichText.astro";
+---
+
+<ComponentPage component="item/Card">
+  <Example name="item/card/default" heading="Default">
+    An icon, a title, a line of text and a button, on a filled box. The icon
+    takes the color around it, or the headings' accent with
+    <code>iconColor="accent"</code> for the card that leads a set.
+  </Example>
+  <Example name="item/card/compact" heading="Compact and themed">
+    A compact card sets its parts closer, for a small grid, and its button is
+    the primary one. <code>theme</code> draws a card in another theme, such as
+    <code>invert</code> for one that stands out of its set.
+  </Example>
+  <Example name="item/card/pictures" heading="With a picture">
+    A <code>cover</code> card lays its words over the picture; a
+    <code>stacked</code> card sets them under it, with no box around, and closes with
+    a link.
+  </Example>
+
+  <RichText slot="guidance" document>
+    <h2>Guidelines</h2>
+    <ul>
+      <li>
+        Cards of one set share a variant, so they line up. Put them in a
+        <code>Grid</code>; a card fills its cell.
+      </li>
+      <li>
+        A new look for a card is a variant of <code>Card</code>, never a second
+        card component.
+      </li>
+    </ul>
+  </RichText>
+</ComponentPage>

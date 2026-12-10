@@ -1,0 +1,86 @@
+---
+import DocsLayout from "../site/DocsLayout.astro";
+import RichText from "../components/typography/RichText.astro";
+import Grid from "../components/wrapper/Grid.astro";
+import Card from "../components/item/Card.astro";
+import compass from "../assets/icons/compass.svg";
+import layers from "../assets/icons/layers.svg";
+import shapes from "../assets/icons/shapes.svg";
+import fileText from "../assets/icons/file-text.svg";
+---
+
+<DocsLayout
+  heading="Tangerina Design"
+  lead="The styles, components, icons and font of every Tangerina site."
+>
+  <Grid medium={2}>
+    <Card
+      icon={compass}
+      heading="Get started"
+      text="Install the package, load its styles and font, and place your first component."
+      buttonLabel="Get started"
+      buttonHref="/get-started"
+    />
+    <Card
+      icon={layers}
+      heading="Foundations"
+      text="The tokens of color, type, spacing, corners and motion, the icons and a list of all components."
+      buttonLabel="View the foundations"
+      buttonHref="/foundations"
+    />
+    <Card
+      icon={shapes}
+      heading="Patterns"
+      text="The classes several components share, for fields, menus, surfaces, tables, text and layout, and the utilities."
+      buttonLabel="View the patterns"
+      buttonHref="/patterns"
+    />
+    <Card
+      icon={fileText}
+      heading="License"
+      text="The package is free to use under the MIT License."
+      buttonLabel="View the license"
+      buttonHref="/license"
+    />
+  </Grid>
+
+  <RichText document>
+    <h2>What the package holds</h2>
+    <p>
+      The Tangerina website, the Account site and the Help site are built from
+      the same parts. They live in <code>@tangerina-io/design</code>, and each
+      site installs them like any other dependency.
+    </p>
+    <ul>
+      <li>
+        <strong>Tokens and styles</strong>: the colors of the light, dark and
+        brand themes, the type scale, the spacing, the radii and the motion, as
+        CSS custom properties, with the pattern and utility classes built on
+        them.
+      </li>
+      <li>
+        <strong>Components</strong>: Astro components for every part a page
+        needs, from a button to a sign-in layout. They ship as source, and your
+        site's build compiles them.
+      </li>
+      <li>
+        <strong>Icons and the font</strong>: the UI icons, the Tangerina and
+        Deformable marks, and the Inter variable font.
+      </li>
+      <li>
+        <strong>Rules and skills</strong>: <code>LUMOS.md</code>, the rules for
+        building pages and components, and the skills that help an AI assistant
+        follow them.
+      </li>
+    </ul>
+    <h2>How it is built</h2>
+    <p>
+      The package is built on Lumos for Astro, a component framework styled with
+      plain CSS and custom properties. A page is composed from components, and
+      each component owns its CSS and script. A look that several places share
+      is a variant of a component, never a stack of classes. Every style sits in
+      a cascade layer, so a utility class always wins over a component, and a
+      component over a pattern.
+    </p>
+  </RichText>
+</DocsLayout>

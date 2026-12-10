@@ -1,0 +1,313 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Avatar from "../media/Avatar.astro";
+import Icon from "../media/Icon.astro";
+import Eyebrow from "../typography/Eyebrow.astro";
+import FormattedDate from "../utility/FormattedDate.astro";
+import FileList from "./FileList.astro";
+import file from "../../assets/icons/file.svg";
+import type { ChatMessage, ThreadMessage } from "../../utils/message-thread.ts";
+
+type Base = HTMLAttributes<"ol"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+};
+
+type Props = Base &
+  (
+    | {
+        /** Messages drawn with the page, oldest first. */
+        messages?: ThreadMessage[];
+        /** Thread look. `default` signs each message as a card; `chat` shows the viewer's as bubbles beside the other side's text. */
+        variant?: "default";
+        /** Heading level of each message's writer, the next level under the section's heading. */
+        headingTag?: "h3" | "h4" | "h5" | "h6";
+        /** Shown in place of a message with neither text nor attachments. */
+        emptyText?: string;
+        filesLabel?: never;
+      }
+    | {
+        /** Messages drawn with the page, oldest first. A script fills an empty thread with `messageItem` from `utils/message-thread.ts`. */
+        messages?: ChatMessage[];
+        /** Thread look. `default` signs each message as a card; `chat` shows the viewer's as bubbles beside the other side's text. */
+        variant: "chat";
+        headingTag?: never;
+        emptyText?: never;
+        /** Accessible label of a message's files. */
+        filesLabel?: string;
+      }
+  );
+
+type AllProps = Base & {
+  messages?: (ThreadMessage | ChatMessage)[];
+  variant?: "default" | "chat";
+  headingTag?: "h3" | "h4" | "h5" | "h6";
+  emptyText?: string;
+  filesLabel?: string;
+};
+
+const {
+  render = true,
+  messages = [],
+  variant = "default",
+  headingTag: Tag = "h3",
+  emptyText = "No text or attachments.",
+  filesLabel = "Attachments",
+  class: className,
+  ...rest
+} = Astro.props as AllProps;
+
+const cards = variant === "default" ? (messages as ThreadMessage[]) : [];
+const chat = variant === "chat" ? (messages as ChatMessage[]) : [];
+---
+
+{
+  render && (
+    <ol
+      class:list={[
+        "message-thread_wrap",
+        variant !== "default" && variant,
+        className,
+      ]}
+      {...rest}
+    >
+      {cards.map(
+        ({ author, badge, avatar, date, text, mine, attachments = [] }) => (
+          <li
+            class:list={[
+              "message-thread_item outlined-frame",
+              mine && "is-mine filled-surface",
+            ]}
+          >
+            <article class="message-thread_article">
+              <div class="message-thread_byline">
+                {avatar && <Avatar {...avatar} loading="lazy" />}
+                <header class="message-thread_header">
+                  <div class="message-thread_identity">
+                    <Tag
+                      class="message-thread_author text-style-main truncate"
+                      data-tooltip-overflow
+                    >
+                      {author}
+                    </Tag>
+                    {badge && (
+                      <Eyebrow tag="span" variant="tag">
+                        {badge}
+                      </Eyebrow>
+                    )}
+                  </div>
+                  <span class="text-style-small color-faded">
+                    <span class="message-thread_date">
+                      <FormattedDate
+                        date={date}
+                        format={{ dateStyle: "long" }}
+                      />
+                    </span>{" "}
+                    at{" "}
+                    <span class="message-thread_date">
+                      <FormattedDate
+                        date={date}
+                        format={{
+                          hour: "numeric",
+                          minute: "2-digit",
+                          timeZoneName: "short",
+                        }}
+                      />
+                    </span>
+                  </span>
+                </header>
+              </div>
+              {text && (
+                <p
+                  class="message-thread_text text-style-main"
+                  set:text={text}
+                />
+              )}
+              {!text && attachments.length === 0 && (
+                <p class="message-thread_text text-style-main color-faded">
+                  {emptyText}
+                </p>
+              )}
+              {attachments.length > 0 && <FileList items={attachments} />}
+            </article>
+          </li>
+        ),
+      )}
+      {chat.map(({ author, text = "", mine, files = [] }) => (
+        <li class:list={["message-thread_item", mine && "is-mine"]}>
+          <span class="sr-only">{author}: </span>
+          {files.length > 0 && (
+            <ul class="message-thread_files" aria-label={filesLabel}>
+              {files.map((name) => (
+                <li class="input-chip text-style-small">
+                  <Icon src={file} variant="small" />
+                  <span class="truncate" data-tooltip-overflow>
+                    {name}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div
+            class="message-thread_body"
+            hidden={text.trim() === ""}
+            set:text={text}
+          />
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .message-thread_wrap {
+      display: grid;
+      gap: var(--space-4);
+      width: 100%;
+      &:empty {
+        display: none;
+      }
+      &.chat {
+        display: flex;
+        flex-direction: column;
+        width: auto;
+      }
+    }
+
+    /* Others' cards are outlined; the viewer's own are filled, the border kept but unseen so both are the same size. */
+    .message-thread_wrap:not(.chat) > .message-thread_item {
+      padding: var(--space-6);
+      &.is-mine {
+        border-color: transparent;
+      }
+    }
+
+    /* A message, then its actions under it: the viewer's at the end of the line, under its bubble, the other side's at
+       the start */
+    .message-thread_wrap.chat > .message-thread_item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      &.is-mine {
+        align-self: flex-end;
+        align-items: flex-end;
+        max-width: min(36rem, 85%);
+      }
+    }
+
+    .message-thread_article {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    /* The writer's avatar beside their name and date, level with the top of the name. */
+    .message-thread_byline {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    /* The writer, then the date on the line below. */
+    .message-thread_header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+
+    /* The name's box is trimmed at the top to its capitals but not below, so centering would set the badge low; instead
+       the badge's word starts level with the name's capitals, as the avatar does, and its pill reaches up into the
+       card's padding, so a badged name and its date sit exactly where an unbadged one's do. */
+    .message-thread_identity {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--space-2);
+      min-width: 0;
+      & > .eyebrow_wrap {
+        margin-block-start: calc(var(--space-1) * -1);
+      }
+    }
+
+    /* The day and the time each kept whole, so a narrow byline breaks only between them. */
+    .message-thread_date {
+      white-space: nowrap;
+    }
+
+    .message-thread_author {
+      max-width: 100%;
+      font-weight: var(--primary-medium);
+    }
+
+    /* The message as typed: its line breaks kept, and a long word or address wrapped rather than widening the page. */
+    .message-thread_text {
+      max-width: 75ch;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message-thread_body {
+      min-width: 0;
+      .message-thread_item.is-mine > & {
+        padding: var(--space-3) var(--space-4);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background-color: var(--background-2);
+        border-radius: var(--radius-single-line);
+      }
+      /* Lines the other side's first line up with the viewer's text, which sits inside the bubble's padding */
+      .message-thread_item:not(.is-mine) > & {
+        align-self: stretch;
+        padding-top: 0.25em;
+        overflow-wrap: break-word;
+      }
+    }
+
+    .message-thread_files {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    /* Under the viewer's message, the first button sits at the bubble's end; under the other side's, at its start */
+    .message-thread_actions {
+      display: flex;
+      gap: var(--space-1);
+      .message-thread_item.is-mine > & {
+        margin-right: -0.5rem;
+      }
+      .message-thread_item:not(.is-mine) > & {
+        margin-left: -0.5rem;
+      }
+    }
+
+    /* An icon button under a message, such as Copy. Its icon is drawn in the text color and faded whole, not drawn in
+       the see-through --text-2, so the crossing strokes of an icon do not darken. */
+    .message-thread_action {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      color: var(--text);
+      border-radius: var(--radius-small);
+      transition:
+        color var(--hover-duration) var(--hover-ease),
+        background-color var(--hover-duration) var(--hover-ease);
+      & > .icon {
+        grid-area: 1 / 1;
+        opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+        transition: opacity var(--hover-duration) var(--hover-ease);
+      }
+      @media (hover: hover) {
+        &:hover {
+          --_icon-opacity: 1;
+          background-color: var(--background-2);
+        }
+      }
+    }
+  }
+</style>

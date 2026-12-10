@@ -1,0 +1,330 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../media/Icon.astro";
+import arrow from "../../assets/icons/arrow.svg";
+import { slotContent } from "../../utils/slots.ts";
+import { uid } from "../../utils/unique-id.ts";
+
+/** A heading of the page, as Markdown lists them. */
+interface Heading {
+  /**
+   * Heading level, 2 for an h2.
+   * @min 1
+   * @max 6
+   * @int
+   */
+  depth: number;
+  /** The heading's id. */
+  slug: string;
+  /** The heading's text. */
+  text: string;
+}
+
+interface Props extends HTMLAttributes<"nav"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Headings of the page. Only h2 and h3 are listed, each h3 under the h2 before it. */
+  headings: Heading[];
+  /** Words over the list. */
+  label?: string;
+  /** `default` is the column beside the article, from 80rem. `inline` folds at the top of the article below that. */
+  variant?: "default" | "inline";
+  /** Where an entry may wrap, such as after the `_` of a code name. Omit to wrap only at spaces. */
+  breaks?: RegExp;
+  /** Shortens an h3's text under its h2, such as a member's name without its owner's. Omit to show the text whole. */
+  shorten?: (text: string, parent: string) => string;
+}
+
+const {
+  render = true,
+  headings,
+  label = "On this page",
+  variant = "default",
+  breaks,
+  shorten,
+  class: className,
+  ...rest
+} = Astro.props;
+
+interface Link {
+  /** The heading the entry opens. */
+  heading: Heading;
+  /** The text shown, split where it may wrap. */
+  parts: string[];
+}
+
+const split = (text: string) => (breaks ? text.split(breaks) : [text]);
+
+const entries: (Link & { members: Link[] })[] = [];
+for (const heading of headings.filter(
+  ({ depth }) => depth === 2 || depth === 3,
+)) {
+  const owner = entries.at(-1);
+  if (heading.depth === 3 && owner?.heading.depth === 2)
+    owner.members.push({
+      heading,
+      parts: split(
+        shorten ? shorten(heading.text, owner.heading.text) : heading.text,
+      ),
+    });
+  else
+    entries.push({
+      heading,
+      parts: split(heading.text),
+      members: [],
+    });
+}
+
+/* The column holds what is slotted under the list, and holds it alone on a
+   page with no headings. The inline variant drops it. */
+const footer =
+  render && variant === "default" ? await slotContent(Astro.slots) : "";
+const hasEntries = entries.length > 0;
+
+const Root = variant === "inline" ? "details" : hasEntries ? "nav" : "div";
+const Label = variant === "inline" ? "summary" : "p";
+const labelId = uid(`table-of-contents-${variant}-label`);
+---
+
+{
+  render && (hasEntries || footer) && (
+    <Root
+      class:list={[
+        "table-of-contents_wrap",
+        variant !== "default" && variant,
+        className,
+      ]}
+      aria-labelledby={hasEntries ? labelId : undefined}
+      {...rest}
+    >
+      {hasEntries && (
+        <Label class="table-of-contents_label" id={labelId}>
+          {label}
+          {variant === "inline" && (
+            <span class="table-of-contents_chevron">
+              <Icon src={arrow} variant="small" bleed />
+            </span>
+          )}
+        </Label>
+      )}
+      {hasEntries && (
+        <ul class="table-of-contents_list">
+          {entries.map(({ heading, parts, members }) => (
+            <li>
+              <a
+                class:list={[
+                  "table-of-contents_link",
+                  heading.depth === 3 && "nested",
+                ]}
+                href={`#${heading.slug}`}
+              >
+                {parts.map((part, index) =>
+                  index > 0 ? [<wbr />, part] : part,
+                )}
+              </a>
+              {members.length > 0 && (
+                <ul>
+                  {members.map((member) => (
+                    <li>
+                      <a
+                        class="table-of-contents_link nested"
+                        href={`#${member.heading.slug}`}
+                      >
+                        {member.parts.map((part, index) =>
+                          index > 0 ? [<wbr />, part] : part,
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {footer && (
+        <div class="table-of-contents_footer">
+          <Fragment set:html={footer} />
+        </div>
+      )}
+    </Root>
+  )
+}
+
+<script>
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>(".table-of-contents_link"),
+  ];
+  const targets = [...new Set(links.map((link) => link.hash))]
+    .map((hash) => document.getElementById(hash.slice(1)))
+    .filter((target): target is HTMLElement => target !== null);
+
+  const box = document.querySelector<HTMLElement>(
+    ".table-of-contents_wrap:not(.inline)",
+  );
+
+  if (targets.length > 0) {
+    const mark = () => {
+      const line = window.innerHeight * 0.3;
+      let active = targets[0];
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top <= line) active = target;
+      }
+      for (const link of links) {
+        const on = link.hash === `#${active.id}`;
+        if (on) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+        if (on && box?.contains(link) && box.scrollHeight > box.clientHeight) {
+          const top =
+            link.getBoundingClientRect().top -
+            box.getBoundingClientRect().top +
+            box.scrollTop;
+          if (
+            top < box.scrollTop ||
+            top > box.scrollTop + box.clientHeight - link.offsetHeight
+          )
+            box.scrollTop = top - box.clientHeight / 2;
+        }
+      }
+    };
+
+    let queued = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          mark();
+        });
+      },
+      { passive: true },
+    );
+    mark();
+  }
+
+  for (const toggle of document.querySelectorAll<HTMLDetailsElement>(
+    ".table-of-contents_wrap.inline",
+  )) {
+    toggle.addEventListener("click", (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest(".table-of-contents_link")
+      )
+        toggle.open = false;
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .table-of-contents_wrap {
+      display: none;
+      font-size: var(--text-small);
+
+      &.inline {
+        display: block;
+        margin-bottom: var(--space-6);
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-small);
+      }
+
+      /* In step with SidebarLayout, whose aside column opens at 80rem */
+      @media (width >= 80rem) {
+        position: sticky;
+        top: var(--nav-height);
+        display: block;
+        max-height: calc(100svh - var(--nav-height));
+        overflow-y: auto;
+        padding-block: var(--space-8);
+
+        &.inline {
+          display: none;
+        }
+      }
+    }
+
+    /* What is slotted under the list sets its text at the sidebar's size, and
+       sits at the gap between the sidebar's groups, so it reads the same in
+       either column. */
+    .table-of-contents_footer {
+      font-size: var(--text-small);
+
+      .table-of-contents_list + & {
+        margin-top: var(--space-5);
+      }
+    }
+
+    .table-of-contents_label {
+      margin-bottom: var(--space-3);
+      font-size: var(--text-small);
+      font-weight: var(--primary-medium);
+      color: var(--text-2);
+
+      .table-of-contents_wrap.inline & {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        margin-bottom: 0;
+        padding: var(--space-2) var(--space-3);
+        cursor: pointer;
+        list-style: none;
+        &::-webkit-details-marker {
+          display: none;
+        }
+      }
+    }
+
+    /* In the text color, not the label's see-through gray, and faded whole */
+    .table-of-contents_chevron {
+      display: flex;
+      flex: none;
+      color: var(--text);
+      opacity: var(--icon-faded-opacity);
+      transition: rotate var(--open-duration) var(--open-ease);
+
+      .table-of-contents_wrap[open] & {
+        rotate: 90deg;
+      }
+    }
+
+    .table-of-contents_list {
+      display: flex;
+      flex-direction: column;
+
+      .table-of-contents_wrap.inline & {
+        margin: 0 var(--space-3) var(--space-3);
+      }
+    }
+
+    .table-of-contents_link {
+      /* A long name's next lines hang in, less than a member does, so they read as its rest and not as another entry */
+      --_hang: 0.5em;
+      display: block;
+      padding: 0.3em 0 0.3em var(--_hang);
+      color: var(--text-2);
+      line-height: var(--line-height-large);
+      text-indent: calc(var(--_hang) * -1);
+      overflow-wrap: break-word;
+      transition: color var(--hover-duration) var(--hover-ease);
+
+      &.nested {
+        padding-inline-start: calc(var(--space-3) + var(--_hang));
+      }
+      &:focus-visible {
+        outline-offset: var(--focus-offset-inner);
+      }
+      &[aria-current="location"] {
+        color: var(--text);
+        font-weight: var(--primary-medium);
+      }
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
+    }
+  }
+</style>

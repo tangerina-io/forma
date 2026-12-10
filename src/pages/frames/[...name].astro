@@ -1,0 +1,58 @@
+---
+import "../../styles/global.css";
+import BaseHead from "../../components/utility/BaseHead.astro";
+import Tooltip from "../../components/global/Tooltip.astro";
+
+/* A page drawn inside an example's frame on a component page, for parts that only make sense on a page of their own,
+   such as the bar, the footer and the layouts. Each is a file of `src/site/frames/`. */
+
+type FrameModule = { default: (props: Record<string, unknown>) => unknown };
+
+export function getStaticPaths() {
+  const modules = import.meta.glob<FrameModule>(
+    "../../site/frames/**/*.astro",
+    { eager: true },
+  );
+  return Object.entries(modules).map(([path, module]) => ({
+    params: { name: path.replace(/^.*\/site\/frames\/|\.astro$/g, "") },
+    props: { Page: module.default },
+  }));
+}
+
+const { Page } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      siteName="Tangerina Design"
+      siteDescription="A page drawn inside an example of the design website."
+      title="Example"
+      noindex
+    />
+  </head>
+  <body>
+    <Page />
+    <Tooltip />
+  </body>
+</html>
+
+<script>
+  // The frame follows the theme its page switches to, so the example never shows the other one.
+  const outer = window.parent === window ? null : window.parent.document;
+  if (outer) {
+    const follow = () => {
+      for (const theme of ["theme-light", "theme-dark"])
+        document.documentElement.classList.toggle(
+          theme,
+          outer.documentElement.classList.contains(theme),
+        );
+    };
+    follow();
+    new MutationObserver(follow).observe(outer.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  }
+</script>

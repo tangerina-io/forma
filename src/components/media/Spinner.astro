@@ -1,0 +1,87 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import spinner from "../../assets/icons/spinner.svg";
+
+interface Props extends HTMLAttributes<"span"> {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** What is loading, read out by screen readers, such as "Loading card fields". Omit when the text beside it already
+   *  says what is loading; the spinner is then hidden from them. */
+  label?: string;
+  /** `inline` turns beside text, at the text's size. `region` holds the place of a part still loading and turns in
+   *  its middle. */
+  variant?: "inline" | "region";
+}
+
+const {
+  render = true,
+  label,
+  variant = "inline",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{
+  render && (
+    <span
+      class:list={["spinner_wrap", variant !== "inline" && variant, className]}
+      role={label ? "status" : undefined}
+      aria-hidden={label ? undefined : "true"}
+      {...rest}
+    >
+      <Icon
+        class="spinner_mark"
+        src={spinner}
+        variant={variant === "region" ? "medium" : "small"}
+      />
+      {label && <span class="sr-only">{label}</span>}
+    </span>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .spinner_wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      /* Centered on the capitals of the text beside it, rather than standing on its baseline: the spinner's bottom sits
+         on the baseline, so lowering it by half of what it is taller than a capital puts both middles level, in any
+         font. */
+      vertical-align: calc((1cap - 1em) / 2);
+
+      &.region {
+        display: flex;
+        width: 100%;
+        min-height: 8rem;
+      }
+    }
+
+    .spinner_mark {
+      animation: spinner-turn 0.8s linear infinite;
+      .spinner_wrap.region > & {
+        opacity: var(--icon-faded-opacity);
+      }
+    }
+
+    @keyframes spinner-turn {
+      to {
+        rotate: 1turn;
+      }
+    }
+  }
+
+  /* The base layer stops every animation when motion is reduced, which would leave a still arc that reads as an icon
+     rather than as waiting: the spinner turns slowly instead. Its rule sits in that layer, since an important rule
+     there wins over any later layer's. */
+  @layer base {
+    @media (prefers-reduced-motion: reduce) {
+      .spinner_mark {
+        animation-duration: 2.4s !important;
+        animation-iteration-count: infinite !important;
+      }
+    }
+  }
+</style>
