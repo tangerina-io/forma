@@ -26,6 +26,11 @@ interface Props extends HTMLAttributes<"form"> {
    * the text as its `detail`.
    */
   problem?: string;
+  /**
+   * Username or email of the account a password field of the form belongs to, written as a hidden field before the
+   * fields, so a password manager saves or fills the password for that account.
+   */
+  username?: string | null;
   /** Keep the submit button off until every required field is filled or ticked. */
   submitWhenValid?: boolean;
 }
@@ -38,6 +43,7 @@ const {
   errorMessage = "That did not send. Try again.",
   native = false,
   problem,
+  username,
   submitWhenValid = false,
   method = "post",
   autocomplete = native ? "off" : undefined,
@@ -78,6 +84,17 @@ const content = render ? await slotContent(Astro.slots) : "";
         autocomplete={autocomplete}
         {...rest}
       >
+        {/* A text field rather than an email one, since a hidden field the browser cannot show would stop the form if
+            a username were not an address */}
+        {username && (
+          <input
+            type="text"
+            autocomplete="username"
+            value={username}
+            hidden
+            aria-hidden="true"
+          />
+        )}
         <Fragment set:html={content} />
       </form>
 

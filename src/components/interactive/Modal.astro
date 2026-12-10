@@ -20,7 +20,10 @@ type Props = Base &
     | {
         /** Title over the content, as a question the buttons answer. Plain text. */
         heading?: string;
-        /** Faded text under the title, saying what the answer does. Plain text. */
+        /**
+         * Faded text under the title, saying what the answer does. Plain text. The `text` slot takes its place, with
+         * one or two `Paragraph`s, for a hint that holds markup or runs to a second paragraph.
+         */
         text?: string;
         /**
          * Modal style. `top` opens near the top of the window and fills the screen on a phone, as a search box does;
@@ -58,6 +61,7 @@ const {
 } = Astro.props as AllProps;
 
 const content = render ? await slotContent(Astro.slots) : "";
+const textMarkup = render ? await slotContent(Astro.slots, "text") : "";
 
 const filled = Boolean(content || heading);
 
@@ -101,7 +105,13 @@ if (import.meta.env.DEV && render && filled && !id) {
                     {heading}
                   </Heading>
                 )}
-                {text && <Paragraph class="color-faded">{text}</Paragraph>}
+                {textMarkup ? (
+                  <div class="text color-faded">
+                    <Fragment set:html={textMarkup} />
+                  </div>
+                ) : (
+                  text && <Paragraph class="color-faded">{text}</Paragraph>
+                )}
                 <Fragment set:html={content} />
               </div>
             </div>

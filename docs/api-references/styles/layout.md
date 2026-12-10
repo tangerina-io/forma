@@ -13,11 +13,12 @@ The layout classes of `patterns.css`. [`Section`](/forma/api-references/componen
 
 **Classes**
 
-| Class            | Description                                                                              |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| `section`        | A band of the page in its theme's colors, with the medium section space above and below. |
-| `container`      | The column inside a section: the site's width, at most the main width.                   |
-| `button-wrapper` | A row of buttons that wraps on narrow screens.                                           |
+| Class            | Description                                                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `section`        | A band of the page in its theme's colors, with the medium section space above and below.                                                             |
+| `container`      | The column inside a section: the site's width, at most the main width.                                                                               |
+| `button-wrapper` | A row of buttons that wraps on narrow screens.                                                                                                       |
+| `page-end-large` | On a page's main element, ends its last section in the large section space. A section's own `paddingBottom` still wins, except the default `medium`. |
 
 ## Flex {#flex}
 

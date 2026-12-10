@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import { slotContent } from "../../utils/slots.ts";
-import { comboKeys } from "../../utils/keys.ts";
+import { comboKeys, comboMarkup } from "../../utils/keys.ts";
 
 type Props = HTMLAttributes<"kbd"> & {
   /** Set to `false` to omit the component. */
@@ -31,14 +31,7 @@ const variantClass = variant === "default" ? "" : ` ${variant}`;
       </kbd>
     ) : (
       <kbd class:list={[`key-combo${variantClass}`, className]} {...rest}>
-        <Fragment
-          set:html={keys
-            .map(
-              (key, index) =>
-                `<span><kbd class="key${variantClass}">${key}</kbd>${index < keys.length - 1 ? "+" : ""}</span>`,
-            )
-            .join("")}
-        />
+        <Fragment set:html={comboMarkup(keys, variant)} />
       </kbd>
     ))
 }

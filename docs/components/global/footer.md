@@ -36,6 +36,9 @@ under its form.
 - The copyright writes the current year. The email and social links are the same on every site, so they are not
   properties.
 - The footer holds the page's one `ThemeSelect`: every copy's options share one radio group.
+- A page whose script fills the window, such as a chat with its field at the bottom of the screen, hides the footer by
+  setting `data-footer-hidden` on the `html` element, and removes it on every way out of that state:
+  `document.documentElement.toggleAttribute("data-footer-hidden", chatting)`.
 
 ## Guidelines
 

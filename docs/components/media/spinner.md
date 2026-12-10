@@ -41,5 +41,7 @@ turns in its middle.
 ## Guidelines
 
 - One spinner per wait, where the result will appear; never a spinner over the whole page.
+- To lay a `region` spinner over a box whose height is set by something else, such as a frame still loading, add the
+  `cover-absolute` class and give the box `position-relative`: the spinner then takes the box's height, however short.
 
 View the properties of `Spinner` in the [Components API Reference](/forma/api-references/components/media/#spinner).

@@ -39,6 +39,26 @@ the button: a wait stands in for a passkey prompt that was closed.
 
 <!-- code: _examples/form/problem.astro -->
 
+### A problem about one field
+
+`problemAttributes` from `utils/form-problem.ts` marks the field a `problem` is about: spread on the field, it makes the
+field invalid and points its `aria-describedby` at the form's problem notice, so a screen reader reads the problem with
+it. Pass the form's `name` and whether the problem is about this field.
+
+<!-- render: _examples/form/field-problem.astro -->
+
+<!-- code: _examples/form/field-problem.astro -->
+
+### A password for an account
+
+A form with a password field for an account already known, such as Change password, passes the account's username or
+email in `username`. The form writes it as a hidden field before the fields, so a password manager saves or fills the
+password for that account.
+
+<!-- render: _examples/form/username.astro -->
+
+<!-- code: _examples/form/username.astro -->
+
 ### Fields shown on a choice
 
 A field with `showWhen` shows only while another control of the form has a value, written `name=value`. Pick "A
@@ -64,7 +84,8 @@ company".
   history. A script that takes the submission over with `preventDefault` marks its own buttons busy.
 - The `problem` notice is an alert and takes the focus when the page loads. A script shows one later by dispatching a
   `problem` `CustomEvent` on the form, with the text as its `detail`. Point a field's `aria-describedby` at
-  `<name>-problem` so its problem is read with it.
+  `<name>-problem` so its problem is read with it, with `problemAttributes`.
+- The `username` field has no `name`, so it is never sent, and it is hidden from screen readers.
 - A field hidden by `showWhen` is also disabled, so the browser neither checks nor sends it.
 - The component draws nothing without a `name` or without fields. A native form does not fill its fields from what the
   browser remembers.

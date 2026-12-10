@@ -52,6 +52,8 @@ interface Props {
   render?: boolean;
   heading?: string;
   headingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  text?: string;
+  stack?: boolean;
   open?: boolean;
 }
 ```
@@ -63,6 +65,8 @@ One item of an Accordion: a heading that opens its content.
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
 - `heading` (`string`): Item heading.
 - `headingTag` (`"h2"`, `"h3"`, `"h4"`, `"h5"` or `"h6"`): Heading level. Default `"h3"`.
+- `text` (`string`): Faded lead at the top of the body, before its content.
+- `stack` (`boolean`): Lay the body's blocks out as a column with space between them, such as a lead, a list and a table, rather than as flowing text. Default `false`.
 - `open` (`boolean`): Open on load. Default `false`.
 
 **Attributes**
@@ -99,7 +103,7 @@ interface Props {
   compact?: boolean;
   label?: string;
   pressed?: boolean;
-  direction?: "forward" | "back";
+  direction?: "forward" | "back" | "up" | "down";
   element?: "button" | "link";
   href?: string;
   type?: "button" | "submit" | "reset";
@@ -117,9 +121,9 @@ A button, or a link drawn as one, with words or a mark such as play, close or an
 - `emphasis` (`"primary"`, `"secondary"`, `"danger"` or `"media"`): Visual emphasis. `media` is a translucent light control for a button over a video or a picture. Not with `variant` `"link"`. Default `"primary"`.
 - `icon` (`SvgComponent`): Imported SVG shown before the text.
 - `compact` (`boolean`): Below 48rem show only the icon; the text stays for screen readers. Only with `icon`, on the `main` variant. Default `false`.
-- `label` (`string`): Accessible label. `play`: Defaults to `Play` or `Pause`. `close`: Defaults to `Close`. `arrow`, `chevron`: Defaults to `Next` or `Previous`. `plus`, `minus`: Defaults to `Zoom in` or `Zoom out`. `delete`: Defaults to `Delete`. Not with `variant` `"main"` or `"link"`.
+- `label` (`string`): Accessible label. `play`: Defaults to `Play` or `Pause`. `close`: Defaults to `Close`. `arrow`, `chevron`: Defaults to `Next`, `Previous`, `Up` or `Down`. `plus`, `minus`: Defaults to `Zoom in` or `Zoom out`. `delete`: Defaults to `Delete`. Not with `variant` `"main"` or `"link"`.
 - `pressed` (`boolean`): Show the pause icon and pressed state. Only with `variant` `"play"`. Default `false`.
-- `direction` (`"forward"` or `"back"`): Arrow direction. Only with `variant` `"arrow"` or `"chevron"`. Default `"forward"`.
+- `direction` (`"forward"`, `"back"`, `"up"` or `"down"`): Arrow direction. `up` and `down` point along the page, such as a jump to the end of a conversation. Only with `variant` `"arrow"` or `"chevron"`. Default `"forward"`.
 - `element` (`"button"` or `"link"`): Rendered element. Default `"button"`.
 - `href` (`string`): Link destination. Only with `element` `"link"`.
 - `type` (`"button"`, `"submit"` or `"reset"`): Native button type. Only with `element` `"button"`. Default `"button"`.
@@ -232,7 +236,7 @@ A dialog over the page, which keeps the reader until it closes.
 - `id` (`string`): Modal ID for triggers, hash links, and `?modal=`. Required.
 - `label` (`string`): Accessible label.
 - `heading` (`string`): Title over the content, as a question the buttons answer. Plain text. Not with `variant` `"top"`.
-- `text` (`string`): Faded text under the title, saying what the answer does. Plain text. Not with `variant` `"top"`.
+- `text` (`string`): Faded text under the title, saying what the answer does. Plain text. The `text` slot takes its place, with one or two `Paragraph`s, for a hint that holds markup or runs to a second paragraph. Not with `variant` `"top"`.
 - `variant` (`"small"`, `"side-panel"`, `"full-screen"` or `"top"`): Modal style. `top` opens near the top of the window and fills the screen on a phone, as a search box does; its content brings its own close button and scrolling. Default `"small"`.
 - `preview` (`boolean`): Keep open in design mode. Default `false`.
 
@@ -242,7 +246,7 @@ Any other attribute of `<dialog>` passes on to the element the component draws, 
 
 **Slots**
 
-It takes the default slot.
+It takes the default slot and the `text` slot.
 
 **See also** [Guide: Modal](/forma/components/interactive/modal/)
 

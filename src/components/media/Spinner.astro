@@ -56,6 +56,11 @@ const {
         display: flex;
         width: 100%;
         min-height: 8rem;
+        /* Laid over a box with `cover-absolute`, it takes the box's height, however short, so it stays in the middle
+           rather than spilling out below */
+        &.cover-absolute {
+          min-height: 0;
+        }
       }
     }
 

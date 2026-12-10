@@ -49,6 +49,11 @@ interface Props extends Omit<HTMLAttributes<"input">, "type"> {
   help?: string;
   /** Show the field only while the form's control `name` has `value`, written `name=value`. */
   showWhen?: string;
+  /**
+   * Fill the field with a slug of the form's control of this name as it is typed, accents dropped and cut to the
+   * field's `maxlength`, until someone types a value of their own; emptied, it follows again.
+   */
+  followField?: string;
 }
 
 const {
@@ -63,6 +68,7 @@ const {
   labelHidden = false,
   help,
   showWhen,
+  followField,
   id,
   autocomplete,
   class: className,
@@ -153,6 +159,7 @@ const control = {
   maxlength: kind.length,
   value,
   "aria-describedby": description,
+  "data-follow-field": followField,
   ...rest,
 };
 // A highlighted field is a box holding its icons and buttons beside a bare input; a bordered one lays them over itself.
@@ -235,6 +242,8 @@ const labelEnd = Astro.slots.has("label-end");
 }
 
 <script>
+  import { slug } from "../../utils/slug.ts";
+
   // The box is a span, not a label: a label holding the buttons would add their names to the field's. A click on its
   // padding still reaches the field, as a label's would.
   for (const box of document.querySelectorAll<HTMLElement>(".form-input_box")) {
@@ -268,6 +277,30 @@ const labelEnd = Astro.slots.has("label-end");
     };
     reveal.addEventListener("click", () => show(input.type === "password"));
     input.form?.addEventListener("submit", () => show(false));
+  }
+
+  // A value that is the followed field's slug, or none, was never typed by hand, so the field keeps following.
+  for (const input of document.querySelectorAll<HTMLInputElement>(
+    "input[data-follow-field]",
+  )) {
+    const source = input.form?.elements.namedItem(
+      input.dataset.followField ?? "",
+    );
+    if (!(source instanceof HTMLInputElement)) continue;
+    const slugOf = (text: string) =>
+      slug(text, {
+        foldAccents: true,
+        maximumLength: input.maxLength < 0 ? undefined : input.maxLength,
+      });
+    const following = () =>
+      input.value === "" || input.value === slugOf(source.value);
+    let follows = following();
+    source.addEventListener("input", () => {
+      if (follows) input.value = slugOf(source.value);
+    });
+    input.addEventListener("input", () => {
+      follows = following();
+    });
   }
 </script>
 

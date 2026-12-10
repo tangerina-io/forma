@@ -42,7 +42,7 @@ The shield has an `aria-label`, so screen readers read it. `full-width` fills th
 ## Accessibility and behavior
 
 - The icon takes the color of the text around it. With no `aria-label` or `aria-labelledby` it is hidden from screen
-  readers, as most icons sit beside words that say the same.
+  readers, as most icons sit beside words that say the same. Named, it is an image (`role="img"`), read by its name.
 - Nothing renders without `src`.
 
 ## Guidelines

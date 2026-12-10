@@ -37,6 +37,16 @@ The `label-end` slot puts a link at the end of the label's line, outside the lab
 
 <!-- code: _examples/input/label-end.astro -->
 
+### A slug that follows another field
+
+`followField` names another field of the form: as that field is typed, this one fills with its slug, its letters and
+digits in lowercase, accents dropped, with dashes between words and cut to the field's `maxlength`. Once someone types a
+value of their own it stops following; emptied, it follows again.
+
+<!-- render: _examples/input/follow-field.astro -->
+
+<!-- code: _examples/input/follow-field.astro -->
+
 ## Guidelines
 
 - Every field has a label. Hide it with `labelHidden` only when the field's place says what it is, as a search box does;

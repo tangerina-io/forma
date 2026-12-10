@@ -7,7 +7,7 @@ source: src/styles/patterns.css
 
 `table-frame` puts a table in an outlined frame and scrolls it sideways when its columns outgrow the frame.
 `data-table` holds one-line cells and folds each row into lines of text when the table is narrow. It reads its own
-width, not the screen's.
+width, not the screen's, and sets its rows in the small text style; a `text-style-` class on the table changes it.
 
 ## Examples
 
@@ -29,7 +29,8 @@ one.
 
 `medium` beside `data-table-lead` sets the lead in medium weight, for a row with no link whose lead names it. Any row may
 end in `data-table-actions`, whose `data-table-action` links or buttons are
-[underlined links](/forma/foundations/links/#underlined-link). When the row folds, they take a line of their own.
+[underlined links](/forma/foundations/links/#underlined-link). Several in one cell sit side by side in a
+`data-table-action-list`, a form round a button included. When the row folds, they take a line of their own.
 
 <!-- render: _examples/tables/data-table-medium-lead.astro -->
 

@@ -12,7 +12,7 @@ Tangerina Forma's styles are plain CSS: custom properties, which the documentati
 - [Typography](/forma/api-references/styles/typography/): The font families and weights, letter spacing, line heights and the tokens and class of each type style.
 - [Spacing](/forma/api-references/styles/spacing/): The steps of space, the section spaces, the page's margins and widths, the fluid scale and the sizes of controls.
 - [Radius](/forma/api-references/styles/radius/): The six radii, and the widths of borders and focus rings.
-- [Motion and elevation](/forma/api-references/styles/motion-and-elevation/): The durations and curves of hovers and openings, the shadow of a floating panel, and the opacity of a disabled control.
+- [Motion and elevation](/forma/api-references/styles/motion-and-elevation/): The durations and curves of hovers and openings, the shadow of a floating panel, the opacity of a disabled control, and the class that fades a control's icon.
 - [Links](/forma/api-references/styles/links/): The classes of an underlined link and of the faded link of a navigation part.
 - [Fields](/forma/api-references/styles/fields/): The classes of a form field, a highlighted field and the chips a reader puts in.
 - [Menus](/forma/api-references/styles/menus/): The classes of a menu's rows and of the panel a script opens.

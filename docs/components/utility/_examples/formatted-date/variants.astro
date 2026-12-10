@@ -1,0 +1,21 @@
+---
+import FormattedDate from "@tangerina-io/forma/components/utility/FormattedDate.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+
+const created = new Date("2026-11-28T14:30:00Z");
+---
+
+<div class="flex-vertical-nowrap gap-2">
+  <Paragraph>
+    Created <FormattedDate date={created} variant="long-date" />.
+  </Paragraph>
+  <Paragraph>
+    Created <FormattedDate date={created} variant="medium-date" />.
+  </Paragraph>
+  <Paragraph>
+    Created <FormattedDate date={created} variant="long-date-time" />.
+  </Paragraph>
+  <Paragraph>
+    Created <FormattedDate date={created} variant="medium-date-time" />.
+  </Paragraph>
+</div>

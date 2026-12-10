@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comboKeys } from "./keys.ts";
+import { comboKeys, comboMarkup } from "./keys.ts";
 
 test("a combination gives each of its keys", () => {
   assert.deepEqual(comboKeys("Alt+Shift+V"), ["Alt", "Shift", "V"]);
@@ -32,4 +32,15 @@ test("a `+` inside a tag stays in its key", () => {
 test("an empty text gives no key", () => {
   assert.deepEqual(comboKeys(""), []);
   assert.deepEqual(comboKeys("  "), []);
+});
+
+test("a combination's markup gives each key a box, with the `+` beside it", () => {
+  assert.equal(
+    comboMarkup(["Ctrl", "K"]),
+    '<span><kbd class="key">Ctrl</kbd>+</span><span><kbd class="key">K</kbd></span>',
+  );
+  assert.equal(
+    comboMarkup(["Ctrl", "+"], "subtle"),
+    '<span><kbd class="key subtle">Ctrl</kbd>+</span><span><kbd class="key subtle">+</kbd></span>',
+  );
 });

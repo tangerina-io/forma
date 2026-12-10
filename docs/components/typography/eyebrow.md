@@ -22,7 +22,7 @@ A short line in the small text style, set over the heading it leads, in a `Conte
 ### Tags
 
 The `tag` variant draws the words on a round, filled box, for a label such as a state or a role. `tag="span"` keeps a
-row of them inline.
+row of them inline, and makes the whole eyebrow a `span`, so it may sit in a line of text, a label or a table cell.
 
 <!-- render: _examples/eyebrow/tag.astro -->
 

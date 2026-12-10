@@ -28,3 +28,20 @@ export function comboKeys(text: string): string[] {
   }
   return text.trim() ? keys : [];
 }
+
+/**
+ * The inside of a combination's `kbd`: each key's `kbd`, sharing a `span` with the `+` after it, so a long combination
+ * breaks after a `+` and never inside a key, in every browser. `Key` writes it, and prose drawn from Markdown can too.
+ */
+export function comboMarkup(
+  keys: string[],
+  variant: "default" | "subtle" = "default",
+): string {
+  const keyClass = variant === "default" ? "key" : `key ${variant}`;
+  return keys
+    .map(
+      (key, index) =>
+        `<span><kbd class="${keyClass}">${key}</kbd>${index < keys.length - 1 ? "+" : ""}</span>`,
+    )
+    .join("");
+}

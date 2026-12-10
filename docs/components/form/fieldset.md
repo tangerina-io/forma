@@ -35,6 +35,15 @@ The `inline` variant sets short fields, such as checkboxes, side by side, and wr
 
 <!-- code: _examples/fieldset/inline.astro -->
 
+### A hint for the group
+
+`help` puts a hint under the legend, on a row of its own over the fields in every layout, for what holds for the whole
+group.
+
+<!-- render: _examples/fieldset/help.astro -->
+
+<!-- code: _examples/fieldset/help.astro -->
+
 ### Legend styles
 
 A `label` legend reads as a field's label, for a group that answers one question. A `hidden` legend is read only by a
@@ -54,7 +63,7 @@ screen reader, for fields whose own labels say enough.
 ## Behavior and accessibility
 
 - The legend names the group, so a screen reader reads it as the reader enters the group's first field, even when it is
-  `hidden`.
+  `hidden`. The `help` hint is the group's description, read with it.
 - The component draws nothing without a `legend` or without fields. Two fieldsets in a row keep a space between them.
 
 View the properties of `Fieldset` in the [Components API Reference](/forma/api-references/components/form/#fieldset).

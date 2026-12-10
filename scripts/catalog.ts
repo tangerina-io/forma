@@ -140,7 +140,7 @@ export const COMPONENTS: ComponentEntry[] = [
   {
     folder: "content",
     name: "SectionHeader",
-    lead: "A section's title and the faded text under it, at the top of the section.",
+    lead: "A section's title and the text under it, at the top of the section.",
   },
   {
     folder: "content",

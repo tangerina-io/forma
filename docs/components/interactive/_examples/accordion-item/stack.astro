@@ -1,0 +1,22 @@
+---
+import AccordionItem from "@tangerina-io/forma/components/interactive/AccordionItem.astro";
+import Accordion from "@tangerina-io/forma/components/interactive/Accordion.astro";
+import DetailList from "@tangerina-io/forma/components/content/DetailList.astro";
+import DetailListItem from "@tangerina-io/forma/components/content/DetailListItem.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+---
+
+<Accordion>
+  <AccordionItem
+    heading="Archived projects"
+    headingTag="h2"
+    text="Archived projects keep their files, read-only, and take no new members."
+    stack
+  >
+    <DetailList>
+      <DetailListItem term="Website">Archived Jan 4, 2027</DetailListItem>
+      <DetailListItem term="Launch plan">Archived Dec 4, 2026</DetailListItem>
+    </DetailList>
+    <Button emphasis="secondary">Restore a project</Button>
+  </AccordionItem>
+</Accordion>

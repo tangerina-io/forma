@@ -105,6 +105,7 @@ import FormattedDate from "@tangerina-io/forma/components/utility/FormattedDate.
 interface Props {
   render?: boolean;
   date: Date;
+  variant?: "long-date" | "medium-date" | "long-date-time" | "medium-date-time";
   locale?: string;
   timeZone?: string;
   format?: Intl.DateTimeFormatOptions;
@@ -117,9 +118,10 @@ A date written for the reader, in a `time` element.
 
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
 - `date` (`Date`): Date to format.
+- `variant` (`"long-date"`, `"medium-date"`, `"long-date-time"` or `"medium-date-time"`): Date style, one of `DATE_FORMATS` in `utils/format.ts`: a date with its month in full or short, alone or with the time and its zone. Default `"long-date"`.
 - `locale` (`string`): BCP 47 locale. Defaults to `SITE_LOCALE`. Default `SITE_LOCALE`.
 - `timeZone` (`string`): IANA time zone. Defaults to `UTC`. Default `"UTC"`.
-- `format` (`Intl.DateTimeFormatOptions`): `Intl.DateTimeFormat` options. Defaults to long date style. Default `{ dateStyle: "long" }`.
+- `format` (`Intl.DateTimeFormatOptions`): `Intl.DateTimeFormat` options, in place of the `variant`, for a date no variant writes. Default: worked out from `variant`.
 
 **See also** [Guide: FormattedDate](/forma/components/utility/formatted-date/)
 

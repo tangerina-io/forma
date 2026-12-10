@@ -15,6 +15,17 @@ type Props = HTMLAttributes<"div"> & {
   text?: string;
   /** Heading level. */
   tag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  /**
+   * Title size. `default` for a section of an app's page, under a faded text; `large` for a section of a long page
+   * that reads from top to bottom, such as a product's page, under a text in full color.
+   */
+  variant?: "default" | "large";
+  /**
+   * The link shown beside the heading on hover. An h2 links to itself, by
+   * `id` or else an id from its text; a string links to that id elsewhere,
+   * such as its section's; `false` shows none.
+   */
+  anchor?: string | false;
   /** Heading attributes. */
   headingAttrs?: HTMLAttributes<"h2">;
 };
@@ -24,33 +35,49 @@ const {
   heading,
   text,
   tag = "h2",
+  variant = "default",
+  anchor,
   headingAttrs = {},
   class: className,
   ...rest
 } = Astro.props;
 
 const paragraphs = render ? await slotContent(Astro.slots) : "";
+const large = variant === "large";
+const textClasses = [
+  "section-header_text",
+  "text",
+  "text-style-main",
+  !large && "color-faded",
+];
 ---
 
 {
   render && heading && (
     <div
-      class:list={["section-header_wrap", "margin-trim", className]}
+      class:list={[
+        "section-header_wrap",
+        "margin-trim",
+        large && "large",
+        className,
+      ]}
       {...rest}
     >
-      <Heading tag={tag} variant="h4" {...headingAttrs}>
+      <Heading
+        tag={tag}
+        variant={large ? "h3" : "h4"}
+        maxWidth={large ? 26 : undefined}
+        anchor={anchor}
+        {...headingAttrs}
+      >
         {heading}
       </Heading>
       {paragraphs ? (
-        <div class="section-header_text text text-style-main color-faded">
+        <div class:list={textClasses}>
           <Fragment set:html={paragraphs} />
         </div>
       ) : (
-        text && (
-          <p class="section-header_text text text-style-main color-faded">
-            {text}
-          </p>
-        )
+        text && <p class:list={textClasses}>{text}</p>
       )}
     </div>
   )
@@ -64,6 +91,10 @@ const paragraphs = render ? await slotContent(Astro.slots) : "";
       align-items: var(--_alignment, start);
       margin-top: var(--h4-margin-top);
 
+      &.large {
+        margin-top: var(--h3-margin-top);
+      }
+
       /* The title's space above moves to the block, so content over the header keeps it; the cascade layer puts this
          rule over the trim of a column's first child, so the trim is restated here */
       &:first-child {
@@ -73,6 +104,11 @@ const paragraphs = render ? await slotContent(Astro.slots) : "";
 
     .section-header_text {
       --_mw: var(--section-text-max-width);
+
+      /* A large title leads a shorter text, so the two read as one block */
+      .section-header_wrap.large > & {
+        --_mw: 46ch;
+      }
     }
   }
 </style>

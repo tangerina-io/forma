@@ -29,6 +29,25 @@ Administration.
 
 <!-- code: _examples/page-header/large.astro -->
 
+### A sign-in form
+
+`variant="small"` sets a smaller title, with its lead at the size of the text under it, for a page in a narrow column,
+such as a sign-in form.
+
+<!-- render: _examples/page-header/small.astro height=22 -->
+
+<!-- code: _examples/page-header/small.astro -->
+
+### A one-line lead and a tag
+
+`truncateText` keeps the lead to one line, cut off with an ellipsis and shown whole in a tooltip, for a lead the reader
+wrote, such as a subject. A tag or a line, such as a date, right under the header sits one space under the lead, with
+no utility.
+
+<!-- render: _examples/page-header/details.astro height=22 narrowHeight=24 -->
+
+<!-- code: _examples/page-header/details.astro -->
+
 ### An error page
 
 `align="center"` centers the header and keeps its title to a short block. Around it, a centered `ContentWrapper` centers
@@ -50,10 +69,10 @@ The default slot takes the place of `heading` for a title that holds a `Spinner`
 ## Guidelines
 
 - Open every page with one `PageHeader`, so titles and leads take the same size, color, width and space on every site. A
-  sign-in form keeps its own smaller title.
+  sign-in form takes the `small` variant.
 - Keep the lead to one or two sentences that say what the page is for, under four lines on a phone.
 - Put breadcrumbs, an eyebrow, tags and buttons around the header, not in it: `SidebarLayout` sets its eyebrow over one,
-  and a page sets its buttons under it.
+  and a page sets its buttons under it. A tag or a line of text right under the header takes its space from the header.
 
 ## Accessibility and behavior
 

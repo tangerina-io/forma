@@ -62,7 +62,7 @@ The short line over a heading that says where it sits.
 **Properties**
 
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
-- `tag` (`"span"`, `"p"`, `"h1"`, `"h2"`, `"h3"`, `"h4"`, `"h5"` or `"h6"`): HTML element. Default `"p"`.
+- `tag` (`"span"`, `"p"`, `"h1"`, `"h2"`, `"h3"`, `"h4"`, `"h5"` or `"h6"`): HTML element. `span` also makes the box around it a `span`, for a tag inside a line of text or a label. Default `"p"`.
 - `variant` (`"default"` or `"tag"`): Eyebrow style. Default `"default"`.
 
 **Attributes**

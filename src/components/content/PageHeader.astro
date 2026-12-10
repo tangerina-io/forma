@@ -11,13 +11,21 @@ type Props = HTMLAttributes<"div"> & {
   heading?: string;
   /** Lead sentence under the title. The `text` slot takes its place for a sentence that holds markup, such as a link. */
   text?: string;
-  /** Title size. `large` for the first page of a site; `medium` for every other page. */
-  variant?: "medium" | "large";
+  /**
+   * Title size. `large` for the first page of a site; `medium` for every other page; `small` for a page in a narrow
+   * column, such as a sign-in form, with its lead at the size of the text under it.
+   */
+  variant?: "small" | "medium" | "large";
   /**
    * Content alignment. Omit to follow the content around it, such as a centered `ContentWrapper`. `center` also keeps
    * the title to a short block, as on an error page.
    */
   align?: "start" | "center";
+  /**
+   * Keep the lead to one line, cut off with an ellipsis and shown whole in a tooltip, for a lead the reader wrote,
+   * such as a subject, that may be longer than a line.
+   */
+  truncateText?: boolean;
   /** Heading attributes. */
   headingAttrs?: HTMLAttributes<"h1">;
   /** Text attributes. */
@@ -30,6 +38,7 @@ const {
   text,
   variant = "medium",
   align,
+  truncateText = false,
   headingAttrs = {},
   textAttrs = {},
   class: className,
@@ -43,6 +52,13 @@ const textMarkup = render ? await slotContent(Astro.slots, "text") : "";
 // the width of the column.
 const headingWidth =
   variant === "large" ? 16 : align === "center" ? 17 : undefined;
+const headingStyle =
+  variant === "large" ? "h2" : variant === "small" ? "h4" : "h3";
+
+const { class: textClass, ...textRest } = textAttrs;
+const textClasses = truncateText
+  ? `width-full ${textClass ?? ""}`.trim()
+  : textClass;
 ---
 
 {
@@ -51,22 +67,35 @@ const headingWidth =
       class:list={[
         "page-header_wrap",
         "margin-trim",
-        variant === "large" && "large",
+        variant !== "medium" && variant,
         align && `alignment-${align}`,
+        truncateText && "truncated",
         className,
       ]}
       {...rest}
     >
       <Heading
         tag="h1"
-        variant={variant === "large" ? "h2" : "h3"}
+        variant={headingStyle}
         maxWidth={headingWidth}
         {...headingAttrs}
       >
         {headingMarkup ? <Fragment set:html={headingMarkup} /> : heading}
       </Heading>
-      <Paragraph variant="large" {...textAttrs}>
-        {textMarkup ? <Fragment set:html={textMarkup} /> : text}
+      <Paragraph
+        variant={variant === "small" ? "inherit" : "large"}
+        class={textClasses}
+        {...textRest}
+      >
+        {truncateText && (textMarkup || text) ? (
+          <span class="page-header_clip truncate" data-tooltip-overflow>
+            {textMarkup ? <Fragment set:html={textMarkup} /> : text}
+          </span>
+        ) : textMarkup ? (
+          <Fragment set:html={textMarkup} />
+        ) : (
+          text
+        )}
       </Paragraph>
     </div>
   )
@@ -84,11 +113,32 @@ const headingWidth =
         margin-top: var(--h2-margin-top);
       }
 
+      &.small {
+        margin-top: var(--h4-margin-top);
+      }
+
+      &.truncated {
+        align-self: stretch;
+      }
+
+      /* Inline, so the lead's trim to the capitals reaches the clipped line as on every other lead */
+      & .page-header_clip {
+        display: inline-block;
+        max-width: 100%;
+        vertical-align: top;
+      }
+
       /* The title's space above moves to the block, so breadcrumbs over the header keep it; the cascade layer puts
          this rule over the trim of a column's first child, so the trim is restated here */
       &:first-child {
         margin-top: 0;
       }
+    }
+
+    /* A tag or a line, such as a date, stands beside the header, never in it; the header still sets its space, so every
+       site puts it the same distance under the lead */
+    .page-header_wrap + :is(.eyebrow_wrap.tag, .text) {
+      margin-top: var(--space-4);
     }
   }
 </style>

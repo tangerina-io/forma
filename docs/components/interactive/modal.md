@@ -20,6 +20,15 @@ it. A button with `data-modal-open` set to the modal's `id` opens it; any elemen
 
 <!-- code: _examples/modal/confirm.astro -->
 
+### A hint with markup
+
+The `text` slot takes the place of `text` for a hint that holds markup, such as a word in bold, or runs to a second
+paragraph. Give it one or two `Paragraph`s; it fades them as it fades `text`.
+
+<!-- render: _examples/modal/text-slot.astro -->
+
+<!-- code: _examples/modal/text-slot.astro -->
+
 ### Side panel and full screen
 
 A `side-panel` slides in from the end of the window, for details beside the list they come from. A `full-screen` modal

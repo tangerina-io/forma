@@ -24,6 +24,14 @@
   position: relative;
 }
 
+/* On a page's main element: its last section ends in the large section space. The last of its type, not the last
+   child, so a dialog or a script after the sections does not take the place, and a section that renders nothing
+   leaves it to the one before. A pattern, so a section's own `paddingBottom` still wins, except `medium`, the default,
+   which writes no class. */
+.page-end-large > .section:last-of-type {
+  padding-bottom: var(--section-space-large);
+}
+
 .container {
   width: var(--site-width);
   max-width: var(--max-width-main);
@@ -276,13 +284,15 @@
   }
 }
 
-/* One faded hint, its `+` as small and as faded as its keys */
+/* One faded hint, its `+` as small and as faded as its keys. The keys take the combination's color: --text-2 fades the
+   color around it, so a key's own --text-2 would fade it twice. */
 .key-combo.subtle {
   font-size: 0.85em;
   color: var(--text-2);
 
   & .key {
     font-size: inherit;
+    color: inherit;
   }
 }
 
@@ -329,9 +339,19 @@
 
 /* A table of one-line cells. Narrow, each row becomes a block of cells flowing as lines of text: the table marks the
    one that leads the first line, the ones that share it and the ones a dot sets apart, and the rest go below. It reads
-   its own width, not the screen's, so a list fits a full page and a narrower column alike. */
+   its own width, not the screen's, so a list fits a full page and a narrower column alike. Its rows are in the small
+   text style, set on the frame rather than the table, so a `text-style-` class on the table still changes it. */
 .data-table {
   container-type: inline-size;
+  font-family: var(--text-small-font-family);
+  font-size: var(--text-small);
+  font-weight: var(--text-small-font-weight);
+  line-height: var(--text-small-line-height);
+  letter-spacing: var(--text-small-letter-spacing);
+  text-transform: var(--text-small-text-transform);
+  text-wrap: var(--text-small-text-wrap);
+  --_margin-top: var(--text-small-margin-top);
+  --_margin-bottom: var(--text-small-margin-bottom);
 
   & :is(th, td) {
     vertical-align: middle;
@@ -487,6 +507,13 @@
   display: flex;
   translate: 0 -50%;
   visibility: hidden;
+}
+
+/* Several links or buttons in one actions cell, side by side. A box of their own, since a cell laid out as flex would
+   leave the table's columns, and a form round a button is a block that would start a new line. */
+.data-table-action-list {
+  display: inline-flex;
+  gap: var(--space-4);
 }
 
 /* The link that names its row, such as a product or a case, in medium weight and underlined like any link an author
@@ -853,4 +880,26 @@
   width: 0.75em;
   height: 0.75em;
   opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+}
+
+/* Icons */
+/* A control whose icon is drawn in the text color and faded whole, not in the see-through --text-2 of its words, where
+   crossing strokes would paint darker, such as a tab or a toolbar button. The icon turns full color when the control is
+   chosen or under the pointer, unless it is turned off; a control sets `--_icon-opacity: 1` for any other state. */
+.faded-icon {
+  & > .icon {
+    color: var(--text);
+    opacity: var(--_icon-opacity, var(--icon-faded-opacity));
+    transition: opacity var(--hover-duration) var(--hover-ease);
+  }
+
+  &:is([aria-selected="true"], [aria-pressed="true"]) {
+    --_icon-opacity: 1;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      --_icon-opacity: 1;
+    }
+  }
 }

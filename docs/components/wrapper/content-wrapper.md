@@ -32,6 +32,7 @@ second column first, as here. A column that holds only a picture or a video take
 ### Auto width
 
 `auto-width` sets each column only as wide as its content, at either end of the row, such as a title and its button.
+The columns meet at their last lines, and a `SectionHeader` first in the row centers its buttons on it instead.
 
 <!-- render: _examples/content-wrapper/auto-width.astro -->
 

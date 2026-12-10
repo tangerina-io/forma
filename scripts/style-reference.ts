@@ -341,9 +341,9 @@ const pages = (): StylePage[] => {
       name: "motion-and-elevation",
       title: "Motion and elevation",
       description:
-        "The durations and curves of hovers and openings, the shadow of a floating panel, and the opacity of a disabled control.",
+        "The durations and curves of hovers and openings, the shadow of a floating panel, the opacity of a disabled control, and the class that fades a control's icon.",
       intro:
-        "The motion, shadow and opacity tokens of `base.css`. When the reader asks the system for less motion, every transition ends at once.",
+        "The motion, shadow and opacity tokens of `base.css`, and the `faded-icon` class of `patterns.css`. When the reader asks the system for less motion, every transition ends at once.",
       source: "src/styles/base.css",
       groups: [
         {
@@ -363,6 +363,16 @@ const pages = (): StylePage[] => {
             "Field",
             (token) => token.name === "--disabled-opacity",
           ),
+        },
+        {
+          heading: "Faded icon",
+          text: "An icon in a control drawn in the text color and faded whole, full color when the control is chosen or under the pointer.",
+          classes: patternClasses([
+            [
+              "faded-icon",
+              "On a control, such as a tab or a toolbar button: fades the `Icon` directly inside it, full color when `aria-selected` or `aria-pressed` is true or under the pointer, unless turned off. The control sets `--_icon-opacity: 1` for any other state.",
+            ],
+          ]),
         },
       ],
     },
@@ -599,6 +609,10 @@ const pages = (): StylePage[] => {
               "data-table-action",
               "A link or button in a row, underlined like any link an author writes.",
             ],
+            [
+              "data-table-action-list",
+              "Several links or buttons in one actions cell, side by side, a form round a button included.",
+            ],
           ]),
         },
       ],
@@ -688,6 +702,10 @@ const pages = (): StylePage[] => {
             [
               "button-wrapper",
               "A row of buttons that wraps on narrow screens.",
+            ],
+            [
+              "page-end-large",
+              "On a page's main element, ends its last section in the large section space. A section's own `paddingBottom` still wins, except the default `medium`.",
             ],
           ]),
         },

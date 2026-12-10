@@ -1,0 +1,23 @@
+---
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+---
+
+<ButtonWrapper marginTop="0">
+  <Button variant="arrow" direction="back" emphasis="secondary" />
+  <Button variant="arrow" emphasis="secondary" />
+  <Button
+    variant="arrow"
+    direction="up"
+    emphasis="secondary"
+    label="Scroll to top"
+  />
+  <Button
+    variant="arrow"
+    direction="down"
+    emphasis="secondary"
+    label="Scroll to bottom"
+  />
+  <Button variant="chevron" direction="up" emphasis="secondary" />
+  <Button variant="chevron" direction="down" emphasis="secondary" />
+</ButtonWrapper>

@@ -26,7 +26,7 @@ Blocks that carry a page's words: notices, lists, trails and calls to action.
 - [PageHeader](/forma/components/content/page-header/): A page's title and the sentence under it, at the top of the page.
 - [PageSequence](/forma/components/content/page-sequence/): Links to the page before and the page after, at the end of a guide.
 - [ResultList](/forma/components/content/result-list/): The results of a search, as a page's list or in a search box.
-- [SectionHeader](/forma/components/content/section-header/): A section's title and the faded text under it, at the top of the section.
+- [SectionHeader](/forma/components/content/section-header/): A section's title and the text under it, at the top of the section.
 - [StepsTimeline](/forma/components/content/steps-timeline/): A few steps in order, each an icon, a title and a line of text.
 - [TableOfContents](/forma/components/content/table-of-contents/): The page's headings as links, beside the article or folded at its top.
 

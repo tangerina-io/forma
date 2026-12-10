@@ -1,0 +1,24 @@
+---
+import Icon from "@tangerina-io/forma/components/media/Icon.astro";
+import file from "@tangerina-io/forma/assets/icons/file.svg";
+import users from "@tangerina-io/forma/assets/icons/users.svg";
+---
+
+<div class="flex-horizontal-wrap gap-5" role="group" aria-label="Show">
+  <button
+    type="button"
+    class="faded-icon flex-horizontal-nowrap gap-2"
+    aria-pressed="true"
+  >
+    <Icon src={file} variant="small" />
+    Files
+  </button>
+  <button
+    type="button"
+    class="faded-icon flex-horizontal-nowrap gap-2"
+    aria-pressed="false"
+  >
+    <Icon src={users} variant="small" />
+    Members
+  </button>
+</div>

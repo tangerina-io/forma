@@ -47,7 +47,7 @@ With `overlap` the bar is fixed over the page, so a first section runs under it,
   closes it too, and so does a window that grows past 48rem.
 - At the top of the page the bar has no background. It takes one, with its line under it, once the page scrolls, and
   while a `data-nav-sheet` panel in the `bar` slot is open on a phone.
-- `compactLogoLink` keeps the logo's link and its focus ring only as tall as the logo, rather than as tall as the bar.
+- The logo's link and its focus ring are only as tall as the logo, centered in the bar.
 
 ## Guidelines
 

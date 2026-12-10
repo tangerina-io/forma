@@ -212,6 +212,11 @@ const column2 = render ? await slotContent(Astro.slots, "column2") : "";
         & > :last-child {
           min-width: min(4rem, 100%);
         }
+        /* A section's title and text sit beside its buttons as one row; a page header keeps its buttons on its last
+           line */
+        &:has(> :first-child > .section-header_wrap:first-child) {
+          align-items: center;
+        }
       }
       &.columns {
         display: grid;

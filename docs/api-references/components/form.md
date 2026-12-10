@@ -101,6 +101,7 @@ import Fieldset from "@tangerina-io/forma/components/form/Fieldset.astro";
 interface Props {
   render?: boolean;
   legend?: string;
+  help?: string;
   variant?: "stack" | "columns" | "thirds" | "inline";
   legendStyle?: "heading" | "label" | "hidden";
 }
@@ -112,6 +113,7 @@ A group of fields under one legend.
 
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
 - `legend` (`string`): Field group label.
+- `help` (`string`): Hint shown under the legend, for the whole group.
 - `variant` (`"stack"`, `"columns"`, `"thirds"` or `"inline"`): Field layout. Default `"stack"`.
 - `legendStyle` (`"heading"`, `"label"` or `"hidden"`): Legend style. Default `"heading"`.
 
@@ -178,6 +180,7 @@ interface Props {
   errorMessage?: string;
   native?: boolean;
   problem?: string;
+  username?: string | null;
   submitWhenValid?: boolean;
 }
 ```
@@ -193,6 +196,7 @@ A form that checks its fields, sends them and shows how it went.
 - `errorMessage` (`string`): Message shown after an error. Default `"That did not send. Try again."`.
 - `native` (`boolean`): Submit as a normal page request: the server answers with a page or a redirect, so the messages above are not used. The browser does not fill in the fields from what it remembers. Default `false`.
 - `problem` (`string`): Mistake to show above the fields after a native submission. A script shows one later by dispatching a `problem` CustomEvent on the form, with the text as its `detail`.
+- `username` (`string` or `null`): Username or email of the account a password field of the form belongs to, written as a hidden field before the fields, so a password manager saves or fills the password for that account.
 - `submitWhenValid` (`boolean`): Keep the submit button off until every required field is filled or ticked. Default `false`.
 
 **Attributes**
@@ -267,6 +271,7 @@ interface Props {
   labelHidden?: boolean;
   help?: string;
   showWhen?: string;
+  followField?: string;
 }
 ```
 
@@ -285,6 +290,7 @@ A one-line field set up for its kind of value, such as text, email, password or 
 - `labelHidden` (`boolean`): Visually hide the label. Default `false`.
 - `help` (`string`): Hint shown under the field.
 - `showWhen` (`string`): Show the field only while the form's control `name` has `value`, written `name=value`.
+- `followField` (`string`): Fill the field with a slug of the form's control of this name as it is typed, accents dropped and cut to the field's `maxlength`, until someone types a value of their own; emptied, it follows again.
 
 **Attributes**
 

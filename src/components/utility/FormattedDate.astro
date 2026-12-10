@@ -1,25 +1,32 @@
 ---
 import { SITE_LOCALE } from "../../consts.ts";
+import { DATE_FORMATS } from "../../utils/format.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
   /** Date to format. */
   date: Date;
+  /**
+   * Date style, one of `DATE_FORMATS` in `utils/format.ts`: a date with its month in full or short, alone or with the
+   * time and its zone.
+   */
+  variant?: "long-date" | "medium-date" | "long-date-time" | "medium-date-time";
   /** BCP 47 locale. Defaults to `SITE_LOCALE`. */
   locale?: string;
   /** IANA time zone. Defaults to `UTC`. */
   timeZone?: string;
-  /** `Intl.DateTimeFormat` options. Defaults to long date style. */
+  /** `Intl.DateTimeFormat` options, in place of the `variant`, for a date no variant writes. */
   format?: Intl.DateTimeFormatOptions;
 }
 
 const {
   render = true,
   date,
+  variant = "long-date",
   locale = SITE_LOCALE,
   timeZone = "UTC",
-  format = { dateStyle: "long" },
+  format = DATE_FORMATS[variant],
 } = Astro.props;
 
 const isValid = date instanceof Date && !Number.isNaN(date.getTime());

@@ -134,9 +134,10 @@ const content = render ? await slotContent(Astro.slots) : "";
     }
 
     /* A long document. A heading that names its own text style keeps it. Kept weak, so a site's prose can change a
-       heading for its own kind of page. */
+       heading for its own kind of page. Its headings go from h2 to h4, so HTML from any Markdown, which may hold an h1,
+       an h5 or an h6, draws its h1 as an h2 and its h5 and h6 as an h4. */
     :where(.rich-text.document) {
-      & :where(h2:not([class*="text-style-"])) {
+      & :where(:is(h1, h2):not([class*="text-style-"])) {
         font-size: var(--h4);
         line-height: var(--h4-line-height);
         letter-spacing: var(--h4-letter-spacing);
@@ -154,7 +155,7 @@ const content = render ? await slotContent(Astro.slots) : "";
         --_margin-bottom: var(--space-3);
       }
 
-      & :where(h4:not([class*="text-style-"])) {
+      & :where(:is(h4, h5, h6):not([class*="text-style-"])) {
         font-size: var(--text-main);
         line-height: var(--line-height-large);
         font-weight: var(--primary-bold);
@@ -163,7 +164,7 @@ const content = render ? await slotContent(Astro.slots) : "";
       }
 
       /* A table or a code block right under a heading starts close under it; text keeps its space */
-      & :where(:is(h2, h3, h4) + *) {
+      & :where(:is(h1, h2, h3, h4, h5, h6) + *) {
         --_margin-top: 0;
       }
 
@@ -192,7 +193,7 @@ const content = render ? await slotContent(Astro.slots) : "";
         border-top: var(--border-width) solid var(--border);
       }
 
-      & :is(h2, h3, h4) > code {
+      & :is(h1, h2, h3, h4, h5, h6) > code {
         font-size: 0.85em;
       }
     }

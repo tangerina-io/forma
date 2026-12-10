@@ -12,6 +12,13 @@ type Props = HTMLAttributes<"details"> & {
   heading?: string;
   /** Heading level. */
   headingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  /** Faded lead at the top of the body, before its content. */
+  text?: string;
+  /**
+   * Lay the body's blocks out as a column with space between them, such as a lead, a list and a table, rather than as
+   * flowing text.
+   */
+  stack?: boolean;
   /** Open on load. */
   open?: boolean;
 };
@@ -20,6 +27,8 @@ const {
   render = true,
   heading,
   headingTag = "h3",
+  text,
+  stack = false,
   open = false,
   class: className,
   ...rest
@@ -51,7 +60,17 @@ const headingVariant = headingTag === "h2" ? "h4" : "h5";
       </summary>
 
       <div class="accordion_body margin-trim">
-        <Fragment set:html={content} />
+        {stack ? (
+          <div class="flex-vertical-nowrap gap-6">
+            {text && <p class="accordion_text text color-faded">{text}</p>}
+            <Fragment set:html={content} />
+          </div>
+        ) : (
+          <Fragment>
+            {text && <p class="accordion_text text color-faded">{text}</p>}
+            <Fragment set:html={content} />
+          </Fragment>
+        )}
       </div>
     </details>
   )
@@ -112,6 +131,10 @@ const headingVariant = headingTag === "h2" ? "h4" : "h5";
 
     /* The space below is content, not padding: a grid row cannot shrink past its item's padding, so a
        padding would make the row jump its last stretch. */
+    .accordion_text {
+      --_mw: var(--section-text-max-width);
+    }
+
     .accordion_body {
       min-height: 0;
       &::after {

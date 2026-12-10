@@ -1,8 +1,7 @@
 ---
 import AuthSplit from "@tangerina-io/forma/components/section/AuthSplit.astro";
 import ContentWrapper from "@tangerina-io/forma/components/wrapper/ContentWrapper.astro";
-import Heading from "@tangerina-io/forma/components/typography/Heading.astro";
-import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import PageHeader from "@tangerina-io/forma/components/content/PageHeader.astro";
 import TextLink from "@tangerina-io/forma/components/typography/TextLink.astro";
 import Form from "@tangerina-io/forma/components/form/Form.astro";
 import Input from "@tangerina-io/forma/components/form/Input.astro";
@@ -26,10 +25,11 @@ import Button from "@tangerina-io/forma/components/interactive/Button.astro";
     ]}
   >
     <ContentWrapper>
-      <Heading tag="h1" variant="h4">Sign in</Heading>
-      <Paragraph>
-        New user? <TextLink href="/get-started">Create an account</TextLink>
-      </Paragraph>
+      <PageHeader variant="small" heading="Sign in">
+        <Fragment slot="text">
+          New user? <TextLink href="/get-started">Create an account</TextLink>
+        </Fragment>
+      </PageHeader>
     </ContentWrapper>
     <Form name="sign-in" native>
       <Input variant="email" name="email" />

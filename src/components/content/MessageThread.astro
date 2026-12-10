@@ -98,10 +98,7 @@ const chat = variant === "chat" ? (messages as ChatMessage[]) : [];
                   </div>
                   <span class="text-style-small color-faded">
                     <span class="message-thread_date">
-                      <FormattedDate
-                        date={date}
-                        format={{ dateStyle: "long" }}
-                      />
+                      <FormattedDate date={date} />
                     </span>{" "}
                     at{" "}
                     <span class="message-thread_date">
@@ -307,6 +304,12 @@ const chat = variant === "chat" ? (messages as ChatMessage[]) : [];
           --_icon-opacity: 1;
           background-color: var(--background-2);
         }
+      }
+      /* A copy action holds two icons, the copy mark then a check, and shows the check while `copyText` marks it
+         copied. Both keep their place in the one cell, so the button never changes size. */
+      &:not([data-copied]) > .icon:nth-child(2),
+      &[data-copied] > .icon:first-child:not(:only-child) {
+        visibility: hidden;
       }
     }
   }

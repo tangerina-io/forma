@@ -74,7 +74,6 @@ interface Props {
   render?: boolean;
   siteName: string;
   suffix?: string;
-  compactLogoLink?: boolean;
   overlap?: boolean;
   topTheme?: "light" | "dark";
 }
@@ -87,7 +86,6 @@ The bar at the top of every page, with its menu on a phone.
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
 - `siteName` (`string`): The site's name, read out for the logo link.
 - `suffix` (`string`): Word after the logo's name that names the site, such as `Help`. On a phone the name hides and the mark and word stay.
-- `compactLogoLink` (`boolean`): Wraps the logo link in a box that sets the bar's height, so the link and its focus ring stay only as tall as the logo. Default `false`.
 - `overlap` (`boolean`): Fix the nav over the page. Default `false`.
 - `topTheme` (`"light"` or `"dark"`): Theme for the bar at the top of the page, before it takes its background.
 
@@ -200,6 +198,10 @@ The switch between the system, light and dark themes.
 **Properties**
 
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
+
+**Attributes**
+
+Any other attribute of `<fieldset>` passes on to the element the component draws, and `class` takes utility classes.
 
 **See also** [Guide: ThemeSelect](/forma/components/global/theme-select/)
 

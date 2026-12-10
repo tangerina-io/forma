@@ -8,11 +8,6 @@ interface Props {
   siteName: string;
   /** Word after the logo's name that names the site, such as `Help`. On a phone the name hides and the mark and word stay. */
   suffix?: string;
-  /**
-   * Wraps the logo link in a box that sets the bar's height, so the link and its focus ring stay only as tall as the
-   * logo.
-   */
-  compactLogoLink?: boolean;
   /** Fix the nav over the page. */
   overlap?: boolean;
   /** Theme for the bar at the top of the page, before it takes its background. */
@@ -23,7 +18,6 @@ const {
   render = true,
   siteName,
   suffix,
-  compactLogoLink = false,
   overlap = false,
   topTheme,
 } = Astro.props;
@@ -49,7 +43,7 @@ const hasItems = Astro.slots.has("default") || hasActions;
       data-top-theme={topTheme}
     >
       <div class="nav_inner">
-        <div class:list={["nav_brand", compactLogoLink && "compact"]}>
+        <div class="nav_brand">
           <Logo
             href="/"
             label={siteName}
@@ -202,8 +196,7 @@ const hasItems = Astro.slots.has("default") || hasActions;
       }
     }
 
-    /* Bar height. A link as tall as the bar is easier to hit; `compact` keeps the link and its focus ring only as
-       tall as the logo. */
+    /* Bar height. The brand box sets it, so the logo's link and its focus ring stay only as tall as the logo. */
     .nav_brand,
     .nav_toggle {
       min-height: var(--nav-height);
@@ -211,10 +204,8 @@ const hasItems = Astro.slots.has("default") || hasActions;
 
     .nav_brand {
       display: flex;
-      &.compact {
-        align-items: center;
-        min-width: 0;
-      }
+      align-items: center;
+      min-width: 0;
     }
 
     /* A control in the bar drawn as an icon alone, such as the menu button. Other parts' bar controls take it too. */

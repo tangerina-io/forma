@@ -38,6 +38,9 @@ and the other side's are plain text, as in an assistant's answers.
   heading.
 - A chat that grows as the reader types starts empty and fills with `messageItem` and `messageFiles` from
   `utils/message-thread.ts`.
+- An action under a message, such as Copy or Retry, is a `button` with the `message-thread_action` class in the
+  message's actions row, holding an `Icon`. A copy action holds two: the copy icon, then a check. While `copyText` from
+  `utils/clipboard.ts` marks it copied, the check takes the copy icon's place.
 
 ## Accessibility
 

@@ -39,6 +39,8 @@ shortcut.
 - Each key is a `kbd`, and a combination is a `kbd` of its keys, as the HTML specification nests them. A combination
   moves to the next line whole, and breaks after a `+` only when it is longer than a line, never inside a key.
 - `RichText` draws a `kbd` written in its HTML with the same look, so HTML from Markdown needs no component.
+  `comboMarkup` from `utils/keys.ts` writes the inside of a combination's `kbd` as the component does, for prose that
+  turns its own text into keys.
 - The component draws nothing without content.
 
 View the properties of `Key` in the [Components API Reference](/forma/api-references/components/typography/#key).

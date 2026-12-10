@@ -1,6 +1,6 @@
 ---
 title: Motion and elevation
-description: How fast things change under the pointer or open, the one shadow of a floating panel, and how a control that does nothing now fades.
+description: How fast things change under the pointer or open, the one shadow of a floating panel, and how a control that does nothing now, or a control's icon, fades.
 order: 6
 source: src/styles/base.css
 ---
@@ -29,3 +29,15 @@ such as a menu or a dialog, casts one.
 A disabled control's label and frame fade together.
 
 <!-- render: _examples/motion-and-elevation/disabled.astro -->
+
+## Faded icon
+
+An icon in a control, such as a tab or a toolbar button, is drawn in the text color and faded whole, since the
+see-through faded text color would paint darker where its strokes cross. `faded-icon` on the control does this for the
+`Icon` directly inside it, and turns it full color when the control is chosen (`aria-selected="true"` or
+`aria-pressed="true"`) or under the pointer, unless it is turned off. For any other state, the control's own CSS sets
+`--_icon-opacity: 1`.
+
+<!-- render: _examples/motion-and-elevation/faded-icon.astro -->
+
+<!-- code: _examples/motion-and-elevation/faded-icon.astro -->

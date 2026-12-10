@@ -1,0 +1,23 @@
+---
+import Modal from "@tangerina-io/forma/components/interactive/Modal.astro";
+import Paragraph from "@tangerina-io/forma/components/typography/Paragraph.astro";
+import Button from "@tangerina-io/forma/components/interactive/Button.astro";
+import ButtonWrapper from "@tangerina-io/forma/components/wrapper/ButtonWrapper.astro";
+---
+
+<Button emphasis="secondary" data-modal-open="restore-project">
+  Restore project
+</Button>
+<Modal id="restore-project" label="Restore project" heading="Restore Website?">
+  <Fragment slot="text">
+    <Paragraph>
+      Its members can open and edit its files again, on the <strong>Pro</strong>
+      plan.
+    </Paragraph>
+    <Paragraph>Its old invoices stay where they are.</Paragraph>
+  </Fragment>
+  <ButtonWrapper>
+    <Button data-modal-close>Restore project</Button>
+    <Button emphasis="secondary" data-modal-close autofocus>Cancel</Button>
+  </ButtonWrapper>
+</Modal>

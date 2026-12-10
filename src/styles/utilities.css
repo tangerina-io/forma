@@ -914,8 +914,8 @@
 
 /* An icon in faded words takes the text color and is faded whole: in the see-through --text-2 its crossing strokes
    would paint darker. An underlined link keeps its full color in faded words, so its icon, such as another site's
-   arrow, stays whole with it. */
-.color-faded .icon:not(:is(.underlined-link, .data-table-action, .data-table-link) .icon) {
+   arrow, stays whole with it. A `faded-icon` control fades its own icon, which turns full color as the control does. */
+.color-faded .icon:not(:is(.underlined-link, .data-table-action, .data-table-link) .icon, .faded-icon > .icon) {
   color: var(--text);
   opacity: var(--icon-faded-opacity);
 }

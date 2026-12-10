@@ -1,12 +1,15 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import { slotContent } from "../../utils/slots.ts";
+import { uid } from "../../utils/unique-id.ts";
 
 interface Props extends HTMLAttributes<"fieldset"> {
   /** Set to `false` to omit the component. */
   render?: boolean;
   /** Field group label. */
   legend?: string;
+  /** Hint shown under the legend, for the whole group. */
+  help?: string;
   /** Field layout. */
   variant?: "stack" | "columns" | "thirds" | "inline";
   /** Legend style. */
@@ -16,11 +19,18 @@ interface Props extends HTMLAttributes<"fieldset"> {
 const {
   render = true,
   legend,
+  help,
   variant = "stack",
   legendStyle = "heading",
+  id,
   class: className,
+  "aria-describedby": describedBy,
   ...rest
 } = Astro.props;
+
+const helpId = help ? `${id ?? uid("fieldset")}-help` : undefined;
+const description =
+  [describedBy, helpId].filter(Boolean).join(" ") || undefined;
 
 const LEGEND_STYLES: Record<NonNullable<Props["legendStyle"]>, string> = {
   heading: "text-style-h5",
@@ -35,6 +45,8 @@ const content = render ? await slotContent(Astro.slots) : "";
   render && legend && content && (
     <fieldset
       class:list={["form-fieldset", variant !== "stack" && variant, className]}
+      id={id}
+      aria-describedby={description}
       {...rest}
     >
       <legend
@@ -47,6 +59,14 @@ const content = render ? await slotContent(Astro.slots) : "";
         {legend}
       </legend>
       <div class="form-fieldset_fields">
+        {help && (
+          <p
+            class="form-fieldset_help text text-style-small color-faded"
+            id={helpId}
+          >
+            {help}
+          </p>
+        )}
         <Fragment set:html={content} />
       </div>
     </fieldset>
@@ -73,6 +93,12 @@ const content = render ? await slotContent(Astro.slots) : "";
 
     .form-fieldset_legend-heading {
       margin-bottom: var(--space-3);
+    }
+
+    /* The hint takes a row of its own in every layout, over the fields it is about */
+    .form-fieldset_help {
+      grid-column: 1 / -1;
+      flex-basis: 100%;
     }
 
     .form-fieldset_fields {

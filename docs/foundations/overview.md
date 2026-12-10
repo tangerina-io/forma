@@ -20,7 +20,7 @@ The [Styles API Reference](/forma/api-references/styles/overview/) lists every t
 - [Radius](/forma/foundations/radius/): The corners of every box, from a highlight in a line of text to a round button,
   and the widths of borders and focus rings.
 - [Motion and elevation](/forma/foundations/motion-and-elevation/): How fast things change under the pointer or open,
-  the one shadow of a floating panel, and how a control that does nothing now fades.
+  the one shadow of a floating panel, and how a control that does nothing now, or a control's icon, fades.
 - [Links](/forma/foundations/links/): The four kinds of link and how to pick one: card, button, faded and underlined.
 - [Icons](/forma/foundations/icons/): Every UI icon, the Tangerina, Deformable and Forma brand marks and the logos the
   sites link to, each an SVG on a 24 by 24 frame.

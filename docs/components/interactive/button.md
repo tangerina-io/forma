@@ -47,6 +47,15 @@ A round button with a mark in place of words, for media, steps and lists. Each h
 
 <!-- code: _examples/button/marks.astro -->
 
+### Directions
+
+An `arrow` or a `chevron` points `forward` by default, or `back`, `up` or `down`. Up and down point along the page, such
+as a jump to the end of a conversation; give them a `label` that says where they go.
+
+<!-- render: _examples/button/directions.astro -->
+
+<!-- code: _examples/button/directions.astro -->
+
 ### Busy and disabled
 
 With `spinner`, `markBusy` from `utils/busy.ts` shows the spinner before the words while the page waits, and the words

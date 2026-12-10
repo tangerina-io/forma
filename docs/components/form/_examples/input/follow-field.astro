@@ -1,0 +1,23 @@
+---
+import Form from "@tangerina-io/forma/components/form/Form.astro";
+import Input from "@tangerina-io/forma/components/form/Input.astro";
+---
+
+<Form name="new-project">
+  <Input
+    label="Project name"
+    name="project-name"
+    placeholder="Example project"
+    maxlength={80}
+  />
+  <Input
+    label="Address"
+    name="project-address"
+    placeholder="example-project"
+    maxlength={40}
+    autocapitalize="none"
+    spellcheck="false"
+    followField="project-name"
+    help="Letters, digits and dashes. It follows the name until you type your own."
+  />
+</Form>

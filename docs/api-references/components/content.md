@@ -290,8 +290,9 @@ interface Props {
   render?: boolean;
   heading?: string;
   text?: string;
-  variant?: "medium" | "large";
+  variant?: "small" | "medium" | "large";
   align?: "start" | "center";
+  truncateText?: boolean;
   headingAttrs?: HTMLAttributes<"h1">;
   textAttrs?: HTMLAttributes<"p">;
 }
@@ -304,8 +305,9 @@ A page's title and the sentence under it, at the top of the page.
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
 - `heading` (`string`): Page title, shown as the h1. The default slot takes its place for a title that holds markup, such as a `Spinner`.
 - `text` (`string`): Lead sentence under the title. The `text` slot takes its place for a sentence that holds markup, such as a link.
-- `variant` (`"medium"` or `"large"`): Title size. `large` for the first page of a site; `medium` for every other page. Default `"medium"`.
+- `variant` (`"small"`, `"medium"` or `"large"`): Title size. `large` for the first page of a site; `medium` for every other page; `small` for a page in a narrow column, such as a sign-in form, with its lead at the size of the text under it. Default `"medium"`.
 - `align` (`"start"` or `"center"`): Content alignment. Omit to follow the content around it, such as a centered `ContentWrapper`. `center` also keeps the title to a short block, as on an error page.
+- `truncateText` (`boolean`): Keep the lead to one line, cut off with an ellipsis and shown whole in a tooltip, for a lead the reader wrote, such as a subject, that may be longer than a line. Default `false`.
 - `headingAttrs` (`HTMLAttributes<"h1">`): Heading attributes. Default `{}`.
 - `textAttrs` (`HTMLAttributes<"p">`): Text attributes. Default `{}`.
 
@@ -393,11 +395,13 @@ interface Props {
   heading?: string;
   text?: string;
   tag?: "h2" | "h3" | "h4" | "h5" | "h6";
+  variant?: "default" | "large";
+  anchor?: string | false;
   headingAttrs?: HTMLAttributes<"h2">;
 }
 ```
 
-A section's title and the faded text under it, at the top of the section.
+A section's title and the text under it, at the top of the section.
 
 **Properties**
 
@@ -405,6 +409,8 @@ A section's title and the faded text under it, at the top of the section.
 - `heading` (`string`): Section title.
 - `text` (`string`): Text under the title. The default slot takes its place for one or two `Paragraph`s, or for a sentence that holds markup, such as a link.
 - `tag` (`"h2"`, `"h3"`, `"h4"`, `"h5"` or `"h6"`): Heading level. Default `"h2"`.
+- `variant` (`"default"` or `"large"`): Title size. `default` for a section of an app's page, under a faded text; `large` for a section of a long page that reads from top to bottom, such as a product's page, under a text in full color. Default `"default"`.
+- `anchor` (`string` or `false`): The link shown beside the heading on hover. An h2 links to itself, by `id` or else an id from its text; a string links to that id elsewhere, such as its section's; `false` shows none.
 - `headingAttrs` (`HTMLAttributes<"h2">`): Heading attributes. Default `{}`.
 
 **Attributes**

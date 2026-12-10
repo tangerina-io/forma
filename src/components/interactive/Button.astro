@@ -15,6 +15,8 @@ import { slotContent } from "../../utils/slots.ts";
 
 type Emphasis = "primary" | "secondary" | "danger" | "media";
 
+type Direction = "forward" | "back" | "up" | "down";
+
 type Tag =
   | (HTMLAttributes<"button"> & {
       /** Rendered element. */
@@ -98,11 +100,11 @@ type Kind =
       /** `arrow` has a shaft; `chevron` is the bare head, for small steps such as pages. */
       variant: "arrow" | "chevron";
       emphasis?: Emphasis;
-      /** Accessible label. Defaults to `Next` or `Previous`. */
+      /** Accessible label. Defaults to `Next`, `Previous`, `Up` or `Down`. */
       label?: string;
       pressed?: never;
-      /** Arrow direction. */
-      direction?: "forward" | "back";
+      /** Arrow direction. `up` and `down` point along the page, such as a jump to the end of a conversation. */
+      direction?: Direction;
       icon?: never;
       compact?: never;
     }
@@ -153,7 +155,7 @@ type AllProps = HTMLAttributes<"button"> &
     compact?: boolean;
     label?: string;
     pressed?: boolean;
-    direction?: "forward" | "back";
+    direction?: Direction;
     element?: "button" | "link";
     href?: string;
     type?: "button" | "submit" | "reset";
@@ -190,11 +192,18 @@ const isStep = variant === "plus" || variant === "minus";
 const isWritten = variant === "main" || variant === "link";
 const content = render && isWritten ? await slotContent(Astro.slots) : "";
 
+const directionNames = {
+  forward: "Next",
+  back: "Previous",
+  up: "Up",
+  down: "Down",
+};
+
 const named = {
   play: pressed ? "Pause" : "Play",
   close: "Close",
-  arrow: direction === "back" ? "Previous" : "Next",
-  chevron: direction === "back" ? "Previous" : "Next",
+  arrow: directionNames[direction],
+  chevron: directionNames[direction],
   plus: "Zoom in",
   minus: "Zoom out",
   delete: "Delete",
@@ -211,7 +220,7 @@ const named = {
         variant === "link" && "underlined-link",
         /* A chevron is an arrow too; class:list keeps repeats, so the arrow variant is not named twice. */
         variant === "chevron" && "arrow",
-        isArrow && direction === "back" && "back",
+        isArrow && direction !== "forward" && direction,
         compact && icon && "compact",
         className,
       ]}
@@ -366,8 +375,15 @@ const named = {
         height: var(--field-height);
         padding: 0;
       }
+      /* The marks point forward, to the right */
       &.back .button_mark {
         rotate: 180deg;
+      }
+      &.up .button_mark {
+        rotate: -90deg;
+      }
+      &.down .button_mark {
+        rotate: 90deg;
       }
       /* A phone has no room for the words beside a field, so the icon stands alone and the words stay for screen
          readers, hidden as .sr-only hides them; .sr-only itself cannot wait for a breakpoint. */

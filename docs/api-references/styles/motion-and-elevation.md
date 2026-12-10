@@ -1,11 +1,11 @@
 ---
 title: "Motion and elevation"
-description: "The durations and curves of hovers and openings, the shadow of a floating panel, and the opacity of a disabled control."
+description: "The durations and curves of hovers and openings, the shadow of a floating panel, the opacity of a disabled control, and the class that fades a control's icon."
 order: 6
 source: "src/styles/base.css"
 ---
 
-The motion, shadow and opacity tokens of `base.css`. When the reader asks the system for less motion, every transition ends at once.
+The motion, shadow and opacity tokens of `base.css`, and the `faded-icon` class of `patterns.css`. When the reader asks the system for less motion, every transition ends at once.
 
 **See also** [Guide: Motion and elevation](/forma/foundations/motion-and-elevation/)
 
@@ -41,3 +41,13 @@ A disabled control's label and frame fade together.
 | Property             | Value | Description                                            |
 | -------------------- | ----- | ------------------------------------------------------ |
 | `--disabled-opacity` | `0.5` | Disabled: a control that does nothing now, faded whole |
+
+## Faded icon {#faded-icon}
+
+An icon in a control drawn in the text color and faded whole, full color when the control is chosen or under the pointer.
+
+**Classes**
+
+| Class        | Description                                                                                                                                                                                                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `faded-icon` | On a control, such as a tab or a toolbar button: fades the [`Icon`](/forma/api-references/components/media/#icon) directly inside it, full color when `aria-selected` or `aria-pressed` is true or under the pointer, unless turned off. The control sets `--_icon-opacity: 1` for any other state. |
