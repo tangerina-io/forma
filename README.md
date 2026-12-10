@@ -176,29 +176,16 @@ fails when the pages differ from the source, and the release workflow runs it.
 
 ### Install
 
-A site installs the package from npm ("Get started", above) and depends on it by its major version:
+A site installs the package from npm ("Get started", above) and depends on it by a caret range:
 
 ```json
 "dependencies": {
-  "@tangerina-io/forma": "^1.0.0"
+  "@tangerina-io/forma": "^0.1.0"
 }
 ```
 
 `package-lock.json` pins the exact version, so `npm ci` installs the same one every time, locally and in Cloudflare.
 A new release reaches a site only when the site updates its lock file ("Releasing").
-
-### Until the first release
-
-The three sites install the local copy instead. Each one depends on `"@tangerina-io/forma": "file:../forma"`, and
-its `make install` runs `npm ci --install-links`, so npm copies the package as it would be published (only the
-`files` of `package.json`) instead of linking the folder. A site builds only where `../forma` is beside it, so
-Cloudflare cannot build one until it moves to the npm version.
-
-After the first release, move each site to the npm version, then commit its `package.json` and `package-lock.json`:
-
-```sh
-npm install @tangerina-io/forma@^1.0.0
-```
 
 ### Imports
 
@@ -245,9 +232,8 @@ same, npm does not copy it again: after each change in Forma, delete the copy fi
 rm -rf node_modules/@tangerina-io/forma && npm install --install-links ../forma
 ```
 
-Until the first release, the sites stay on `file:../forma`, and this is how they take each change. Once a site uses
-the npm version, the install writes `file:../forma` into its `package.json` and `package-lock.json`. Never commit it
-then. When you are done, go back to the released version:
+The install writes `file:../forma` into the site's `package.json` and `package-lock.json`. Never commit them like
+that: Cloudflare builds a site without `../forma` beside it. When you are done, go back to the released version:
 
 ```sh
 git checkout package.json package-lock.json
@@ -329,8 +315,7 @@ A published version never changes. To fix one, release the next patch.
 Then bring each site up to the release:
 
 ```sh
-npm update @tangerina-io/forma      # a minor or a patch
-npm install @tangerina-io/forma@^2  # a new major
+npm install @tangerina-io/forma@latest
 ```
 
 Build the site, check it, and commit `package.json` and `package-lock.json`. The push deploys it.

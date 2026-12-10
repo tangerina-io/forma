@@ -18,8 +18,8 @@ agree that your contribution is released under that license. Do not edit `LICENS
    token or a class, run `make api-references`.
 4. **Check each site.** A change here is a change to three sites. Install the local copy in each site that uses the
    part you changed (`npm install --install-links ../forma`, "Working on Forma and a site together" in
-   `README.md`), run its dev server and look at the pages that use it. Once a site uses the npm version, put its
-   `package.json` and `package-lock.json` back afterwards.
+   `README.md`), run its dev server and look at the pages that use it. Then put its `package.json` and
+   `package-lock.json` back.
 5. **Run the gates** (below) and format the files with `make format`.
 
 Each `make` target runs the matching npm script in `package.json`, except `install` (`npm ci`) and `clean`.
