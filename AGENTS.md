@@ -164,9 +164,8 @@ Every file here is used by three sites at once.
   a `.ts` file inside `node_modules`, so a site's `node --test` cannot load a module that imports a helper of this
   package. A helper moves here together with its test, which `make test` runs. A site's server code, anything one
   of its Node tests imports, never imports a `.ts` file of this package: the site keeps its own copy and a test that
-  reads this package's file as text and checks the copy matches it, as the Account site's
-  `src/utils/validation.test.ts` does for `field-limits.ts`. Components and pages import the helpers freely, since
-  Vite compiles them.
+  reads this package's file as text and checks the copy matches it. Components and pages import the helpers freely,
+  since Vite compiles them.
 - **Every component has a documentation page.** A new component gets its entry in `scripts/catalog.ts`, whose lead
   is the description of its page and the lead of its API reference entry, and its page,
   `docs/components/<folder>/<slug>.md` ("Documentation pages", above). Each variant gets an example on that page, with
