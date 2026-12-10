@@ -1,0 +1,45 @@
+# Every gate of CONTRIBUTING.md "Gates", started by hand only (Actions > Verify > Run workflow, or
+# `gh workflow run verify.yml --ref main`), to save runner minutes; release.yml runs the same checks, except the tests,
+# before it publishes.
+name: Verify
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run make install
+        run: make install
+
+      - name: Run make check
+        run: make check
+
+      - name: Run make test
+        run: make test
+
+      - name: Run make check-api-references
+        run: make check-api-references
+
+      - name: Run make examples
+        run: make examples

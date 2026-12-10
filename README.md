@@ -55,6 +55,7 @@ together", below).
 | `src/fonts.mjs`             | The `fonts` setting of a site's `astro.config.mjs`.                                                                         |
 | `docs/`                     | The documentation, Markdown that the Help site reads, and its examples ("Documentation", below).                            |
 | `scripts/`                  | The API reference generator, the release scripts and the brand build, with their tests.                                     |
+| `.github/`                  | `workflows/verify.yml` (every gate, started by hand), `workflows/release.yml` (the release; see "Releasing").               |
 
 A component that only one site uses stays in that site, such as the Account site's tables or the Help site's
 documentation pages. A value that differs by site, such as its name or its footer links, is a property or a slot of the
@@ -282,10 +283,10 @@ To release version `X.Y.Z`:
 
 The release workflow reads `X.Y.Z` from the tag and stops when it is not three numbers. It then:
 
-1. Runs `make check-api-references`, so a release never carries a stale API reference.
-2. Skips npm when npm already has that version. Otherwise it runs `npm run check` and `make examples`, so a package
-   that does not type-check or whose examples do not build is never published, writes `X.Y.Z` into `package.json`
-   (inside CI only) and runs `npm publish --provenance --access public`.
+1. Runs `make check-api-references`, `make check` and `make examples`, so a release never carries a stale API
+   reference, and a package that does not type-check or whose examples do not build is never published.
+2. Writes `X.Y.Z` into `package.json` (inside CI only) and runs `npm publish --provenance --access public`, in a job of
+   its own. It skips this when npm already has that version.
 3. Builds the example pages (`make examples`), packs `docs/` and them, each beside its source, into `docs.tar.gz`
    (`scripts/docs-bundle.ts --examples`) and uploads it to the assets bucket under
    `forma/releases/vX.Y.Z/`, with the notes of the GitHub Release as `changelog.md`. It then adds the version to
@@ -296,20 +297,32 @@ The release workflow reads `X.Y.Z` from the tag and stops when it is not three n
 
 A re-run, or a release published again, changes nothing that is already published.
 
-The npm package is published with the repository secret `NPM_TOKEN`, an npm access token that can publish packages
-of the `@tangerina-io` scope, which belongs to the `tangerina-io` organization on npm. When the token expires, create
-a new one and replace the secret. The provenance statement ties each version to the workflow run that published it,
-and npm accepts one only from a public repository.
+`.github/workflows/verify.yml` runs every gate of `CONTRIBUTING.md`. Start it by hand (Actions > Verify > Run
+workflow, or `gh workflow run verify.yml --ref main`). To save runner minutes, nothing starts it by itself; the release
+runs the same gates, except `make test`, before it publishes.
 
 The repository needs, under Settings > Secrets and variables > Actions:
 
-| Name                                       | Kind     | What it is                                                                             |
-| ------------------------------------------ | -------- | -------------------------------------------------------------------------------------- |
-| `NPM_TOKEN`                                | secret   | The npm access token above.                                                            |
-| `R2_ACCOUNT_ID`                            | secret   | The Cloudflare account id; the S3 endpoint is `https://<id>.r2.cloudflarestorage.com`. |
-| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secrets  | An R2 API token with Object Read & Write on the bucket.                                |
-| `R2_BUCKET`                                | variable | The assets bucket's name. Its public custom domain is `https://assets.tangerina.io`.   |
-| `HELP_DEPLOY_HOOK`                         | secret   | The deploy hook URL of the Help site's Cloudflare Workers project.                     |
+| Name                                       | Kind             | What it is                                                                                                        |
+| ------------------------------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `R2_ACCOUNT_ID`                            | secret           | The Cloudflare account id; the S3 endpoint is `https://<id>.r2.cloudflarestorage.com`.                            |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secrets          | An R2 API token with Object Read & Write on the bucket.                                                           |
+| `R2_BUCKET`                                | variable         | The assets bucket's name. Its public custom domain is `https://assets.tangerina.io`.                              |
+| `HELP_DEPLOY_HOOK`                         | secret           | The deploy hook URL of the Help site's Cloudflare Workers project.                                                |
+| `NPM_TOKEN`                                | secret, optional | An npm access token that can publish packages of the `@tangerina-io` scope, for the package's first version only. |
+
+npm uses trusted publishing: npm trusts `release.yml` of `tangerina-io/forma`. Trusted publishing needs the package to
+exist, so publish the first version with `NPM_TOKEN` set. Then, right before the next release:
+
+1. On npmjs.com, open `@tangerina-io/forma` > Settings > Trusted Publisher > GitHub Actions: organization
+   `tangerina-io`, repository `forma`, workflow `release.yml`, environment `npm`. npm drops a trusted publisher that
+   publishes nothing within 2 days, so add it only when the next release is ready.
+2. Delete the `NPM_TOKEN` secret and revoke the token on npmjs.com.
+3. Publish the release. Once it is on npm, set Settings > Publishing access to "Require two-factor authentication and
+   disallow tokens".
+
+The provenance statement ties each version to the workflow run that published it, and npm accepts one only from a
+public repository.
 
 A published version never changes. To fix one, release the next patch.
 

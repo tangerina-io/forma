@@ -2,11 +2,11 @@
 # at 0.0.0 in the repository; this workflow writes X.Y.Z into it inside CI only, then:
 #
 #   1. checks that docs/api-references matches the components and the stylesheets (make check-api-references), so a
-#      release never carries a stale API reference;
-#   2. skips npm when it already has that version; otherwise checks the documentation's markers, type-checks the
-#      components and the examples and builds the example pages, so a package that does not type-check or whose
-#      examples do not build is never published, and publishes it to npm, public, with the repository secret
-#      NPM_TOKEN and a provenance statement that ties the release to this workflow run;
+#      release never carries a stale API reference, checks the documentation's markers, type-checks the components
+#      and the examples (make check) and builds the example pages (make examples), so a package that does not
+#      type-check or whose examples do not build is never published;
+#   2. publishes the package to npm, public, with a provenance statement that ties the release to this workflow run,
+#      skipped when npm already has that version;
 #   3. builds the example pages and packs them with docs/, each beside its source in docs/examples/, into docs.tar.gz,
 #      uploads it to the assets bucket under forma/releases/vX.Y.Z/ with the notes of the GitHub Release as
 #      changelog.md, and adds the release to forma/releases/releases.json; before that, when this is the newest
@@ -35,26 +35,20 @@ defaults:
     shell: bash
 
 jobs:
-  publish:
-    name: publish
+  prepare:
+    name: Prepare
     # A pre-release would otherwise become the newest version, which every site's ^ range takes on its next update.
     # Every later job needs this one, so they are skipped with it.
     if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      # Signs the provenance statement npm publishes with the package.
-      id-token: write
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
-      # Writes an .npmrc that publishes to npm with NODE_AUTH_TOKEN.
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          registry-url: "https://registry.npmjs.org"
 
       - name: Read the version from the tag
         id: version
@@ -71,57 +65,76 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Install the dependencies
-        run: npm ci
+      - name: Run make install
+        run: make install
 
       # The docs bundle the bucket job uploads is docs/ as committed, so its API reference must match the source.
-      - name: make check-api-references
+      - name: Run make check-api-references
         run: make check-api-references
 
-      # npm view fails for a package that was never published, the first release's case, and prints nothing for a
-      # version that is not there; both go on to publish. Any other failure goes on too, and npm publish then refuses
-      # a version that already exists, so nothing is published twice.
-      - name: Check whether the version is already published
-        id: published
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          found="$(npm view "@tangerina-io/forma@$VERSION" version 2>/dev/null || true)"
-          if [ "$found" = "$VERSION" ]; then
-            echo "::notice::@tangerina-io/forma $VERSION is already on npm; skipping npm"
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Check the markers and type-check
-        if: steps.published.outputs.published == 'false'
-        run: npm run check
+      - name: Run make check
+        run: make check
 
       # The bucket job builds them again to pack them; built here too, so a release whose examples do not build never
       # reaches npm.
-      - name: Build the example pages
-        if: steps.published.outputs.published == 'false'
+      - name: Run make examples
         run: make examples
 
+  # Its own job, so the OIDC token that lets this workflow publish is never in reach of the dependencies that
+  # make install runs. npm publish needs no node_modules: the package is src/ as it is.
+  npm:
+    name: Publish to npm
+    needs: prepare
+    runs-on: ubuntu-latest
+    # The npm trusted publisher names this environment, so only this job can publish.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      # Set only for the package's first version: trusted publishing needs the package to exist on npm.
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Writes an .npmrc that reads NODE_AUTH_TOKEN, for the first version.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      # npm view prints nothing for a version that is not there, or for a package that was never published. Any other
+      # failure goes on too, and npm publish then refuses a version that already exists, so nothing is published twice.
+      - name: Check whether npm has this version
+        id: published
+        run: |
+          found="$(npm view "@tangerina-io/forma@$VERSION" version 2>/dev/null || true)"
+          if [ "$found" = "$VERSION" ]; then
+            echo "::notice::@tangerina-io/forma $VERSION is already on npm; skipping"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
+      - name: Install npm 11
+        if: steps.published.outputs.skip != 'true'
+        run: npm install --global npm@11
+
       - name: Write the version into package.json
-        if: steps.published.outputs.published == 'false'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
+        if: steps.published.outputs.skip != 'true'
         run: npm version "$VERSION" --no-git-tag-version
 
-      - name: Publish to npm
-        if: steps.published.outputs.published == 'false'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # npm tries trusted publishing first and falls back to NODE_AUTH_TOKEN.
+      - name: Run npm publish
+        if: steps.published.outputs.skip != 'true'
         run: npm publish --provenance --access public
 
   bucket:
-    name: upload to the bucket
-    needs: publish
+    name: Upload to the bucket
+    needs: [prepare, npm]
     runs-on: ubuntu-latest
     env:
-      VERSION: ${{ needs.publish.outputs.version }}
+      VERSION: ${{ needs.prepare.outputs.version }}
       BUCKET: ${{ vars.R2_BUCKET }}
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -147,7 +160,7 @@ jobs:
 
       # releases.json is written last, so a version it lists is fully uploaded. A read that fails for any reason but a
       # missing file stops the job: it must never pass for a missing list, or this run would start releases.json over.
-      - name: Read releases.json from the bucket
+      - name: Check whether the bucket has this version
         id: published
         run: |
           # Where the later steps write the release's files before they upload them.
@@ -170,9 +183,9 @@ jobs:
           fi
 
       # The example pages are built with this release's Forma, so its documentation always draws its own.
-      - name: Install the dependencies
+      - name: Run make install
         if: steps.published.outputs.skip != 'true'
-        run: npm ci
+        run: make install
 
       - name: Build the example pages
         if: steps.published.outputs.skip != 'true'
@@ -243,7 +256,7 @@ jobs:
           echo "uploaded forma/releases/v$VERSION/docs.tar.gz, changelog.md and forma/releases/releases.json"
 
   help:
-    name: rebuild the Help site
+    name: Rebuild the Help site
     needs: bucket
     runs-on: ubuntu-latest
     steps:

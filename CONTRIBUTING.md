@@ -76,7 +76,9 @@ make check-api-references  # fails when docs/api-references differs from the sou
 make examples              # builds the example pages; the type check misses a wrong media import, the build does not
 ```
 
-The release workflow runs `make check-api-references`, `npm run check` and `make examples` before it publishes.
+The release workflow runs `make check-api-references`, `make check` and `make examples` before it publishes.
+`.github/workflows/verify.yml` runs all four on GitHub when started by hand: **Actions > Verify > Run workflow**, or
+`gh workflow run verify.yml --ref main`.
 
 `make clean` removes `.astro/`, `dist/` and `build/`, where `make brand` writes the brand files.
 
