@@ -83,6 +83,7 @@ the companies they name and only link to them.
 - `retry.svg`: try again.
 - `search.svg`: search.
 - `shapes.svg`: shapes, such as a design system.
+- `shield-alert.svg`: something marked as unsafe, such as spam.
 - `shield-check.svg`: security and privacy.
 - `shield-user.svg`: an administrator.
 - `sidebar.svg`: open or close a sidebar.
