@@ -5,8 +5,8 @@ agree that your contribution is released under that license. Do not edit `LICENS
 
 ## Workflow
 
-1. **Read the conventions.** [LUMOS.md](LUMOS.md) holds the rules of every component and style, and
-   [AGENTS.md](AGENTS.md) the rules of this repository and its skills. Read both before you add or change anything.
+1. **Read the conventions.** [AGENTS.md](AGENTS.md) holds the rules of this repository, of every component and style,
+   and its skills. Read it before you add or change anything.
    [README.md](README.md) covers how the sites install the package, how the documentation is laid out and how a
    release is made. For components or styling, also read the [Astro documentation](https://docs.astro.build) that
    `AGENTS.md` links.
@@ -18,7 +18,7 @@ agree that your contribution is released under that license. Do not edit `LICENS
    token or a class, run `make api-references`.
 4. **Check each site.** A change here is a change to three sites. Install the local copy in each site that uses the
    part you changed (`npm install --install-links ../forma`, "Working on Forma and a site together" in
-   `README.md`), run its dev server and look at the pages that use it. Then put its `package.json` and
+   `README.md`), run its development server and look at the pages that use it. Then put its `package.json` and
    `package-lock.json` back.
 5. **Run the gates** (below) and format the files with `make format`.
 
@@ -61,9 +61,12 @@ The order matters, so a mistake shows where it is cheapest to fix:
 - **`.editorconfig` holds the rest:** UTF-8, LF line ends, a two-space indent (tabs in the `Makefile`), no trailing
   whitespace and a final newline.
 - **TypeScript is strict** (`astro/tsconfigs/strict`).
-- **Comments say why, never what.** Components carry only the comments the "New component checklist" of `LUMOS.md`
+- **Comments say why, never what.** Components carry only the comments the "New component checklist" of `AGENTS.md`
   allows: property tooltips, stylesheet banners, one line per section of a page, and a short why where the code cannot
   show it.
+- **Full words** in names and in prose, never contractions or abbreviations: `button` not `btn`, `index` not `idx`,
+  `error` not `err`, `element` not `el`, "development server" not "dev server". A name that a platform, a standard or
+  a command fixes stays as it is, such as `env`, `href` or `astro dev`.
 
 ## Gates
 

@@ -3,11 +3,11 @@
  * Checks that the component API reads as one API.
  *
  * Two things drift once a library has more than a few components: the order
- * properties are declared in, and the words used to describe the same property twice.
+ * props are declared in, and the words used to describe the same prop twice.
  * Neither breaks a build, both are felt every time someone types `<` and reads
  * the autocomplete.
  *
- * Nothing here is rewritten — the fixes are judgement calls about wording and
+ * Nothing here is rewritten — the fixes are judgment calls about wording and
  * intent. This reports, and the skill decides.
  *
  * Usage: node audit-props.mjs [src/components] [--json]
@@ -33,7 +33,7 @@ function walk(dir, out = []) {
   return out;
 }
 
-/** Properties in declaration order, each with the doc comment above it. */
+/** Props in declaration order, each with the doc comment above it. */
 function readComponent(file) {
   const src = readFileSync(file, "utf8");
   const fm = src.startsWith("---") ? src.split("---")[1] : "";
@@ -41,12 +41,12 @@ function readComponent(file) {
   const seen = new Set();
 
   /* Only look inside type declarations. Scanning the whole frontmatter reads
-     object literals as properties — a `const marks = { play, close, arrow }` is not
+     object literals as props — a `const marks = { play, close, arrow }` is not
      an API, and neither is a lookup table of variant names. */
   const blocks = [];
   /* Capture a whole declaration: `interface X { … }` by brace matching, and
      `type X = … ;` to its terminating semicolon at depth zero. A union spreads
-     its properties over several branches, and cutting at the first branch loses the
+     its props over several branches, and cutting at the first branch loses the
      documented ones. */
   for (const decl of fm.matchAll(/\b(interface|type)\s+(\w+)/g)) {
     let i = decl.index;
@@ -63,7 +63,7 @@ function readComponent(file) {
     blocks.push(fm.slice(decl.index, i + 1));
   }
   const re = /(?:\/\*\*([\s\S]*?)\*\/\s*)?^(\s{2,8})([a-zA-Z_]\w*)(\?)?:\s*([^\n]+)$/gm;
-  /* Only a declaration that actually holds properties counts towards "spans a
+  /* Only a declaration that actually holds props counts towards "spans a
      union" — a bare `type Tag = "span" | "p"` is a vocabulary, not a shape. */
   let blocksWithProps = 0;
   for (const block of blocks) {
@@ -72,7 +72,7 @@ function readComponent(file) {
       const [, doc, , name, , type] = m;
       if (name === "type" && /^\s*(never|"[^"]*")/.test(type)) continue;
       if (seen.has(name)) continue;
-      /* `never` marks a property that belongs to a different variant branch. */
+      /* `never` marks a prop that belongs to a different variant branch. */
       if (/^never;?$/.test(type.trim())) continue;
       seen.add(name);
       props.push({
@@ -95,27 +95,27 @@ function readComponent(file) {
 
 const components = walk(root).map(readComponent).filter((c) => c.props.length);
 
-/* ---------- 1. render, the one property every component shares ---------- */
+/* ---------- 1. render, the one prop every component shares ---------- */
 const renderIssues = [];
 const renderAdvisories = [];
 for (const c of components) {
   const i = c.props.findIndex((p) => p.name === "render");
-  if (i === -1) renderIssues.push([c.file, "no render property"]);
+  if (i === -1) renderIssues.push([c.file, "no render prop"]);
   else if (i !== 0 && !c.multiBlock)
     renderIssues.push([c.file, `render is #${i + 1}, not first`]);
   else if (i !== 0)
-    renderAdvisories.push([c.file, `render is #${i + 1} in file order — properties span several type aliases, so read it by hand`]);
+    renderAdvisories.push([c.file, `render is #${i + 1} in file order — props span several type aliases, so read it by hand`]);
   else if (c.props[0].doc !== RENDER_DOC)
     renderIssues.push([c.file, `render's wording differs: "${c.props[0].doc ?? "(none)"}"`]);
 }
 
-/* ---------- 2. relative order of properties that co-occur ----------
-   For every pair of property names appearing together in two or more components,
+/* ---------- 2. relative order of props that co-occur ----------
+   For every pair of prop names appearing together in two or more components,
    the order should be the same everywhere. Where it is not, the majority is
    the convention and the rest are the drift. */
 const pairOrder = new Map();
 /* A discriminated union writes its branches in the order the variants demand:
-   the discriminant leads each branch, and shared properties sit in a base type.
+   the discriminant leads each branch, and shared props sit in a base type.
    There is no single declaration order to compare, so these are listed for a
    hand read instead of being reported as drift. */
 const unionComponents = components.filter((c) => c.multiBlock).map((c) => c.file);
@@ -154,7 +154,7 @@ for (const [key, { forward, backward }] of pairOrder) {
 orderConflicts.sort((x, y) => y.majority - x.majority || y.offenders.length - x.offenders.length);
 
 /* ---------- 3. how docs are written ----------
-   The prose differs by necessity. The shape should not: selectable properties
+   The prose differs by necessity. The shape should not: selectable props
    describe the decision without duplicating their values, scalar defaults use
    a sentence, and numbers state their range. */
 const optionLists = [];
@@ -182,27 +182,27 @@ for (const c of components) {
 }
 if (optionLists.length) {
   styleFindings.push({
-    what: "tooltip duplicates selectable property values",
+    what: "tooltip duplicates selectable prop values",
     detail: "describe the decision only; keep values in the type definition",
     where: optionLists,
   });
 }
 if (plainWithInline.length) {
   styleFindings.push({
-    what: "single-value property marked `(default)`",
+    what: "single-value prop marked `(default)`",
     detail: "with no options to mark, say \"Defaults to `x`.\"",
     where: plainWithInline,
   });
 }
 if (numberNoRange.length) {
   styleFindings.push({
-    what: "number property with no @min/@max",
+    what: "number prop with no @min/@max",
     detail: "Grid and Overlay state @min/@max/@int; these say nothing",
     where: numberNoRange,
   });
 }
 
-/* ---------- 4. undocumented properties ---------- */
+/* ---------- 4. undocumented props ---------- */
 const undocumented = [];
 for (const c of components) {
   const bare = c.props.filter((p) => !p.doc && p.name !== "class").map((p) => p.name);
@@ -231,14 +231,14 @@ if (asJson) {
 const rule = "─".repeat(70);
 console.log(`${components.length} components in ${root}\n${rule}`);
 
-console.log("\nRENDER — the property every component shares");
+console.log("\nRENDER — the prop every component shares");
 if (!renderIssues.length && !renderAdvisories.length) console.log("  consistent everywhere");
 for (const [file, why] of renderIssues) console.log(`  ${file.padEnd(34)} ${why}`);
 for (const [file, why] of renderAdvisories) console.log(`  note  ${file.padEnd(28)} ${why}`);
 
-console.log("\nPROPERTY ORDER — pairs declared in conflicting orders");
+console.log("\nPROP ORDER — pairs declared in conflicting orders");
 if (unionComponents.length) {
-  console.log(`  (skipped, properties span a union: ${unionComponents.join(", ")})`);
+  console.log(`  (skipped, props span a union: ${unionComponents.join(", ")})`);
 }
 if (!orderConflicts.length) console.log("  no conflicts");
 for (const c of orderConflicts) {
@@ -254,8 +254,8 @@ for (const f of styleFindings) {
   for (const w of f.where) console.log(`      ${w}`);
 }
 
-console.log("\nUNDOCUMENTED — properties with no tooltip");
-if (!undocumented.length) console.log("  every property is documented");
+console.log("\nUNDOCUMENTED — props with no tooltip");
+if (!undocumented.length) console.log("  every prop is documented");
 for (const [file, names] of undocumented) {
   console.log(`  ${file.padEnd(34)} ${names.join(", ")}`);
 }

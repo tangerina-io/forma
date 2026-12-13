@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "lumos-audit-props": {
+      "commit": "ab23d0219d17c7c493c96a24c0f11bf027d45886",
+      "computedHash": "b4fcad7b90ef6c577a9b5c40d692744e6b978022e958a8700525d613b9423bd1",
+      "skillPath": ".agents/skills/lumos-audit-props/SKILL.md",
+      "source": "lumosframework/lumos-for-astro",
+      "sourceType": "github"
+    },
+    "lumos-import-figma": {
+      "commit": "ab23d0219d17c7c493c96a24c0f11bf027d45886",
+      "computedHash": "4b18148ec66cb3e34107f79f11dcbf0b817335de0ed96900ae9507287f2fd3a9",
+      "skillPath": ".agents/skills/lumos-import-figma/SKILL.md",
+      "source": "lumosframework/lumos-for-astro",
+      "sourceType": "github"
+    },
+    "lumos-import-webflow": {
+      "commit": "ab23d0219d17c7c493c96a24c0f11bf027d45886",
+      "computedHash": "3fd371840a3f31fe6bfda6c20f19e1e6d35e97926c190f9ea5e2a112ba787d42",
+      "skillPath": ".agents/skills/lumos-import-webflow/SKILL.md",
+      "source": "lumosframework/lumos-for-astro",
+      "sourceType": "github"
+    },
+    "lumos-scaling-graphic": {
+      "commit": "ab23d0219d17c7c493c96a24c0f11bf027d45886",
+      "computedHash": "f95a66598425954945ffe3d8dc8f1304ecda5cbad7337242179eef52d421f12a",
+      "skillPath": ".agents/skills/lumos-scaling-graphic/SKILL.md",
+      "source": "lumosframework/lumos-for-astro",
+      "sourceType": "github"
+    },
+    "lumos-upgrade-version": {
+      "commit": "ab23d0219d17c7c493c96a24c0f11bf027d45886",
+      "computedHash": "ec389e5d8ec211b58c0f397b1c2974547c255a04ee3bf145af3eb915e570285b",
+      "skillPath": ".agents/skills/lumos-upgrade-version/SKILL.md",
+      "source": "lumosframework/lumos-for-astro",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

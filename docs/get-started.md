@@ -106,36 +106,22 @@ Each component's page has examples to copy, and its properties are in the
 [the components](/forma/foundations/components/), or the [tokens](/forma/foundations/overview/) the styles are
 built on.
 
-## Read LUMOS.md
+## Use the skill
 
-The package comes with its rules, in `node_modules/@tangerina-io/forma/LUMOS.md`: how to compose a page, when a custom
-component is worth it, and the checklists a new style and a new component must pass. Read it before you add a page, a
-component or a style, and point your coding assistant to it too. The short version:
+The package ships a skill for coding assistants, `forma`: how to compose a page from the components, when a site needs
+a component of its own, and where a change to a shared part goes. Link it into your project with the
+[skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills sync -a universal -y
+```
+
+It links the skills of your dependencies into `.agents/skills/`, so the skill updates with the package. Add
+`-a claude-code` to link them into `.claude/skills/` too. The short version of the skill:
 
 - Build a page from existing components. Create a component only when CSS or a script belongs to an element.
 - Utility classes override one instance; a look that needs several of them together is a variant of the component.
 - Every banner is a `Notice`; never use `title` for a tooltip.
-
-## Use the skills
-
-The package ships the skills a coding assistant follows for the bigger jobs, in
-`node_modules/@tangerina-io/forma/.agents/skills/`, each a `SKILL.md` with the scripts it runs:
-
-- `lumos-audit-props`
-- `lumos-import-figma`
-- `lumos-import-webflow`
-- `lumos-scaling-graphic`
-- `lumos-upgrade-version`
-
-An assistant that reads `.claude/skills/` finds one through a link to its folder, so it stays up to date with the
-package:
-
-```sh
-mkdir -p .claude/skills
-ln -s ../../node_modules/@tangerina-io/forma/.agents/skills/lumos-audit-props .claude/skills/lumos-audit-props
-```
-
-Any other assistant can read a skill's `SKILL.md` directly: the instructions are Markdown and the scripts are Node.
 
 ## Update
 

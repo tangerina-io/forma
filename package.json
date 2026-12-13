@@ -34,9 +34,8 @@
     "src/consts.ts",
     "src/fonts.mjs",
     "src/fonts.d.mts",
-    "LUMOS.md",
     "NOTICES.md",
-    ".agents/skills"
+    "skills"
   ],
   "scripts": {
     "check": "node scripts/page-markers.ts && astro check",

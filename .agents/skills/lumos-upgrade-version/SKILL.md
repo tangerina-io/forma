@@ -1,6 +1,6 @@
 ---
 name: lumos-upgrade-version
-description: Upgrade a Lumos for Astro site to the latest version of the framework (not Lumos for Webflow). Use when the user asks to upgrade Lumos, update the framework, pull in the newest components, or migrate a site to current conventions. Moves the site onto the latest names, placements and properties while keeping every customization the user made.
+description: Upgrade a Lumos for Astro site to the latest version of the framework (not Lumos for Webflow). Use when the user asks to upgrade Lumos, update the framework, pull in the newest components, or migrate a site to current conventions. Moves the site onto the latest names, placements and props while keeping every customization the user made.
 ---
 
 # Upgrading a Lumos site
@@ -10,10 +10,10 @@ other:
 
 1. **Nothing the user wrote is lost.** Their overrides, their pages, their
    tokens, their components.
-2. **Nothing is left on old conventions.** Renamed properties renamed, moved
+2. **Nothing is left on old conventions.** Renamed props renamed, moved
    components moved, retired patterns retired.
 
-Keeping their work by leaving it alone fails the second. Modernising by
+Keeping their work by leaving it alone fails the second. Modernizing by
 overwriting fails the first. The way through is a three-way merge — what they
 started from, what they have now, what ships today — and the discipline to ask
 rather than guess when those three disagree.
@@ -108,11 +108,11 @@ that you did. Taking latest wholesale destroys a record with no other source.
 ### 5. Merge `base.css` rather than replacing it
 
 Global CSS is the file most likely to be in the fourth pile: the framework adds
-tokens, the user changes brand colours and fonts. Merge it three ways, token by
+tokens, the user changes brand colors and fonts. Merge it three ways, token by
 token, and hold to two rules:
 
 - A token the user changed keeps their value, even when the framework changed
-  the default. Their brand colour is not a stale default.
+  the default. Their brand color is not a stale default.
 - A token the framework added arrives with the framework's value, placed in its
   own section — not appended to the end.
 
@@ -127,10 +127,10 @@ and anything the user wrote:
 - **Renamed or moved components** — update every import and tag. A component
   that moved folders and lost a prefix (`FormInput` → `Form/Input.astro`) is
   two changes in one; get both.
-- **Renamed properties** — rename at every call site.
-- **Removed properties** — **stop and ask.** For each one, offer the three real
-  options: keep the property as a local override, drop it, or move to whatever
-  replaced it. Never decide silently; a removed property usually meant something.
+- **Renamed props** — rename at every call site.
+- **Removed props** — **stop and ask.** For each one, offer the three real
+  options: keep the prop as a local override, drop it, or move to whatever
+  replaced it. Never decide silently; a removed prop usually meant something.
 - **Deleted components** — **keep the user's copy.** Copy the component from
   `base` into the site's own component folder so the site still builds and
   still looks the same, and flag it: it is no longer maintained by the
@@ -147,7 +147,7 @@ migration that was missed.
 
 **Check the Astro pairing while you are already here.** Astro is the site's own
 dependency, not the framework's — Lumos is scaffolded in, not installed — so an
-upgrade is the natural moment to look, not a licence to force one. Compare the
+upgrade is the natural moment to look, not a license to force one. Compare the
 site's `astro` against the release being merged in; if the site is behind on a
 major, say so in the report and let its owner decide.
 
@@ -168,7 +168,7 @@ writes a highlighted diff for anything above 0.1% of pixels. Exit code is
 non-zero when something moved.
 
 **An upgrade that changes the design has gone wrong somewhere** — a token
-merged the wrong way, a property dropped, a component swapped for one that is not
+merged the wrong way, a prop dropped, a component swapped for one that is not
 quite the same. Work backwards from the diff image until each one is explained.
 Some are legitimate: a genuine bug fix upstream will move pixels. The rule is
 not "no differences", it is **"no unexplained differences"**.
@@ -190,7 +190,7 @@ upgrade has an exact base. Then delete `.lumos-upgrade/`.
 - **Migrated** — renames and moves applied to the user's own code, counted.
 - **Kept alive** — components deleted upstream that were copied into the site,
   with what replaced them.
-- **Answered** — removed properties and how the user chose to resolve each.
+- **Answered** — removed props and how the user chose to resolve each.
 - **Visual differences** — every view that moved, and why.
 - **Still open** — anything unresolved. An upgrade may finish with this list
   non-empty, as long as it is stated.

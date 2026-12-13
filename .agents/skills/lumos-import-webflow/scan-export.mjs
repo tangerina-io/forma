@@ -190,7 +190,7 @@ for (const file of files) {
   const ix = (html.match(/data-w-id="/g) ?? []).length;
   if (ix) report.interactions.push({ page, animatedElements: ix });
 
-  /* Webflow writes a component property as `data-wf--<component>--<property>`,
+  /* Webflow writes a component property as `data-wf--<component>--<prop>`,
      so the component's name and the property's name survive in the attribute
      name itself, with the chosen value alongside. This is the component
      inventory the export was supposed to have lost. */
@@ -362,7 +362,7 @@ if (templates.length) {
   }
 }
 
-console.log("\nCOMPONENTS — name, property and value, from data-wf--<name>--<property>");
+console.log("\nCOMPONENTS — name, property and value, from data-wf--<name>--<prop>");
 const comps = Object.entries(report.components).sort((a, b) => b[1].instances - a[1].instances);
 if (!comps.length) {
   console.log("  none — component identity has to come from the MCP");
@@ -390,14 +390,14 @@ if (lumos.length) {
   for (const [cls, n] of lumos.slice(0, 8)) console.log(`      ${cls.padEnd(26)} ×${n}`);
   const attrs = Object.entries(report.lumosAttrs).sort((a, b) => b[1] - a[1]);
   if (attrs.length) {
-    console.log("  attribute APIs, which usually become properties here:");
+    console.log("  attribute APIs, which usually become props here:");
     for (const [a, n] of attrs) console.log(`      ${a.padEnd(26)} ×${n}`);
   }
 }
 
 const libs = Object.entries(report.libraries);
 if (libs.length) {
-  console.log("\nLIBRARIES — behaviour that does not come across on its own");
+  console.log("\nLIBRARIES — behavior that does not come across on its own");
   for (const [lib, pages] of libs.sort((a, b) => b[1].size - a[1].size)) {
     console.log(`  ${lib.padEnd(12)} on ${String(pages.size).padStart(3)} page(s)`);
   }

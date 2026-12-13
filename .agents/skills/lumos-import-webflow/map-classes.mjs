@@ -109,7 +109,7 @@ const KNOWN = {
   "rich-text": "Typography/RichText",
   "embed-css": "drop the wrapper; keep only its child <style>",
   "embed-js": "drop the wrapper; keep only its child <script>",
-  "hide-if-empty": "render nothing instead — a slot check or the render property",
+  "hide-if-empty": "render nothing instead — a slot check or the render prop",
 };
 const known = [];
 

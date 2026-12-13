@@ -119,7 +119,7 @@ revisions to a pattern already applied to fifty-nine pages are not.
 ## Collect first
 
 1. **The Webflow MCP, connected** — the only source for per-instance component
-   properties, and the best source for CMS bindings. Without it, stop and say so.
+   props, and the best source for CMS bindings. Without it, stop and say so.
 2. **The published URL** — the rendered truth, and the only place to see motion.
 3. **A CSV per collection** — the item content.
 4. **The code export, unzipped**.
@@ -146,7 +146,7 @@ attributes mean the site was built with **Lumos for Webflow**, and pass 2
 becomes a lookup rather than a search.
 
 **The export did not lose the components.** Webflow writes each instance as
-`data-wf--<component>--<property>="<value>"`, so names and variants survive in the
+`data-wf--<component>--<prop>="<value>"`, so names and variants survive in the
 attribute names — on a real site, the whole inventory with usage counts.
 
 **Templates are not pages.** `detail_<slug>.html` uses the collection's own
@@ -197,7 +197,7 @@ it is in the wrong place — and it will be in every page, because that is how
 the export was written.
 
 **Page metadata uses the layout's existing `SeoProps` and `Utility/BaseHead`.**
-Title and description properties on a new layout rebuild what the framework does.
+Title and description props on a new layout rebuild what the framework does.
 
 **Pages, one for one**, at the same routes, body markup as-is with Webflow's
 class names intact — those classes _are_ the styling. Bring across the
@@ -278,7 +278,7 @@ is a token: `--h1-margin-top` … `--h6-margin-bottom`, `--display-*`,
 | `margin-bottom` on `u-eyebrow-wrapper`          | `--h*-margin-top` on the heading below — `Eyebrow` carries no margin     |
 | `margin-bottom` on `u-heading`                  | `--h*-margin-bottom`, and only when `.heading:has(+ .text)` matches      |
 | `margin-top` on `u-text` under a heading        | nothing — `.heading + .text` zeroes it; the heading's bottom margin wins |
-| `margin-top` on `u-button-wrapper`              | `.button-wrapper`'s own, or `ButtonWrapper`'s `marginTop` property       |
+| `margin-top` on `u-button-wrapper`              | `.button-wrapper`'s own, or `ButtonWrapper`'s `marginTop` prop           |
 | margins between the blocks inside `u-container` | `Section`'s `gap` — the container zeroes its children's margins          |
 
 **Port the number, not the declaration.** Read the value off the Webflow rule,
@@ -288,7 +288,7 @@ selectors cannot see it, so it stacks with the one the heading already applies
 the moment a paragraph follows.
 
 Which makes this variable work, not component work — do it in the same step as
-the colours, before anything is compared.
+the colors, before anything is compared.
 
 ### And the wrappers those margins needed
 
@@ -331,7 +331,7 @@ the old layout model reassembled inside the new component, from a div that was
 correctly deleted.
 
 **A hand-built Webflow site gets none of this.** With no `u-` prefix there is
-no lookup, only judgement about what a div was for — and judgement belongs
+no lookup, only judgment about what a div was for — and judgment belongs
 after the baseline proves what the div did. Bring those across as they are and
 convert them in pass 2.
 
@@ -354,7 +354,7 @@ a missing font changes every measurement and makes the later diffs meaningless.
 Images move too. The export ships an `images/` folder and rewrites `src` and
 `srcset` to point at it; keep those paths working. What each image becomes is a
 pass-2 decision — a plain `<img>` becomes `Media/Img` and moves to
-`src/assets` for optimisation, while a CMS-bound image stays a URL until pass 3
+`src/assets` for optimization, while a CMS-bound image stays a URL until pass 3
 binds it. Anything still served from `cdn.prod.website-files.com` is a file
 that never came across, and it stops working when the Webflow site does.
 
@@ -366,7 +366,7 @@ of nested divs: `dot-grid_wrap`, `dot-grid_contain`, `dot-grid_layout`,
 `dot-grid_row`, `dot-grid_circle_wrap`. That is one component, and it is a
 component whether or not this framework ships something like it.
 
-**The work-list is not a judgement call — the splitter prints it:**
+**The work-list is not a judgment call — the splitter prints it:**
 
 ```bash
 node .agents/skills/lumos-import-webflow/split-css.mjs export/css/site.webflow.css
@@ -400,7 +400,9 @@ just made or in one the framework ships:
 
 - **`is:global`.** Astro scopes a plain `<style>` by stamping the elements in
   its own template, and markup arriving through a slot never gets the stamp.
-  Every component in the library declares its styles this way.
+  Every component in the library declares its styles this way; the only plain
+  `<style>` blocks are `<noscript>` fallbacks, deliberately left unlayered so
+  they win.
 - **`@layer components`.** Unlayered CSS outranks every layer, so rules left
   outside it beat base, patterns and utilities alike — a component whose styles
   no utility can override. Inside the layer it sits exactly where the rest of
@@ -414,7 +416,7 @@ just made or in one the framework ships:
 **Naming.** Drop Webflow's structural suffix from the root class —
 `dot-grid_wrap` is `DotGrid.astro` — and leave the inner class names as they
 are, so the rules transfer untouched. Then pick the folder by what the block
-does: `Media/` for a graphic, `Interactive/` for anything with behaviour,
+does: `Media/` for a graphic, `Interactive/` for anything with behavior,
 `Item/` for a block that repeats over content, `Wrapper/` for layout only,
 `Global/` for chrome. A decorative graphic built from real elements that has to
 scale as one piece is `/lumos-scaling-graphic`.
@@ -465,7 +467,7 @@ already matches, what differs, what the site has and this framework does not,
 and what cannot be mapped by name. The differing list prints paste-ready, with
 references already renamed.
 
-On a real site that list is short — brand colours, a font family, a nav height,
+On a real site that list is short — brand colors, a font family, a nav height,
 a tightened letter-spacing — because the two systems ship the same defaults.
 **Port it before swapping a single component.** Do it after and every swap
 lands at the framework's values instead of the site's, and each one looks like
@@ -484,7 +486,7 @@ Writes a rename script, longest names first so shorter ones cannot truncate
 them. Run it over the component styles and stylesheets, rebuild, and diff
 before going further.
 
-Theme colours live in the `.theme-*` blocks, not `:root`. A site with dark
+Theme colors live in the `.theme-*` blocks, not `:root`. A site with dark
 sections has a value for each.
 
 ## Then the classes
@@ -514,7 +516,7 @@ class, and the script names each one:
 - `u-embed-css`, `u-embed-js` → drop the wrapper, keep only its child `<style>`
   or `<script>`, in the component whose markup it drives
 - `u-hide-if-empty` → render nothing instead: a slot check or the `render`
-  property, decided at build time rather than hidden with CSS
+  prop, decided at build time rather than hidden with CSS
 
 **Everything else stays exactly as it is.** Those classes are the site's own,
 their rules came across in pass 1, and inventing framework utilities to absorb
@@ -551,7 +553,7 @@ eyebrow` prints their rules.
    nearly as they are. **Margins are the exception**: they are held by a
    different element here, and go to a token rather than into the component.
    See "Margins are held by a different element here".
-3. **Map the Webflow variants onto the component's properties**, from the
+3. **Map the Webflow variants onto the component's props**, from the
    `data-wf--<component>--variant` values the scanner found.
 4. **Swap the markup and delete the Webflow classes.** They are expressed by
    the component now. A class left behind is a rule that will contradict the
@@ -614,7 +616,7 @@ shrinks downward and this framework builds upward. On this site:
 | `medium`     | `< 50em` | `@media (width >= 35rem)` |
 | `large`      | default  | `@media (width >= 50rem)` |
 
-Which is also `Grid`'s four tiers under the same names, so its properties take those
+Which is also `Grid`'s four tiers under the same names, so its props take those
 values directly.
 
 The scanner reports the site's breakpoints already inverted. Those numbers
@@ -679,14 +681,14 @@ off.
 
 **The SVG stays** — that is design. Bring it through `Media/Icon`, or as
 `Button`'s `arrow` variant where it matches. Anything else a custom button
-holds is design too, and if `Button` has no place for it, that is a property to
+holds is design too, and if `Button` has no place for it, that is a prop to
 add.
 
-If a Webflow variant has no matching property, add the property — it is the framework's
+If a Webflow variant has no matching prop, add the prop — it is the framework's
 own component and the site needs it. Say so in the report.
 
 For a Lumos for Webflow site this is mostly a table. The variants are already
-the property values:
+the prop values:
 
 | Webflow                                                                        | Becomes                                                      |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
@@ -698,10 +700,10 @@ the property values:
 | `button-main` `primary`/`secondary`/`tertiary`/`link*`                         | `Button` `emphasis` and `variant`                            |
 | `button-wrapper`                                                               | `Wrapper/ButtonWrapper`                                      |
 | `form-input`, `form-label-text` `hidden`                                       | `Form/Input`, `labelHidden`                                  |
-| `data-{xsmall,small,medium,large}-columns`                                     | `Wrapper/Grid`'s four column properties                      |
+| `data-{xsmall,small,medium,large}-columns`                                     | `Wrapper/Grid`'s four column props                           |
 | `u-text-style-*`                                                               | the `text-style-*` utilities, same names                     |
 
-**Properties the export does not carry come from the page, not the component.**
+**Props the export does not carry come from the page, not the component.**
 `get_component_properties` returns a component's _defaults_ — a Button Main has
 ten properties and only `variant` reaches the export. Instance values are in
 `data_localization_tool` → `get_page_content`, as `component-instance` nodes
@@ -720,18 +722,18 @@ Do not expect to find them: a Lumos for Webflow site builds its own, so the
 carousel is Swiper and the nav is custom markup.
 
 **Third-party libraries come across as they are.** Swiper, GSAP, Three.js and
-Lenis are the site's behaviour, not Webflow's, and swapping Swiper for
+Lenis are the site's behavior, not Webflow's, and swapping Swiper for
 `Interactive/Slider` changes how the site moves. Install them, keep the
-initialisation code with the component that needs it, and only replace a
+initialization code with the component that needs it, and only replace a
 library where its markup was Webflow's own widget.
 
 **Styles that came with a section — how it was set in Webflow decides.**
 
 - A **named class** stays a custom class on the Lumos component, its rules in
   that component's `<style>`. It was a decision; keep it one.
-- A **utility** becomes the matching Lumos utility or property — `Section`'s
+- A **utility** becomes the matching Lumos utility or prop — `Section`'s
   `paddingTop`, `theme`, `gap`. A utility means the same thing in both systems.
-- A **one-off** folds into the component's styles, or disappears if a property
+- A **one-off** folds into the component's styles, or disappears if a prop
   covers it.
 
 **Delete what the swap killed.** The rules for replaced markup go with it. A
@@ -748,7 +750,7 @@ rebuilt: hovers, fades and scroll reveals in CSS or with an
 `IntersectionObserver`; timelines and scrub-linked animation watched on the
 live site, described, and confirmed as worth the effort before anyone starts.
 When the last Webflow widget is gone, so is `webflow.js` — and nothing else
-about the site's behaviour should have changed.
+about the site's behavior should have changed.
 
 **Later pages will need variants the homepage never used** — a button style,
 a layout arrangement, a section theme. Add them to the component as they come
@@ -770,7 +772,7 @@ Here a pixel diff is the right instrument, unlike pass 1 against live: both
 sides are the same build on the same machine, so anything that moved, moved
 because of the swap. A difference now was caused by the change just made. It is a defect, not drift: the tokens are the
 site's own, so the components should land where the Webflow markup did. Chase
-it to the token or property that is wrong rather than accepting it.
+it to the token or prop that is wrong rather than accepting it.
 
 ---
 
@@ -808,10 +810,8 @@ fact in the whole migration with no source left once Webflow is unpublished.
 `getStaticPaths`, at the URLs the items already had.
 
 **Forms.** Fields survive, submission does not. Rebuild with `Form/*`, keeping
-the honeypot and the success and error states, then choose a provider.
-**Recommend Cloudflare** — a Worker plus Cloudflare Email Service, same
-platform as the hosting, no third party. A recommendation: an existing CRM
-usually decides it.
+the honeypot and the success and error states, then choose a provider that fits
+the site's host, delivery needs and existing CRM.
 
 ---
 
@@ -841,8 +841,8 @@ still styled from a global file.
 Every page still matches. Anything Webflow that survived is named in the report
 with the reason nothing here replaced it.
 
-**Hosting.** Recommend **Cloudflare Workers**, which this framework is
-configured for, with Cloudflare Email Service for form mail.
+**Hosting.** Preserve an existing hosting choice when it still fits. Otherwise,
+choose a static host with the site's owner; Lumos does not require one.
 
 **Redirects, one map from two sets.** The inherited CSV, carried across
 unchanged, and the ones this move created. Check them against each other:
@@ -855,8 +855,8 @@ new site answers.
 - **Pass 1** — pages, components created, CSS split, what stayed global, rules
   spanning two components and the decision made.
 - **Variables** — ported, added, and any left unmapped.
-- **Pass 2** — components mapped, properties from the export versus from
-  `get_page_content`, properties with no equivalent, styles kept as classes versus
+- **Pass 2** — components mapped, props from the export versus from
+  `get_page_content`, props with no equivalent, styles kept as classes versus
   moved to utilities, CSS deleted, libraries reimplemented or carried,
   interactions rebuilt or dropped.
 - **Pass 3** — collections and where they landed, bindings inferred rather than

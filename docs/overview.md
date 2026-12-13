@@ -21,12 +21,11 @@ as the npm package `@tangerina-io/forma`.
 - Components: Astro components for every part a page needs, from a button to a sign-in layout. They ship as
   source, and your site's build compiles them.
 - Icons and the font: the UI icons, the Tangerina, Deformable and Forma marks, and the Inter variable font.
-- Rules and skills: `LUMOS.md`, the rules for building pages and components, and the skills a coding
-  assistant follows to apply them.
+- A skill: `forma`, which teaches a coding assistant to build pages and components with the package.
 
 ## How it is built
 
-The package is built on Lumos for Astro, a component framework styled with plain CSS and custom properties. A page is
-composed from components, and each component owns its CSS and script. A look that several places share is a variant of
-a component, never a stack of classes. Every style sits in a cascade layer, so a utility class always wins over a
-component, and a component over a pattern.
+The package is built on [Lumos for Astro](https://lumosframework.com), a component framework styled with plain CSS and
+custom properties. A page is composed from components, and each component owns its CSS and script. A look that several
+places share is a variant of a component, never a stack of classes. Every style sits in a cascade layer, so a utility
+class always wins over a component, and a component over a pattern.

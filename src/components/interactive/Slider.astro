@@ -55,7 +55,7 @@ const invalid = Object.entries(counts).filter(
 
 if (import.meta.env.DEV && invalid.length) {
   console.warn(
-    `[lumos] <Slider> ignores ${invalid.map(([size]) => size).join(", ")}: slides in view must be greater than 0.`,
+    `[forma] <Slider> ignores ${invalid.map(([size]) => size).join(", ")}: slides in view must be greater than 0.`,
   );
 }
 

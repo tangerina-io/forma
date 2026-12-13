@@ -99,11 +99,11 @@ const validMediaOpacity =
 if (import.meta.env.DEV && mediaOpacity !== undefined) {
   if (!validMediaOpacity) {
     console.warn(
-      `[lumos] <ContentWrapper mediaOpacity={${mediaOpacity}}> must be between 0 and 100; the default is used instead.`,
+      `[forma] <ContentWrapper mediaOpacity={${mediaOpacity}}> must be between 0 and 100; the default is used instead.`,
     );
   } else if (variant !== "card") {
     console.warn(
-      `[lumos] <ContentWrapper variant="${variant}"> ignores mediaOpacity; only the card variant has a visual to fade.`,
+      `[forma] <ContentWrapper variant="${variant}"> ignores mediaOpacity; only the card variant has a visual to fade.`,
     );
   }
 }

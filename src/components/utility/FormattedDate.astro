@@ -33,7 +33,7 @@ const isValid = date instanceof Date && !Number.isNaN(date.getTime());
 
 if (import.meta.env.DEV && !isValid) {
   console.warn(
-    "[lumos] <FormattedDate> rendered without a valid `date`; nothing was output.",
+    "[forma] <FormattedDate> rendered without a valid `date`; nothing was output.",
   );
 }
 

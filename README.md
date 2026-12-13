@@ -6,8 +6,8 @@ Tangerina Forma is a design system with the styles, components, icons and font t
 Account site and the Help site share. It is the public npm package `@tangerina-io/forma`, released under the MIT license. It
 ships Astro source that each site's build compiles.
 
-Read [`LUMOS.md`](LUMOS.md) before adding or changing a component or a style. [`AGENTS.md`](AGENTS.md) holds the rules
-of this repository and its skills, and [`CONTRIBUTING.md`](CONTRIBUTING.md) the workflow and the gates.
+[`AGENTS.md`](AGENTS.md) holds the rules of this repository, of every component and style, and its skills. Read it
+before adding or changing a component or a style. [`CONTRIBUTING.md`](CONTRIBUTING.md) holds the workflow and the gates.
 
 Node 22.19 or newer is required.
 
@@ -38,8 +38,8 @@ make clean                 # removes .astro/, the types make check writes, dist/
 ```
 
 Each target except `install` (`npm ci`) and `clean` runs the matching npm script of `package.json`, which you can also
-run directly. There is no dev server: to see a change, install the local copy in a site ("Working on Forma and a site
-together", below).
+run directly. There is no development server: to see a change, install the local copy in a site ("Working on Forma and a
+site together", below).
 
 ## What the repository holds
 
@@ -62,17 +62,17 @@ documentation pages. A value that differs by site, such as its name or its foote
 component that shows it.
 
 The package ships its source (`.astro`, `.ts`, `.css` and `.svg` files) under `src/`, with no build step before
-publishing. `files` in `package.json` leaves out the tests, `docs/` and `scripts/`. It keeps `LUMOS.md`
-and `.agents/skills/`, so each site's `forma` skill can read them from `node_modules`, and `NOTICES.md`, which
-keeps the logos out of the MIT license.
+publishing. `files` in `package.json` leaves out the tests, `docs/` and `scripts/`. It keeps `skills/forma/`, the skill
+each site links into its `.agents/skills/` with `npx skills sync`, and `NOTICES.md`, which keeps the logos out of the
+MIT license.
 
 ## Documentation
 
 `docs/` is the documentation of the package, served by the Help site at
 [help.tangerina.io/forma/latest](https://help.tangerina.io/forma/latest/). It holds no notes about this repository:
 those stay in `README.md`, `AGENTS.md` and `CONTRIBUTING.md`. Each release ships its own copy, so the Help site shows
-every version's documentation as it was released ("Releasing", below). The Help site's dev server reads the local
-folder, `../forma/docs`, so a change shows there before it is released.
+every version's documentation as it was released ("Releasing", below). The Help site's development server reads the
+local folder, `../forma/docs`, so a change shows there before it is released.
 
 | Path                                    | Sidebar                                                |
 | --------------------------------------- | ------------------------------------------------------ |

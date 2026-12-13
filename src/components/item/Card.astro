@@ -126,22 +126,22 @@ const buttonKind =
 if (import.meta.env.DEV && render) {
   if (variant === "stacked" && theme !== "inherit") {
     console.warn(
-      '[lumos] <Card variant="stacked"> has no surface to color, so `theme` was dropped. It keeps the theme around it.',
+      '[forma] <Card variant="stacked"> has no surface to color, so `theme` was dropped. It keeps the theme around it.',
     );
   }
   if (holdsIcon && image) {
     console.warn(
-      `[lumos] <Card variant="${variant}"> holds no image, so \`image\` was dropped. Use the cover or stacked variant to show it.`,
+      `[forma] <Card variant="${variant}"> holds no image, so \`image\` was dropped. Use the cover or stacked variant to show it.`,
     );
   }
   if (!holdsIcon && icon) {
     console.warn(
-      `[lumos] <Card variant="${variant}"> holds no icon, so \`icon\` was dropped. Use the default or compact variant to show it.`,
+      `[forma] <Card variant="${variant}"> holds no icon, so \`icon\` was dropped. Use the default or compact variant to show it.`,
     );
   }
   if (!holdsIcon && !image) {
     console.warn(
-      `[lumos] <Card variant="${variant}"> has no \`image\`, so it renders as a plain card.`,
+      `[forma] <Card variant="${variant}"> has no \`image\`, so it renders as a plain card.`,
     );
   }
 }
