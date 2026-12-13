@@ -24,10 +24,10 @@ The `compact` variant sets results closer, under a search field or in a search d
 
 <!-- render: ../../examples/result-list/compact.astro -->
 
-### With an icon
+### With an icon and a hint
 
 A row that is not a page, such as one that asks the words, takes an `icon` before its title, as the action row of a
-`SearchDialog` does.
+`SearchDialog` does, and a `hint` at its end when a key opens it, such as Enter in the field above.
 
 <!-- render: ../../examples/result-list/icon.astro -->
 
@@ -38,7 +38,9 @@ A row that is not a page, such as one that asks the words, takes an `icon` befor
   one place.
 - Results that come as the reader types start from an empty list, filled with `resultItem` from `utils/result-list.ts`.
   An empty list draws nothing.
-- `icon` is drawn with the page only: `resultItem` leaves it out. Use the icon of the search box's action row.
+- `icon` and `hint` are drawn with the page only: `resultItem` leaves them out. Use the icon of the search box's action
+  row, and `corner-down-left.svg` for Enter.
+- Show `hint` only while the key opens the row, such as while the field above has focus, on a screen with a keyboard.
 
 ## Accessibility
 

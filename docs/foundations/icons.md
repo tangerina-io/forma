@@ -46,6 +46,7 @@ the companies they name and only link to them.
 - `compass.svg`: finding the way, such as a first step.
 - `computer.svg`: a computer, or the system setting of the theme switch.
 - `copy.svg`: copy to the clipboard.
+- `corner-down-left.svg`: the Enter key, such as the hint on the row that Enter opens.
 - `credit-card.svg`: a payment card and payments.
 - `download.svg`: download a file.
 - `eye-off.svg`: hide what a field holds, such as a password.

@@ -42,8 +42,9 @@ root; the page's script answers through `respond` with the results to list. Try 
 
 - One search box per site, in the nav, and a `large` one where a page leads with search. For a search inside one list,
   use `SearchPager`.
-- `href` is the page that lists every result. Enter in the field and the "View all results" link open it with the words
-  as `q`.
+- `href` is the page that lists every result. The "View all results" link opens it with the words as `q`.
+- Enter in the field opens the action row when there is one, or else the page that lists every result. While the field
+  has focus, the action row shows the Enter key.
 - Change the scope from a script with `showScope`, and search again with `searchAgain`, both from
   `utils/search-dialog.ts`.
 

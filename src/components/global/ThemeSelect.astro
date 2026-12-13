@@ -59,13 +59,16 @@ const options = [
   )) {
     input.checked = input.value === stored;
     input.addEventListener("change", () => {
+      root.toggleAttribute("data-theme-change", true);
       root.classList.remove("theme-light", "theme-dark");
-      if (input.value === "system") {
-        document.cookie = `${THEME_COOKIE}=${scope}; max-age=0`;
-        return;
-      }
-      root.classList.add(`theme-${input.value}`);
-      document.cookie = `${THEME_COOKIE}=${input.value}${scope}; max-age=31536000`;
+      if (input.value !== "system") root.classList.add(`theme-${input.value}`);
+      // Reading a style applies the new colors while transitions are off, so none of them fades.
+      getComputedStyle(root).color;
+      requestAnimationFrame(() => root.removeAttribute("data-theme-change"));
+      document.cookie =
+        input.value === "system"
+          ? `${THEME_COOKIE}=${scope}; max-age=0`
+          : `${THEME_COOKIE}=${input.value}${scope}; max-age=31536000`;
     });
   }
 </script>

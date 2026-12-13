@@ -7,18 +7,19 @@ import ResultList from "../content/ResultList.astro";
 import Key from "../typography/Key.astro";
 import searchIcon from "../../assets/icons/search.svg";
 import close from "../../assets/icons/close.svg";
+import cornerDownLeft from "../../assets/icons/corner-down-left.svg";
 import { uid } from "../../utils/unique-id.ts";
 
 type Props = HTMLAttributes<"div"> & {
   /** Set to `false` to omit the component. */
   render?: boolean;
-  /** Page that lists every result, which the field's form opens with the words as `q`. Required. */
+  /** Page that lists every result, which the "View all results" link opens with the words as `q`, and Enter in the field when there is no `action`. Required. */
   href?: string;
   /** Words of the trigger and the field, and the box's accessible name. */
   label?: string;
   /** What the search keeps to, such as a product's version, as a removable chip in the field. A script changes it with `showScope` from `utils/search-dialog.ts`. */
   scope?: string;
-  /** Words of a row above the results that takes the words elsewhere, such as `Ask`; the words follow in quotes. Omit to leave the row out. */
+  /** Words of a row above the results that takes the words elsewhere, such as `Ask`; the words follow in quotes. Enter in the field opens it. Omit to leave the row out. */
   action?: string;
   /** Page the action row opens with the words as `q`. Required with `action`. */
   actionHref?: string;
@@ -47,6 +48,7 @@ const {
   ...rest
 } = Astro.props;
 
+const hasAction = Boolean(action && actionHref);
 const dialogId = uid("search-dialog");
 const panelId = uid("search-dialog-panel");
 const scopeId = uid("search-dialog-scope");
@@ -113,7 +115,7 @@ const inputId = uid("search-dialog-input");
                 aria-controls={panelId}
                 aria-describedby={scope ? scopeId : undefined}
                 autocomplete="off"
-                enterkeyhint="search"
+                enterkeyhint={hasAction ? "go" : "search"}
               />
               <button
                 class="search-dialog_clear field-icon-button"
@@ -135,7 +137,7 @@ const inputId = uid("search-dialog-input");
           </form>
           <p class="search-dialog_announce sr-only" role="status" />
           <div class="search-dialog_panel" id={panelId} hidden>
-            {action && actionHref && (
+            {hasAction && (
               <a
                 class="search-dialog_action"
                 href={actionHref}
@@ -143,6 +145,13 @@ const inputId = uid("search-dialog-input");
               >
                 {actionIcon && <Icon src={actionIcon} variant="small" />}
                 <span class="search-dialog_action-text" />
+                <Key
+                  variant="subtle"
+                  class="search-dialog_action-key"
+                  aria-hidden="true"
+                >
+                  <Icon src={cornerDownLeft} variant="small" />
+                </Key>
               </a>
             )}
             <div class="search-dialog_matches">
@@ -369,7 +378,8 @@ const inputId = uid("search-dialog-input");
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (input.value.trim() !== "") location.assign(all.href);
+      // The action row when there is one, as its Enter hint shows, or else the page that lists every result.
+      if (input.value.trim() !== "") location.assign((action ?? all).href);
     });
 
     dialog.addEventListener("keydown", (event) => {
@@ -557,6 +567,13 @@ const inputId = uid("search-dialog-input");
       overflow-wrap: anywhere;
     }
 
+    /* At the row's end, as the Esc hint ends the field */
+    .search-dialog_action-key {
+      display: none;
+      flex: none;
+      margin-left: auto;
+    }
+
     /* Under the line that parts it from the action row: the results, or what to say when there are none */
     .search-dialog_matches {
       border-top: var(--border-width) solid var(--border);
@@ -634,6 +651,12 @@ const inputId = uid("search-dialog-input");
       }
 
       .search-dialog_close-key {
+        display: inline;
+      }
+
+      /* Only while Enter opens the row: while the field has focus */
+      .search-dialog_box:has(.search-dialog_input:focus)
+        .search-dialog_action-key {
         display: inline;
       }
 

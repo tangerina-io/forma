@@ -491,6 +491,15 @@
   color: var(--text);
 }
 
+/* While ThemeSelect changes the theme, every color changes at once: a transition would fade each control from the old
+   theme's colors after the page around it has changed. */
+[data-theme-change],
+[data-theme-change] *,
+[data-theme-change] *::before,
+[data-theme-change] *::after {
+  transition: none !important;
+}
+
 /* Reset & base */
 *,
 ::before,

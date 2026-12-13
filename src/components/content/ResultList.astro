@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "../media/Icon.astro";
+import Key from "../typography/Key.astro";
 import arrow from "../../assets/icons/arrow.svg";
 import type { Result } from "../../utils/result-list.ts";
 
@@ -32,7 +33,7 @@ const {
       ]}
       {...rest}
     >
-      {items.map(({ href, place = [], icon, title, excerpt = "" }) => (
+      {items.map(({ href, place = [], icon, hint, title, excerpt = "" }) => (
         <li>
           <a class="result-list_link" href={href}>
             {[place, title].map((parts, line) => (
@@ -56,6 +57,15 @@ const {
                   ],
                   <span>{part}</span>,
                 ])}
+                {line === 1 && hint && (
+                  <Key
+                    variant="subtle"
+                    class="result-list_hint"
+                    aria-hidden="true"
+                  >
+                    <Icon src={hint} variant="small" />
+                  </Key>
+                )}
               </span>
             ))}
             <span
@@ -138,6 +148,12 @@ const {
       & > span {
         min-width: 0;
       }
+    }
+
+    /* At the end of the title's line */
+    .result-list_hint {
+      flex: none;
+      margin-left: auto;
     }
 
     /* Sized by its own font size, so the icon inside stays the library's small icon. Drawn in the text color, not

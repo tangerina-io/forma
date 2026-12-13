@@ -10,6 +10,9 @@ export interface Result {
   /** Imported SVG before the title, for a row that is not a page, such as one that asks the words. Drawn with the
    *  page only: `resultItem` leaves it out. */
   icon?: SvgComponent;
+  /** Imported SVG of the key that opens the row, such as the Enter key's, faded at the end of its title. Drawn with
+   *  the page only: `resultItem` leaves it out. */
+  hint?: SvgComponent;
   /** The result's title, then the part of it that matched, when that is another. */
   title: string[];
   /** Text around the match, as HTML whose only tags are `<mark>` around the matched words. */

@@ -248,6 +248,18 @@
   border: 0;
 }
 
+/* An icon in a hint, such as the Enter key's, takes the text color and is faded whole: in the see-through --text-2
+   its strokes would paint darker where they meet. */
+.key.subtle .icon {
+  color: var(--text);
+  opacity: var(--icon-faded-opacity);
+}
+
+/* A hint that is an icon is as large as the icons beside it: the smaller size suits a key's letters, not an icon */
+.key.subtle:has(> .icon) {
+  font-size: inherit;
+}
+
 /* A combination moves to the next line whole, and breaks between its keys only when it is longer than a line. A `wbr`
    or `line-break: anywhere` would break it even where it fits on the next line. */
 .key-combo,

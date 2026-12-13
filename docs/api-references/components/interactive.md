@@ -307,10 +307,10 @@ A search field that opens in a box over the page, with its results.
 **Properties**
 
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
-- `href` (`string`): Page that lists every result, which the field's form opens with the words as `q`. Required.
+- `href` (`string`): Page that lists every result, which the "View all results" link opens with the words as `q`, and Enter in the field when there is no `action`. Required.
 - `label` (`string`): Words of the trigger and the field, and the box's accessible name. Default `"Search"`.
 - `scope` (`string`): What the search keeps to, such as a product's version, as a removable chip in the field. A script changes it with `showScope` from `utils/search-dialog.ts`.
-- `action` (`string`): Words of a row above the results that takes the words elsewhere, such as `Ask`; the words follow in quotes. Omit to leave the row out.
+- `action` (`string`): Words of a row above the results that takes the words elsewhere, such as `Ask`; the words follow in quotes. Enter in the field opens it. Omit to leave the row out.
 - `actionHref` (`string`): Page the action row opens with the words as `q`. Required with `action`.
 - `actionIcon` (`SvgComponent`): Imported SVG before the action row's words.
 - `variant` (`"compact"`, `"large"` or `"icon-only"`): Trigger style. `compact` fits a nav bar; `large` leads a page; `icon-only` is a search button for a phone's top bar. Default `"compact"`.
