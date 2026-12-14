@@ -14,6 +14,6 @@ panel. A menu a site opens itself can use them too. A panel that a script opens,
 ### Menu rows
 
 `menu-list` holds `menu-item` rows. Each row has a `menu-item-title`, and may have a `menu-item-mark` before it and a
-`menu-item-text` under it. The row for the current page carries `aria-current`.
+`menu-item-text` under it. The row for the current page carries `aria-current`, which keeps the hover's tint on it.
 
 <!-- render: ../examples/menus/menu.astro -->

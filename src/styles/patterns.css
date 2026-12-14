@@ -750,8 +750,9 @@
     cursor: not-allowed;
     opacity: var(--disabled-opacity);
   }
-  &[aria-current] :is(.menu-item-mark, .menu-item-title) {
-    color: var(--heading-accent);
+  /* The page shown keeps the hover's tint, as SidebarNav marks its own: the panel is already --background-2 */
+  &[aria-current] {
+    background-color: var(--background-hover);
   }
 }
 
