@@ -43,9 +43,12 @@ if (import.meta.env.DEV && render && !Svg) {
 
 <style is:global>
   @layer components {
+    /* The outlined icons draw their lines at the border's width, set here once, as Lucide sets its stroke on the SVG,
+       so a weight class can change it (utilities). */
     .icon {
       --_size: 1.5em;
       flex: none;
+      stroke-width: var(--border-width);
       display: block;
       width: var(--_size);
       height: auto;

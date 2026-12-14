@@ -26,6 +26,13 @@ check is drawn larger in the same room.
 
 <!-- render: ../../examples/icon/in-text.astro -->
 
+### Weight
+
+An icon takes the weight of the words around it, as it takes their color: in `weight-medium` its lines are half again
+as thick, and in `weight-bold` twice as thick. A weight class on the icon itself sets its own.
+
+<!-- render: ../../examples/icon/weight.astro -->
+
 ### Named and full width
 
 The shield has an `aria-label`, so screen readers read it. `full-width` fills the width of its box; utilities such as

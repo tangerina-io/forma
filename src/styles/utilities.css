@@ -876,6 +876,20 @@
   font-weight: var(--primary-bold);
 }
 
+/* An icon takes the weight of its words, as it takes their color: its lines, drawn at the border's width, thicken
+   to half again as much in medium and twice as much in bold. A weight class on the icon itself sets its own. */
+:is(.weight-regular .icon, .icon.weight-regular) {
+  stroke-width: var(--border-width);
+}
+
+:is(.weight-medium .icon, .icon.weight-medium) {
+  stroke-width: calc(var(--border-width) * 1.5);
+}
+
+:is(.weight-bold .icon, .icon.weight-bold) {
+  stroke-width: calc(var(--border-width) * 2);
+}
+
 .text-transform-none {
   text-transform: none;
 }
