@@ -7,8 +7,14 @@ type Props = Pick<
   ComponentProps<typeof Section>,
   "render" | "theme" | "paddingTop" | "paddingBottom"
 > & {
-  /** Video URL. Omit to render nothing. */
+  /** 2K H.264 MP4 URL that Safari plays. Omit to render nothing. */
   src?: string;
+  /** 2K VP9 WebM URL, with a keyframe on every frame, that every browser but Safari plays instead of `src`. */
+  webmSrc?: string;
+  /** 1K MP4 URL that screens narrower than 48rem play instead of `src`. */
+  smallSrc?: string;
+  /** 1K WebM URL that screens narrower than 48rem play instead of `webmSrc`. */
+  smallWebmSrc?: string;
   /** Poster image URL. */
   poster?: string;
   /** Accessible label. */
@@ -19,6 +25,9 @@ type Props = Pick<
 const {
   render = true,
   src,
+  webmSrc,
+  smallSrc,
+  smallWebmSrc,
   poster,
   label,
   theme = "dark",
@@ -45,6 +54,9 @@ const content = render ? await slotContent(Astro.slots) : "";
             slot="background"
             class="hero-scroll_media"
             data-src={src}
+            data-webm-src={webmSrc}
+            data-small-src={smallSrc}
+            data-small-webm-src={smallWebmSrc}
             poster={poster}
             aria-label={label}
             muted
@@ -259,11 +271,27 @@ const content = render ? await slotContent(Astro.slots) : "";
         }),
       );
 
+  // Chrome on Android decodes from the last keyframe on every seek and falls
+  // behind the scroll, so every browser but Safari takes the WebM, whose every
+  // frame is a keyframe. Safari, on every iPhone browser, seeks the MP4 fast.
+  // A phone takes the smaller video, which it decodes faster.
+  const source = (video: HTMLVideoElement) => {
+    const { src, webmSrc, smallSrc, smallWebmSrc } = video.dataset;
+    const small = matchMedia("(width < 48rem)").matches;
+    const webm =
+      !navigator.vendor.startsWith("Apple") &&
+      video.canPlayType('video/webm; codecs="vp9"');
+    const urls = webm
+      ? [small && smallWebmSrc, webmSrc, small && smallSrc, src]
+      : [small && smallSrc, src];
+    return urls.find(Boolean) as string;
+  };
+
   // The host answers byte-range requests with the whole file, and iOS Safari
   // shows a black video without them. A blob is served from memory instead,
   // which also keeps every seek off the network.
   const load = async (video: HTMLVideoElement) => {
-    const response = await fetch(video.dataset.src!);
+    const response = await fetch(source(video));
     video.src = URL.createObjectURL(await response.blob());
     prime(video);
   };

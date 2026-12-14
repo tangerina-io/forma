@@ -33,5 +33,7 @@ ring in the corner fills; the words fade over the pinned part. The page then mov
 - Use it only as the first section of a page, under a `Nav` with `overlap` and `topTheme="dark"`, so the bar reads over
   the video.
 - Keep the video short and small: it loads in full before it shows.
+- Give `webmSrc` too, a 2K VP9 WebM with a keyframe on every frame, so Android phones keep up with the scroll.
+- Give `smallSrc` and `smallWebmSrc` too, the same video at 1K, so phones decode fewer pixels.
 
 View the properties of `HeroScroll` in the [Components API Reference](/forma/api-references/components/section/#heroscroll).

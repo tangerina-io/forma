@@ -51,6 +51,9 @@ import HeroScroll from "@tangerina-io/forma/components/section/HeroScroll.astro"
 interface Props {
   render?: boolean;
   src?: string;
+  webmSrc?: string;
+  smallSrc?: string;
+  smallWebmSrc?: string;
   poster?: string;
   label?: string;
   theme?: "inherit" | "light" | "dark" | "brand";
@@ -64,7 +67,10 @@ A first section over a video that plays as the page scrolls.
 **Properties**
 
 - `render` (`boolean`): Set to `false` to omit the component. Default `true`.
-- `src` (`string`): Video URL. Omit to render nothing.
+- `src` (`string`): 2K H.264 MP4 URL that Safari plays. Omit to render nothing.
+- `webmSrc` (`string`): 2K VP9 WebM URL, with a keyframe on every frame, that every browser but Safari plays instead of `src`.
+- `smallSrc` (`string`): 1K MP4 URL that screens narrower than 48rem play instead of `src`.
+- `smallWebmSrc` (`string`): 1K WebM URL that screens narrower than 48rem play instead of `webmSrc`.
 - `poster` (`string`): Poster image URL.
 - `label` (`string`): Accessible label.
 - `theme` (`"inherit"`, `"light"`, `"dark"` or `"brand"`): Color theme of element and its children. Default `"dark"`.

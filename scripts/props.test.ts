@@ -86,6 +86,9 @@ test("reads the properties a component takes from another, through ComponentProp
     [
       "render",
       "src",
+      "webmSrc",
+      "smallSrc",
+      "smallWebmSrc",
       "poster",
       "label",
       "theme",
