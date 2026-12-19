@@ -50,6 +50,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Enable pnpm
+        run: corepack enable
+
       - name: Read the version from the tag
         id: version
         env:
@@ -81,7 +84,7 @@ jobs:
         run: make examples
 
   # Its own job, so the OIDC token that lets this workflow publish is never in reach of the dependencies that
-  # make install runs. npm publish needs no node_modules: the package is src/ as it is.
+  # make install runs. pnpm publish needs no node_modules: the package is src/ as it is.
   npm:
     name: Publish to npm
     needs: prepare
@@ -104,30 +107,29 @@ jobs:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
 
-      # npm view prints nothing for a version that is not there, or for a package that was never published. Any other
-      # failure goes on too, and npm publish then refuses a version that already exists, so nothing is published twice.
+      - name: Enable pnpm
+        run: corepack enable
+
+      # pnpm view prints no version for one that is not there, or for a package that was never published. Any other
+      # failure goes on too, and npm then refuses a version that already exists, so nothing is published twice.
       - name: Check whether npm has this version
         id: published
         run: |
-          found="$(npm view "@tangerina-io/forma@$VERSION" version 2>/dev/null || true)"
+          found="$(pnpm view "@tangerina-io/forma@$VERSION" version 2>/dev/null || true)"
           if [ "$found" = "$VERSION" ]; then
             echo "::notice::@tangerina-io/forma $VERSION is already on npm; skipping"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
-      - name: Install npm 11
-        if: steps.published.outputs.skip != 'true'
-        run: npm install --global npm@11
-
       - name: Write the version into package.json
         if: steps.published.outputs.skip != 'true'
-        run: npm version "$VERSION" --no-git-tag-version
+        run: pnpm version "$VERSION" --no-git-tag-version
 
-      # npm tries trusted publishing first and falls back to NODE_AUTH_TOKEN.
-      - name: Run npm publish
+      # pnpm tries trusted publishing first and falls back to NODE_AUTH_TOKEN. No git checks: the step above changed
+      # package.json, and a release checks out a tag, not a branch.
+      - name: Run pnpm publish
         if: steps.published.outputs.skip != 'true'
-        run: npm publish --provenance --access public
+        run: pnpm publish --provenance --access public --no-git-checks
 
   bucket:
     name: Upload to the bucket
@@ -150,6 +152,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Enable pnpm
+        run: corepack enable
 
       - name: Check the bucket settings
         run: |

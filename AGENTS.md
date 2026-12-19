@@ -14,8 +14,8 @@ package, how the documentation is laid out and how a release is made.
 
 - `src/` is the package, and only the package. `files` in `package.json` ships it without its tests, with
   `skills/` and `NOTICES.md`.
-- `skills/forma/` is the skill that teaches a site to use Forma. It ships with the package, and each site links it into
-  its `.agents/skills/` with `npx skills sync`.
+- `skills/forma/` is the skill that teaches a site to use Forma. It ships with the package, and each site's
+  `pnpm install` links it into its `.agents/skills/`.
 - `docs/` is the package's documentation, Markdown that the Help site serves at
   https://help.tangerina.io/forma/latest/. It is product documentation only: notes about this repository go in
   `README.md`, `AGENTS.md` or `CONTRIBUTING.md`, never in `docs/`. The sidebar is Overview, Get started, the Styles
@@ -219,7 +219,7 @@ No body and no trailer, such as `Co-Authored-By`: a commit carries only the user
   where a change to a shared part goes. Keep it true to the rules here when they change.
 - `.agents/skills/` holds the Lumos skills, for working on this repository only. They are installed from Lumos for
   Astro and recorded in `skills-lock.json`; never edit them here, since an update replaces them. Update them with
-  `npx skills update`, and restore them with `npx skills install`. Claude Code loads them through the relative
+  `pnpm dlx skills update`, and restore them with `pnpm dlx skills install`. Claude Code loads them through the relative
   symlinks in `.claude/skills/`.
   - `lumos-import-figma` — build pages or variables from a Figma file.
   - `lumos-audit-props` — check property order and tooltip consistency.

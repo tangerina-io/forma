@@ -9,7 +9,8 @@ ships Astro source that each site's build compiles.
 [`AGENTS.md`](AGENTS.md) holds the rules of this repository, of every component and style, and its skills. Read it
 before adding or changing a component or a style. [`CONTRIBUTING.md`](CONTRIBUTING.md) holds the workflow and the gates.
 
-Node 22.19 or newer is required.
+Node 22.23.4 or newer and [pnpm](https://pnpm.io/installation) 11 or newer are required to work on Forma. pnpm runs
+the version that `packageManager` in `package.json` pins.
 
 ## Get started
 
@@ -26,7 +27,7 @@ a first page.
 ## Develop
 
 ```sh
-make install               # installs the exact dependencies of package-lock.json
+make install               # installs the exact dependencies of pnpm-lock.yaml
 make check                 # checks the pages' markers, type-checks the components, the examples and the scripts' readers
 make test                  # runs the tests, each a .test.ts beside the file it tests
 make api-references        # writes docs/api-references from the components' and the stylesheets' source
@@ -37,8 +38,8 @@ make format                # formats every file with Prettier
 make clean                 # removes .astro/, the types make check writes, dist/ and build/
 ```
 
-Each target except `install` (`npm ci`) and `clean` runs the matching npm script of `package.json`, which you can also
-run directly. There is no development server: to see a change, install the local copy in a site ("Working on Forma and a
+Each target except `install` (`pnpm install --frozen-lockfile`) and `clean` runs the matching script of `package.json`,
+which you can also run directly. There is no development server: to see a change, install the local copy in a site ("Working on Forma and a
 site together", below).
 
 ## What the repository holds
@@ -63,7 +64,7 @@ component that shows it.
 
 The package ships its source (`.astro`, `.ts`, `.css` and `.svg` files) under `src/`, with no build step before
 publishing. `files` in `package.json` leaves out the tests, `docs/` and `scripts/`. It keeps `skills/forma/`, the skill
-each site links into its `.agents/skills/` with `npx skills sync`, and `NOTICES.md`, which keeps the logos out of the
+each site's `pnpm install` links into its `.agents/skills/`, and `NOTICES.md`, which keeps the logos out of the
 MIT license.
 
 ## Documentation
@@ -185,7 +186,7 @@ A site installs the package from npm ("Get started", above) and depends on it by
 }
 ```
 
-`package-lock.json` pins the exact version, so `npm ci` installs the same one every time, locally and in Cloudflare.
+A site's `pnpm-lock.yaml` pins the exact version, so `make install` and Cloudflare install the same one every time.
 A new release reaches a site only when the site updates its lock file ("Releasing").
 
 ### Imports
@@ -222,23 +223,25 @@ To try a change in a site before it is released, install the local copy in the s
 
 ```sh
 cd ../home
-npm install --install-links ../forma
+pnpm add file:../forma
 make dev
 ```
 
-npm copies the package as it would be published, so the site sees the files of a release. While the version stays the
-same, npm does not copy it again: after each change in Forma, delete the copy first:
+pnpm links the files that a release would hold, so the site sees the files of a release. After each change in Forma, run
+the install again, so new, replaced and deleted files reach the site too:
 
 ```sh
-rm -rf node_modules/@tangerina-io/forma && npm install --install-links ../forma
+pnpm install
 ```
 
-The install writes `file:../forma` into the site's `package.json` and `package-lock.json`. Never commit them like
+Never edit the files under the site's `node_modules/@tangerina-io/forma`: they can be Forma's own.
+
+The install writes `file:../forma` into the site's `package.json` and `pnpm-lock.yaml`. Never commit them like
 that: Cloudflare builds a site without `../forma` beside it. When you are done, go back to the released version:
 
 ```sh
-git checkout package.json package-lock.json
-npm ci
+git checkout package.json pnpm-lock.yaml
+make install
 ```
 
 ## Releasing
@@ -272,7 +275,7 @@ The release workflow reads `X.Y.Z` from the tag and stops when it is not three n
 
 1. Runs `make check-api-references`, `make check` and `make examples`, so a release never carries a stale API
    reference, and a package that does not type-check or whose examples do not build is never published.
-2. Writes `X.Y.Z` into `package.json` (inside CI only) and runs `npm publish --provenance --access public`, in a job of
+2. Writes `X.Y.Z` into `package.json` (inside CI only) and runs `pnpm publish --provenance --access public`, in a job of
    its own. It skips this when npm already has that version.
 3. Builds the example pages (`make examples`), packs `docs/` and them, each beside its source, into `docs.tar.gz`
    (`scripts/docs-bundle.ts --examples`) and uploads it to the assets bucket under
@@ -316,10 +319,10 @@ A published version never changes. To fix one, release the next patch.
 Then bring each site up to the release:
 
 ```sh
-npm install @tangerina-io/forma@latest
+pnpm add @tangerina-io/forma@latest
 ```
 
-Build the site, check it, and commit `package.json` and `package-lock.json`. The push deploys it.
+Build the site, check it, and commit `package.json` and `pnpm-lock.yaml`. The push deploys it.
 
 ## Brand files
 
@@ -350,7 +353,7 @@ serve that folder and point the website at it:
 ```sh
 python3 -m http.server 8001 --directory build/brand
 # in the website's folder:
-BRAND_FILES_URL=http://localhost:8001 npm run dev
+BRAND_FILES_URL=http://localhost:8001 pnpm run dev
 ```
 
 The files stay the same byte for byte while the product icons, the brand marks, the font and the geometry do not

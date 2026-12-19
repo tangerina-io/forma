@@ -10,19 +10,20 @@ agree that your contribution is released under that license. Do not edit `LICENS
    [README.md](README.md) covers how the sites install the package, how the documentation is laid out and how a
    release is made. For components or styling, also read the [Astro documentation](https://docs.astro.build) that
    `AGENTS.md` links.
-2. **Set up.** Use Node 22.19 or newer (`engines` in `package.json`). Then run `make install`, which installs the exact
-   dependencies of `package-lock.json`.
+2. **Set up.** Use Node 22.23.4 or newer and pnpm 11 or newer. Then run `make install`, which installs the exact
+   dependencies of `pnpm-lock.yaml`.
 3. **Document it.** A new component gets its entry in `scripts/catalog.ts`, its page in `docs/components/` and an
    example of each variant in `docs/examples/<slug>/`; a new variant gets an example
    ("Rules of this repository" and "Documentation pages" in `AGENTS.md`). After changing a component's properties, a
    token or a class, run `make api-references`.
 4. **Check each site.** A change here is a change to three sites. Install the local copy in each site that uses the
-   part you changed (`npm install --install-links ../forma`, "Working on Forma and a site together" in
+   part you changed (`pnpm add file:../forma`, "Working on Forma and a site together" in
    `README.md`), run its development server and look at the pages that use it. Then put its `package.json` and
-   `package-lock.json` back.
+   `pnpm-lock.yaml` back.
 5. **Run the gates** (below) and format the files with `make format`.
 
-Each `make` target runs the matching npm script in `package.json`, except `install` (`npm ci`) and `clean`.
+Each `make` target runs the matching script in `package.json`, except `install`
+(`pnpm install --frozen-lockfile`) and `clean`.
 
 ## Checking a change
 

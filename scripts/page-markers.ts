@@ -1,5 +1,5 @@
 /*
- * Reads the markers of the documentation's Markdown pages, for the example build, the docs bundle, `npm run check` and
+ * Reads the markers of the documentation's Markdown pages, for the example build, the docs bundle, `pnpm run check` and
  * the tests. The examples are in docs/examples/, a folder per page by the page's file name. A page of docs/ shows its
  * examples with HTML comments, each alone on its line and in its paragraph, that name a file by its path from the
  * page's folder, as a link to a picture does:
